@@ -23,17 +23,19 @@ const el = (tag, cls, text) => {
 const CORNER = ['Creative corner', 'creative.html', [['The works', 'creative.html#works'], ['Saved', 'creative.html#saved']]];
 const INDEX = {
   light: [
-    ['Home', 'index.html', [['The way in', 'index.html?intro'], ['Services', 'index.html#services'], ['Team', 'index.html#team']]],
-    ['About', 'about.html', [['Our story', 'about.html#story'], ['Four stages', 'about.html#stages'], ['The thread', 'about.html#thread'], ['How we decide', 'about.html#decide'], ['Who we are', 'about.html#who']]],
-    ['Sectors', 'sectors.html', [['The loom', 'sectors.html#loom'], ['By family', 'sectors.html#families'], ['What the grid shows', 'sectors.html#finds']]],
+    // (22 Nov) About and the team under the hero on the home, one version; Services and Sectors one page each for everyone
+    ['Home', 'index.html', [['The way in', 'index.html?intro'], ['Portfolio and sectors', 'index.html#work'], ['Team', 'index.html#team']]],
+    ['About', 'index.html#about', [['Our story', 'index.html#story'], ['What we do', 'index.html#stages'], ['The deal', 'index.html#deal'], ['The practice', 'index.html#practice'], ['Values', 'index.html#values'], ['Writeups', 'index.html#writeups']]],
+    ['Services', 'services.html', [['Fundraising', 'services.html#ikv-1'], ['Wealth management', 'services.html#ikv-2'], ['Strategy', 'services.html#ikv-3'], ['Financial services', 'services.html#ikv-4']]],
+    ['Sectors', 'ink-sectors.html', [['The grid', 'ink-sectors.html'], ['By family', 'ink-sectors.html#families']]],
     CORNER,
     ['Investor corner', 'investors.html', [['Four rings', 'investors.html'], ['Spending', 'investors.html#spend'], ['Saving or investing', 'investors.html#keep'], ['The wealth picture', 'investors.html#picture']]],
   ],
   ink: [
-    // (21 Nov: the simple home is the hero alone; its firm, services, conditions and team are on About, Services, Sectors)
-    ['Home', 'ink.html', []],
-    ['About', 'ink-about.html', [['Our story', 'ink-about.html#story'], ['Four stages', 'ink-about.html#stages'], ['The deal', 'ink-about.html#deal'], ['The practice', 'ink-about.html#practice'], ['Values', 'ink-about.html#values'], ['Who we are', 'ink-about.html#who'], ['Team', 'ink-about.html#team']]],
-    ['Services', 'ink-services.html', [['Fundraising', 'ink-services.html#ikv-1'], ['Wealth management', 'ink-services.html#ikv-2'], ['Strategy', 'ink-services.html#ikv-3'], ['Financial services', 'ink-services.html#ikv-4']]],
+    // (22 Nov) the home: the hero, then About and the team, one version; Services one page for everyone
+    ['Home', 'ink.html', [['Portfolio and sectors', 'ink.html#work'], ['Team', 'ink.html#team']]],
+    ['About', 'ink.html#about', [['Our story', 'ink.html#story'], ['What we do', 'ink.html#stages'], ['The deal', 'ink.html#deal'], ['The practice', 'ink.html#practice'], ['Values', 'ink.html#values'], ['Writeups', 'ink.html#writeups']]],
+    ['Services', 'services.html', [['Fundraising', 'services.html#ikv-1'], ['Wealth management', 'services.html#ikv-2'], ['Strategy', 'services.html#ikv-3'], ['Financial services', 'services.html#ikv-4']]],
     ['Sectors', 'ink-sectors.html', [['The grid', 'ink-sectors.html'], ['By family', 'ink-sectors.html#families']]],
     CORNER,
     ['Investor corner', 'ink-investors.html', [['Four rings', 'ink-investors.html'], ['Spending', 'ink-investors.html#spend'], ['Saving or investing', 'ink-investors.html#keep'], ['The wealth picture', 'ink-investors.html#picture']]],
@@ -49,7 +51,10 @@ export function setupMotherMap({ register, reduced, lenis, menu, local }) {
   const { gsap } = window;
   const root = document.documentElement;
   const here = location.pathname.split('/').pop() || 'index.html';
-  const pages = INDEX[root.dataset.site === 'ink' ? 'ink' : 'light'];
+  // (a page in one version for everyone takes the index of the version the visitor chose)
+  let chose = '';
+  try { chose = localStorage.getItem('mm-mode') || ''; } catch (e) {}
+  const pages = INDEX[root.dataset.site === 'ink' || (!root.dataset.site && chose === 'ink') ? 'ink' : 'light'];
 
   const foot = el('footer', 'fm');
   foot.setAttribute('aria-label', 'Metamorph Capital: the site');
@@ -60,7 +65,7 @@ export function setupMotherMap({ register, reduced, lenis, menu, local }) {
   index.setAttribute('aria-label', 'Site index');
   index.style.setProperty('--fm-cols', pages.length);
   const lead = el('div', 'fm-lead');
-  lead.append(el('p', 'fm-say', 'Investment banking and advisory for founders, backed by a 30-year chartered accountancy practice.'));
+  lead.append(el('p', 'fm-say', 'A multi-family office and investment banking advisory, backed by 30+ years of signed balance sheets.'));
   const talk = el('a', 'fm-talk', 'Talk to us');
   talk.href = '#contact';
   talk.dataset.soon = '';
@@ -108,7 +113,8 @@ export function setupMotherMap({ register, reduced, lenis, menu, local }) {
   root.classList.add('has-sig');
 
   // the butterfly that comes back, on the h
-  const fly = setupFootButterfly({ foot, word, h: letters[8], reduced, live: root.dataset.site !== 'ink' });
+  // (23 Nov: not where the life lands on the wordmark itself, data-life on <html>: the homes, Services, Sectors; js/life.js)
+  const fly = root.dataset.life == null ? setupFootButterfly({ foot, word, h: letters[8], reduced, live: root.dataset.site !== 'ink' }) : null;
 
   // ---- the name is set as large as the line allows, never so large the foot passes three quarters of a screen
   const fit = () => {
@@ -118,7 +124,7 @@ export function setupMotherMap({ register, reduced, lenis, menu, local }) {
     const rest = inner.offsetHeight - word.offsetHeight; // (the index and the last line; the way on above them is not counted)
     const byH = Math.max(48, (innerHeight * 0.75 - rest) / 1.02);
     word.style.fontSize = `${Math.floor(Math.min((100 * room) / w, byH))}px`;
-    fly.layout();
+    fly?.layout();
   };
 
   // ---- moving: back to the top, and to a place on this page, travel there; a place on another page is found
@@ -158,7 +164,8 @@ export function setupMotherMap({ register, reduced, lenis, menu, local }) {
   const groundAbove = (y) => {
     let e = document.elementsFromPoint(innerWidth / 2, y).find((el) => !fixedOver(el)) || null;
     while (e && e !== document.documentElement && e !== foot) {
-      const c = getComputedStyle(e).backgroundColor;
+      // (22 Nov: a part painted as one gradient, the dawn ground of js/dawn.js, says what it ends on: data-end)
+      const c = e.dataset?.end || getComputedStyle(e).backgroundColor;
       if (opaque(c)) return c;
       e = e.parentElement;
     }
@@ -191,9 +198,17 @@ export function setupMotherMap({ register, reduced, lenis, menu, local }) {
   };
   // (a first guess from the last section itself, so it never shows a wrong ground before it is read; then read
   // again as the page moves)
-  const endSection = lastSection();
-  const lastBg = endSection && getComputedStyle(endSection).backgroundColor;
-  if (opaque(lastBg)) { ground = lastBg; foot.style.setProperty('--fm-ground', lastBg); paper = light(lastBg); foot.classList.toggle('is-paper', paper); }
+  const guess = () => {
+    const endSection = lastSection();
+    let lastBg = endSection && (endSection.dataset.end || getComputedStyle(endSection).backgroundColor);
+    // (23 Nov: where the page's main is itself the dawn ground, Sectors, it is main that says what the page ends on;
+    // its last part is see-through, and the foot was left on the body's paper with its night's light words)
+    if (!opaque(lastBg) && main?.dataset.end) lastBg = main.dataset.end;
+    if (opaque(lastBg)) { ground = lastBg; foot.style.setProperty('--fm-ground', lastBg); paper = light(lastBg); foot.classList.toggle('is-paper', paper); }
+  };
+  guess();
+  // (22 Nov: a part painted after this, the dawn ground of the one-version pages, js/dawn.js, says when it has its ground)
+  addEventListener('mm:ground', guess);
   gsap.ticker.add(() => { if (!(++n % 10)) look(); });
   lenis.on('scroll', () => { if (foot.getBoundingClientRect().top < innerHeight) look(); });
 

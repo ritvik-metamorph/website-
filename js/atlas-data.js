@@ -229,6 +229,14 @@ export const ATLAS = {
       ]
     },
     {
+      "id": "physics",
+      "name": "Physics",
+      "layer": "L",
+      "ring": 1,
+      "gist": "The laws that matter and energy obey, and the hard limits every engine, grid and building is designed against.",
+      "links": []
+    },
+    {
       "id": "geography",
       "name": "Geography",
       "layer": "W",

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="ik-page" data-site="ink" data-twin="sectors.html">
+<html lang="en" class="ik-page" data-vx="cta">
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sectors · Metamorph Capital</title>
-  <meta name="description" content="The founder’s grid: twenty-seven disciplines read against forty-eight sectors, and how each one is decided.">
+  <meta name="description" content="The founder’s grid: twenty-eight disciplines read against forty-eight sectors, and how each one is decided.">
   <meta name="theme-color" content="#f2f3ef">
   <!-- (a typeset M stands in until the client's logo arrives) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a101c'/%3E%3Cpath d='M7 24V8.5L16 20l9-11.5V24' fill='none' stroke='%23d9dde2' stroke-width='2.4' stroke-linejoin='miter'/%3E%3C/svg%3E">
@@ -16,8 +16,6 @@
       window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
       window.cancelAnimationFrame = clearTimeout;
     }
-    // (the simple site is Ink: arriving here, that is the version this visitor is reading)
-    try { localStorage.setItem('mm-mode', 'ink'); } catch (e) {}
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +28,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.2.5/700.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/ink.css">
+  <link rel="stylesheet" href="css/one.css">
 </head>
 <body>
 <!-- The nav, as on every page: the wordmark and links in one glass pill, the version in its own, and
@@ -40,15 +39,18 @@
   <div class="nav-tab">
     <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mn" aria-haspopup="dialog" aria-label="Open the menu"><span class="nav-menu-i" aria-hidden="true"><i></i><i></i></span><span class="nav-menu-t">Menu</span></button>
     <!-- Placeholder wordmark. When the client's logo arrives, use their file exactly as supplied. -->
-    <a class="wordmark" href="ink.html">Metamorph</a>
+    <a class="wordmark" href="index.html" data-ink="ink.html">Metamorph</a>
     <a class="nav-cta" href="#contact" data-soon>Talk to us</a>
   </div>
 </header>
-<main id="top" class="iks">
-  <header class="iks-open">
+<!-- (22 Nov) Sectors in one version for every visitor (the user: not two versions; "in sectors we don't need to do much,
+     it is already quite a complex section"): the simple page as it was, on the paper with the site's gradients (the
+     dawn ground, js/dawn.js, css/one.css). The loom (sectors.html) still holds each sector's own page. -->
+<main id="top" class="iks one">
+  <header class="iks-open" data-ground="paper">
     <div class="ik-wrap">
       <div class="iks-open-in">
-        <h1 class="iks-title" data-turn data-chars="hero">Twenty-seven ways of knowing against <em>forty‑eight</em> ways of earning.</h1>
+        <h1 class="iks-title" data-turn data-chars="hero">Twenty-eight ways of knowing against <em>forty‑eight</em> ways of earning.</h1>
         <p class="iks-intro ik-rise" style="--d:.6s">The founder’s grid, as an index: every sector we read, what it is, and the disciplines that decide how it behaves. Open one for its own page.</p>
       </div>
       <!-- the grid itself, drawn: point at it for what one discipline does to one sector (js/ink-loom.js) -->
@@ -59,9 +61,9 @@
       </div>
     </div>
   </header>
-  <section id="families" class="iks-fams ik-wrap" aria-label="The forty-eight sectors, by family"></section>
+  <section id="families" class="iks-fams ik-wrap" data-ground="paper" data-plain aria-label="The forty-eight sectors, by family"></section>
   <!-- the end -->
-  <section class="ik-end ik-night" data-tone="light" aria-labelledby="ik-end-h">
+  <section class="ik-end ik-night" data-ground="night" data-tone="light" aria-labelledby="ik-end-h">
     <figure class="ik-pic ik-end-pic" data-drift aria-hidden="true"><div class="ik-pic-in"><img src="assets/ink/film-2-cocoon.jpg" alt="" loading="lazy"></div></figure>
     <div class="ik-wrap ik-end-in">
       <h2 class="ik-end-line" id="ik-end-h" data-turn data-chars>Building in one of these? <em>Talk to us.</em></h2>

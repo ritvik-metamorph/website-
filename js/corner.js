@@ -1034,7 +1034,19 @@ pcImg.addEventListener('load', () => {
   } catch (e) { /* (a picture that cannot be read keeps the last colour) */ }
 });
   // from: where on the page it was opened from (a pick, or its tile on the wall)
-  function openPiece(pc, { push = true, seq: within, from } = {}) {
+  // a piece that is a film (from a walk): its moving picture over the still in the room, silent and looping, with the
+  // browser's own controls, where the visitor turns its sound on
+  let pcVid = null, vidFor = null;
+  function roomFilm(pc, film) {
+    if (vidFor && (vidFor.pc !== pc || !film)) { vidFor.film.detach(pcVid); pcVid.hidden = true; vidFor = null; }
+    if (!film || vidFor) return;
+    if (!pcVid) { pcVid = document.createElement('video'); pcVid.className = 'cc-pc-video'; pcVid.controls = true; pcFrame.append(pcVid); }
+    pcVid.setAttribute('aria-label', `${pc.w.title}, a film`);
+    film.attach(pcVid);
+    pcVid.hidden = false;
+    vidFor = { pc, film };
+  }
+  function openPiece(pc, { push = true, seq: within, from, film } = {}) {
     const fresh = !roomOn;
     // (opened from the card beside another piece: where it was, taken before the card is refilled)
     const hop = !fresh && from?.img.src && onScreen(from.art) ? { src: from.img.src, rect: from.art.getBoundingClientRect() } : null;
@@ -1047,6 +1059,7 @@ pcImg.addEventListener('load', () => {
     viewAs();
     cur = pc;
     fillPiece(pc);
+    roomFilm(pc, film);
     personEl.hidden = true;
     pieceEl.hidden = false;
     savedEl.hidden = true;
@@ -1427,6 +1440,7 @@ pcImg.addEventListener('load', () => {
     const d = D(), t = mode === 'piece' && cur ? homeOf(cur) : null;
     const done = () => {
       roomOn = false; mode = null; cur = null;
+      roomFilm(null, null);
       viewAs();
       room.hidden = true;
       flyer.hidden = true;
@@ -1499,13 +1513,15 @@ pcImg.addEventListener('load', () => {
   // waits for what comes next. The picks are still worked out each day, for whatever shows them.
   let picks = [], picked = [], wide = null, works = null, current = null, walk = null, viewer = null;
   const walks = [], viewers = []; // (21 Nov) every walk and viewer on the page, for the client's review
+  let syncWays = () => {}; // (23 Nov) the landing's two ways in, set below once the walk is known
+  const galleries = []; // (23 Nov) every gallery on the page, for the client's review
   const hand = () => picks.slice(0, 3); // the day's, the week's, the month's
 
   // where a piece lives on the page, to fly from and back to: its place in the gallery, or its
   // tile on the wall, whichever is in view
   function homeOf(pc) {
     const t = tiles.get(pc.key);
-    const all = [...walks.map((w) => w.home(pc)), ...viewers.map((v) => v.home(pc)), viewer?.home(pc), current?.home(pc), works?.home(pc), t?.on && view === 'wall' && { art: t.art, img: t.img, b: t.b }].filter(Boolean);
+    const all = [...walks.map((w) => w.home(pc)), ...viewers.map((v) => v.home(pc)), viewer?.home(pc), current?.home(pc), works?.home(pc), ...galleries.map((g) => g.home(pc)), t?.on && view === 'wall' && { art: t.art, img: t.img, b: t.b }].filter(Boolean);
     return all.find((h) => onScreen(h.art)) || all[0] || null;
   }
   // a picture whose shape was not given (or not quite), once it is in: fitted by its own shape,
@@ -1579,13 +1595,86 @@ pcImg.addEventListener('load', () => {
     root.classList.add('cc-works-on', 'cc-viewer');
     $('.cp-all', section).hidden = true;
   } else if (worksEl && !/[?&]shop=rows\b/.test(location.search)) {
-    works = createWorks(worksEl, {
+    const worksTotal = `${ARTISTS.length} artists in ${ARTS.length === 9 ? 'nine' : ARTS.length} domains`;
+    const ONE = (/[?&]corner=(float|world|globe|dots|districts|editorial|map)\b/.exec(location.search) || [])[1], WORLD = ONE === 'world' || ONE === 'dots' || ONE === 'globe';
+    const hangWall = () => createWorks(worksEl, {
       ARTS, COLOR, every: EVERY, ofDomain, reduced, isTouch, lenis, refresh: refreshSoon,
-      total: `${ARTISTS.length} artists in ${ARTS.length === 9 ? 'nine' : ARTS.length} domains`,
+      total: worksTotal,
       art: (pc, w) => workArt(pc.p, pc.i, w),
       open: (pc, from, seq) => openPiece(pc, { seq, from }),
       sigInto: (svg, p, xh) => sigInto(svg, p, xh), egg,
     });
+    // (22 Nov) the gallery is the map (js/corner-map.js): every piece as a round city, the picks in its plaza, the nine
+    // domains as districts round them; drag to move round it, pinch to come closer, a piece picked up and put down
+    // anywhere. The user: "an explorable canvas… drag around different art pieces"; of three ideas, the map. The wall it
+    // replaced (js/corner-works.js) is kept behind ?corner=wall (and in the ?corner=review stack, and with ?current);
+    // backup corner-wall-before-map-2026-11-22. three.js is fetched only here, as for the walk; the section holds its
+    // screen from the start so nothing jumps. Without WebGL the wall hangs instead.
+    // (23 Nov) the gallery is the floating gallery (js/corner-float.js): every piece on one even field, the filter
+    // bringing a domain's work forward while the rest sinks back and dulls. The user: the consistent, wide gallery
+    // looks good, the map's islands do not ("remove this one"); the map stays behind ?corner=map, backup
+    // corner-map-before-floating-2026-11-23.
+    // (23 Nov, a variant for the client) the world of artists (js/corner-world.js, ?corner=world): the nine domains as nine
+    // islands on an engraved chart; an island clicked flies you into its own floating gallery; "Every piece" into all of
+    // it; the walk's door says "Enter the world of artists"
+    // (23 Nov, a variant for the client) the gallery set as pages (js/corner-editorial.js, ?corner=editorial): a still
+    // layout as the wall was, but composed spread by spread (the month's film large with rows beside it, a banner, a tall
+    // piece the other side, plain rows), so it is not one even run
+    // (23 Nov, the user: when the Creative Corner opens "I should see all the variants at once, like before… then I will
+    // tell you the final one") every version of the gallery on the page, one under the other, each tagged at its top right:
+    // 1 floating, 2 the world of artists, 3 set as pages (backup corner-galleries-before-stack-2026-11-23). One alone:
+    // ?corner=float, ?corner=world (its walk's door then says "Enter the world of artists"), ?corner=editorial; older:
+    // ?corner=map, ?corner=wall, and the 21 Nov stack of openings, ?corner=review
+    const galOpts = {
+      ARTS, COLOR, ofDomain, reduced, isTouch, local, lenis, total: worksTotal, refresh: refreshSoon,
+      art: (pc, w) => workArt(pc.p, pc.i, w),
+      open: (pc, from, seq, film) => openPiece(pc, { seq, from, film }),
+    };
+    const GALLERY = {
+      float: { cls: ['is-map', 'is-float'], file: './corner-float.js', make: (m, host) => m.createFloat(host, galOpts) },
+      world: { cls: ['is-map', 'is-world'], file: './corner-world.js', make: (m, host) => m.createWorld(host, galOpts) },
+      editorial: { cls: ['is-edit'], file: './corner-editorial.js', make: (m, host) => m.createEditorial(host, { ...galOpts, picks: hand() }) },
+      map: { cls: ['is-map'], file: './corner-map.js', make: (m, host) => m.createMap(host, { ...galOpts, picks: hand() }) },
+      dots: { cls: ['is-map', 'is-atlas', 'is-dots'], file: './corner-atlas.js', make: (m, host) => m.createAtlas(host, { ...galOpts, style: 'dots' }) },
+      districts: { cls: ['is-map', 'is-atlas', 'is-city'], file: './corner-atlas.js', make: (m, host) => m.createAtlas(host, { ...galOpts, style: 'districts' }) },
+      globe: { cls: ['is-map', 'is-globe'], file: './corner-globe.js', make: (m, host) => m.createGlobe(host, galOpts) },
+    };
+    // a gallery into its section: its module fetched (three.js only where it is needed), the section holding its screen
+    // from the start so nothing jumps; without WebGL, the wall in the first section's place
+    const hang = (kind, host, label, first) => {
+      const G = GALLERY[kind];
+      host.classList.add('is-on', ...G.cls);
+      if (label) { const tag = document.createElement('p'); tag.className = 'cp-vtag'; tag.textContent = label; host.append(tag); }
+      return import(G.file).then((m) => {
+        const api = G.make(m, host);
+        if (!api) throw new Error('no WebGL here');
+        // (one id per page: the second and third headings named apart)
+        if (!first) { const t = host.querySelector('#cw-title'); if (t) { t.id = `cw-title-${host.id}`; host.setAttribute('aria-labelledby', t.id); } }
+        galleries.push(api);
+        if (first) works = api;
+        refreshSoon();
+      }).catch((e) => {
+        console.warn(`the ${kind} gallery could not start`, e);
+        host.classList.remove(...G.cls);
+        host.replaceChildren();
+        if (first) { works = hangWall(); refreshSoon(); } else host.remove();
+      });
+    };
+    if (/[?&](corner=(wall|review)|current)\b/.test(location.search)) works = hangWall();
+    else if (ONE) hang(ONE, worksEl, null, true);
+    else {
+      const section = (id) => { const q = document.createElement('section'); q.className = 'cp-works'; q.id = id; return q; };
+      // (23 Nov, later: the engraved world taken off the stack for two more maps, the world in dots and the city in
+      // districts; it stays behind ?corner=world; backup corner-world-before-atlas-2026-11-23)
+      // (23 Nov, later still: the globe, the user's Earth to drag, after a research site's dotted globe)
+      const w2 = section('works-2'), w3 = section('works-3'), w4 = section('works-4'), w5 = section('works-5');
+      worksEl.after(w2, w3, w4, w5);
+      hang('float', worksEl, 'Gallery 1 of 5 · Floating', true);
+      hang('globe', w2, 'Gallery 2 of 5 · The world, a globe', false);
+      hang('dots', w3, 'Gallery 3 of 5 · The world, in dots', false);
+      hang('districts', w4, 'Gallery 4 of 5 · The city, in districts', false);
+      hang('editorial', w5, 'Gallery 5 of 5 · Set as pages', false);
+    }
     root.classList.add('cc-works-on');
     $('.cp-all', section).hidden = true;
     // (20 Nov) the current, the collection itself drifting up past the day's, the week's and the month's pieces: tried
@@ -1610,21 +1699,22 @@ pcImg.addEventListener('load', () => {
         const w = createWalk(into, {
           picks: hand(), reduced, isTouch, local, lenis, ...extra,
           art: (pc, wd) => workArt(pc.p, pc.i, wd),
-          open: (pc, from) => openPiece(pc, { seq, from }),
+          open: (pc, from, o) => openPiece(pc, { seq, from, film: o?.film }),
           // (the thumbs up under a piece is the room's like, kept in this browser)
           react: { has: (pc) => liked.has(pc.key), toggle: (pc) => liked.toggle(pc.key), hireName: (pc) => first(pc.p) },
         });
         if (w) { walks.push(w); walk ||= w; } else into.classList.remove('is-walk');
         layoutOpen();
         refreshSoon();
-      }).catch(() => { into.classList.remove('is-walk'); layoutOpen(); refreshSoon(); });
+        syncWays();
+      }).catch(() => { into.classList.remove('is-walk'); layoutOpen(); refreshSoon(); syncWays(); });
     };
     // (21 Nov) for the client's review (the user: "this has to be shown to the client… put both versions… when it is
     // final we will make it one"), every version on the page, one under the other, each tagged at its top right: the walk
     // with its light as it is, the walk in the dark, the viewer (the simple one); then the gallery as the wall, and as the
     // viewer. Each walk's door leads on to the next section. ?corner=walk is the page as it was before (one walk, ?wklight=
-    // for its light, and the wall); ?corner=viewer the viewer alone.
-    const review = slot && !current && !/[?&](walk=off|corner=walk)\b/.test(location.search);
+    // for its light, and the wall); ?corner=viewer the viewer alone. (22 Nov: the stack only with ?corner=review, below)
+    const review = slot && !current && /[?&]corner=review\b/.test(location.search);
     if (review) {
       const opening = (id, label) => { const q = document.createElement('section'); q.className = 'cp-open cp-open-slot'; q.id = id; q.setAttribute('aria-label', label); return q; };
       const slot2 = opening('opening-2', 'The walk, in the dark'), slot3 = opening('opening-3', 'The viewer');
@@ -1642,9 +1732,97 @@ pcImg.addEventListener('load', () => {
       viewer = createViewer(slot3, { ...vo, mode: 'picks', picks: hand(), label: 'Opening 3 of 3 · The viewer' });
       viewers.push(viewer, createViewer(works2, { ...vo, mode: 'works', ofDomain, label: 'Gallery 2 of 2 · The viewer' }));
       startWalk(slot, { light: 'before', label: 'Opening 1 of 3 · The walk', gallery: worksEl });
-      startWalk(slot2, { light: 'dark', label: 'Opening 2 of 3 · The walk, in the dark', gallery: worksEl });
-    } else if (slot && !current && !/[?&]walk=off\b/.test(location.search)) startWalk(slot);
-  } else worksEl?.remove();
+      // (22 Nov, the user: a featured piece need not be a still: the month's piece here is a film, a placeholder drawn in code
+      // until a real one comes, js/walk-film.js)
+      startWalk(slot2, { light: 'dark', label: 'Opening 2 of 3 · The walk, in the dark', gallery: worksEl, feature: { kind: 'month' } });
+    } else if (slot && !current && !/[?&]walk=off\b/.test(location.search)) {
+      // (22 Nov, the user: "Remove the opening 1, opening 3, gallery 2") one opening and one gallery, with no tags, since
+      // there is no choice left: the walk in the dark (its blue hour, the month's piece a film), its door leading to the
+      // wall. The stack of all five: ?corner=review; before it, backup corner-stack-before-one-opening-2026-11-22.
+      // ?corner=walk keeps the walk as it was (?wklight= for its light).
+      if (/[?&]corner=walk\b/.test(location.search)) startWalk(slot);
+      else startWalk(slot, { light: 'dark', label: false, gallery: worksEl, feature: { kind: 'month' }, ...(WORLD ? { enterLabel: 'Enter the world of artists' } : ONE === 'districts' ? { enterLabel: 'Enter the city of artists' } : {}) });
+    }
+} else worksEl?.remove();
+// ---------------------------------------------------------------- the landing's two ways in (23 Nov)
+// (the user: someone in a hurry goes straight to the gallery, someone who wants to explore goes into the museum; and
+// scrolling on leads into the museum first.) The museum's way walks you in from the lobby to the art of the day in one
+// move (js/corner-walk.js begin()); the gallery's is the walk's own skip, the fade into the gallery (into()). Scrolling on
+// is the museum, and inside it "Enter the gallery" stays at the bottom right all the way, so nobody who scrolled in is
+// kept there. Where there is no walk (no WebGL, ?walk=off, the viewer) the museum's way goes and the gallery's stands
+// alone; before the walk has loaded, either way scrolls there plainly. Chosen from the keyboard, the focus goes there too.
+{
+  const ways = $('.cp-ways', section);
+  const museumA = ways && $('[data-way="museum"]', ways), galleryA = ways && $('[data-way="gallery"]', ways);
+  const openSlot = $('.cp-open-slot', section);
+  const galleryEl = () => (worksEl?.isConnected ? worksEl : $('.cp-all:not([hidden])', section));
+  const glide = (to) => { if (to) lenis.scrollTo(to.getBoundingClientRect().top + scrollY, { duration: reduced ? 0 : 1.4 }); };
+  const focusIn = (to) => { if (!to) return; if (!to.hasAttribute('tabindex')) to.setAttribute('tabindex', '-1'); to.focus({ preventScroll: true }); };
+  syncWays = () => {
+    if (!ways) return;
+    museumA.hidden = !openSlot?.classList.contains('is-walk');
+    galleryA.hidden = !galleryEl();
+    // (the gallery's way says what the walk's own skip says: "Enter the gallery", or the variant's own words)
+    const said = $('.wk-enter span', openSlot || section)?.textContent;
+    if (said) $('.cp-way-t', galleryA).textContent = said;
+  };
+  if (ways) {
+    museumA.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (walk?.begin) {
+        walk.begin();
+        if (e.detail === 0) setTimeout(() => focusIn($('.wk-hits button', openSlot)), reduced ? 0 : 2900);
+      } else glide(openSlot);
+    });
+    galleryA.addEventListener('click', (e) => {
+      e.preventDefault();
+      const to = galleryEl();
+      if (walk?.into && worksEl?.isConnected) walk.into(); else glide(to);
+      if (e.detail === 0) setTimeout(() => focusIn(to?.querySelector('h2') || to), reduced ? 0 : 1500);
+    });
+    syncWays();
+    // (24 Nov; the user: the two ways in are "very simple… we need to give them a glimpse of what they are gonna see") each
+    // way opens a window onto what it leads to. The museum: its hall in the blue hour, seen from the door, the day's piece
+    // on the left wall, the week's on the right, the month's alone on the end wall, each in its own warm pool of light;
+    // the view breathes forward a little, and pointed at, you take a step in. The gallery: every piece afloat in columns,
+    // drifting past, up and down; pointed at, they lift. Built in css (3D transforms, a drift), from the pieces' own
+    // pictures; still with less motion asked for.
+    const big = (pc) => (pc?.w?.image || '').replace('/corner/insomniac/', '/corner/insomniac/mid/');
+    const small = (pc) => (pc?.w?.image || '').replace('/corner/insomniac/', '/corner/insomniac/thumb/');
+    const frame = (pc, h) => {
+      const r = pc?.ratio || 0.8, w = Math.round(Math.min(h * r, h * 1.6));
+      const src = big(pc);
+      return `<span class="gl-piece" style="width:${w}px;height:${Math.round(w / r)}px"><span class="gl-pool"></span>${src ? `<img src="${src}" alt="" loading="lazy" decoding="async">` : ''}</span>`;
+    };
+    const hall = $('.cp-glimpse', museumA);
+    if (hall) {
+      const now = new Date(), m = monthPick(now), wk = weekPick(now), d = dayPick(now);
+      hall.innerHTML = `<span class="gl-hall"><span class="gl-step"><span class="gl-room">
+        <span class="gl-wall gl-end"><span class="gl-hang">${frame(m, 200)}</span></span>
+        <span class="gl-wall gl-left"><span class="gl-hang" style="left:430px">${frame(d, 190)}</span></span>
+        <span class="gl-wall gl-right"><span class="gl-hang" style="right:430px">${frame(wk, 190)}</span></span>
+        <span class="gl-floor"></span><span class="gl-ceil"></span>
+      </span></span></span>`;
+    }
+    const field = $('.cp-glimpse', galleryA);
+    if (field) {
+      const list = EVERY.filter((pc) => pc.w?.image);
+      const cols = 6, per = Math.ceil(list.length / cols);
+      let html = '<span class="gl-field">';
+      for (let i = 0; i < cols; i++) {
+        const mine = list.slice(i * per, i * per + per);
+        const imgs = mine.map((pc) => `<img src="${small(pc)}" alt="" loading="lazy" decoding="async" style="aspect-ratio:${(pc.ratio || 0.8).toFixed(3)}">`).join('');
+        html += `<span class="gl-col" style="--dur:${(46 + i * 7) % 61 + 38}s;--dir:${i % 2 ? 'reverse' : 'normal'}"><span class="gl-run">${imgs}${imgs}</span></span>`;
+      }
+      field.innerHTML = `${html}</span>`;
+    }
+    // (the hall is drawn at one size, 600 by 375, and scaled to its window)
+    const fit = () => { if (hall) hall.style.setProperty('--k', (hall.clientWidth / 600).toFixed(4)); };
+    fit();
+    addEventListener('resize', fit);
+    if ('ResizeObserver' in window && hall) new ResizeObserver(fit).observe(hall);
+  }
+}
   rewrite(!reduced); // written as the band comes into view
   // the opening begins once the type is in, so nothing it measures moves under it
   Promise.race([document.fonts?.ready, new Promise((r) => setTimeout(r, 1200))]).then(() => requestAnimationFrame(opening));
@@ -1659,7 +1837,8 @@ pcImg.addEventListener('load', () => {
         tiles.forEach((t) => { sigInto(t.sig, t.pc.p, SIG_XH()); unsign(t.sig); });
       }
       layoutOpen();
-      works?.layout();
+      galleries.forEach((g) => g.layout());
+      if (!galleries.includes(works)) works?.layout();
       current?.layout();
       walks.forEach((w) => w.layout());
       (viewers.length ? viewers : [viewer]).forEach((v) => v?.layout());

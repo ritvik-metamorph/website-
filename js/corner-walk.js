@@ -26,6 +26,7 @@ import * as THREE from '../assets/vendor/three.module.min.js';
 import { makeHandGeometry, handMaterial, makeHand, poseHand, aim } from './walk-hand.js';
 import { person, PERSON_TOP, PERSON_H } from './walk-visitors.js';
 import { roomLight } from './walk-light.js';
+import { makeFilm } from './walk-film.js';
 
 // the light (21 Nov, later): two directions to choose from, behind ?wklight= (js/walk-light.js): real (the white cube,
 // made real) and dark (framed in the dark); without it, the light as it was
@@ -108,7 +109,9 @@ const VERT = 'varying vec3 vW; varying vec3 vN; void main() { vec4 w = modelMatr
 
 // ================================================================== the walk
 
-export function createWalk(host, { picks, art, open, react, lenis, reduced, isTouch, local, light, label, gallery }) {
+// feature: { kind: 'day' | 'week' | 'month', src?, poster? }: that piece is a film (js/walk-film.js), the placeholder until a src
+// enterLabel: the words on the way out (the door's prompt and the skip button); "Enter the gallery" unless given
+export function createWalk(host, { picks, art, open, react, lenis, reduced, isTouch, local, light, label, gallery, feature = null, enterLabel = 'Enter the gallery' }) {
   const LIGHT = light || LIGHT_Q;
   const root = document.documentElement;
   const stage = el('div', 'wk-stage');
@@ -120,19 +123,27 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
   const cue = el('p', 'wk-cue', 'Scroll to walk in · drag to look');
   const enter = el('button', 'wk-enter');
   enter.type = 'button';
-  enter.innerHTML = '<span>Enter the gallery</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg>';
+  enter.innerHTML = `<span>${enterLabel}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg>`;
   // under the piece you are at: a thumbs up, Hire, and the way into it in detail
   const bar = el('div', 'wk-react');
-  bar.innerHTML = '<button class="wk-up" type="button" aria-pressed="false" aria-label="Thumbs up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20.5h-3v-10h3zM7.5 10.5l3.6-6.7a1.6 1.6 0 0 1 3 1l-.8 4.2h5.2a1.9 1.9 0 0 1 1.9 2.3l-1.5 7.4a2.3 2.3 0 0 1-2.2 1.8H7.5z"/></svg></button>'
+  bar.innerHTML = '<button class="wk-sound" type="button" aria-pressed="false" aria-label="Turn the film\u2019s sound on" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="wk-sp" d="M4 9.5h3.6L12 5.5v13l-4.4-4H4z"/><path class="wk-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="wk-off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></svg><span>Sound</span></button>'
+    + '<button class="wk-up" type="button" aria-pressed="false" aria-label="Thumbs up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 20.5h-3v-10h3zM7.5 10.5l3.6-6.7a1.6 1.6 0 0 1 3 1l-.8 4.2h5.2a1.9 1.9 0 0 1 1.9 2.3l-1.5 7.4a2.3 2.3 0 0 1-2.2 1.8H7.5z"/></svg></button>'
     + '<a class="wk-hire" href="#hire" data-soon></a>'
     + '<button class="wk-more" type="button"><span>See in detail</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg></button>';
-  const upBtn = bar.querySelector('.wk-up'), hireA = bar.querySelector('.wk-hire'), moreBtn = bar.querySelector('.wk-more');
+  const upBtn = bar.querySelector('.wk-up'), hireA = bar.querySelector('.wk-hire'), moreBtn = bar.querySelector('.wk-more'), soundBtn = bar.querySelector('.wk-sound');
   // at the door, in the middle of the screen, the way in (the door's own handle, as a game shows one)
   const doorBtn = el('button', 'wk-door');
   doorBtn.type = 'button';
-  doorBtn.innerHTML = '<span>Enter the gallery</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>';
+  doorBtn.innerHTML = `<span>${enterLabel}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5"/></svg>`;
   const fade = el('div', 'wk-fade');
-  stage.append(canvas, hits, bar, doorBtn, tag, cue, enter, fade);
+  // (22 Nov: label false, the one opening on the page, has no tag: there is nothing left to choose between)
+  stage.append(canvas, hits, bar, doorBtn, ...(label === false ? [] : [tag]), cue, enter, fade);
+  // (23 Nov, later; the user: the brand's gradient in the museum too) with it, the door opens onto its dawn: the whole
+  // screen goes to the night with the blue hour rising out of its foot, and that lets go slowly into the gallery once you
+  // are there (a veil over the page, since the walk's own fade is left behind as the page moves on; css .wk-veil)
+  const veil = document.documentElement.classList.contains('has-brand') ? el('div', 'wk-veil') : null;
+  if (veil) { veil.setAttribute('aria-hidden', 'true'); document.body.append(veil); }
+  const curtain = veil || fade;
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
   if (!renderer.getContext()) return null;
@@ -286,7 +297,7 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
       }`,
   });
   const flat = (c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c), toneMapped: false });
-  const ceilMat = RL?.ceil || flat('#07090e'), trimMat = flat('#0d1424'), fixMat = flat('#0b0d12');
+  const ceilMat = RL?.ceil || flat('#07090e'), trimMat = flat(RL?.dark ? '#07080b' : '#0d1424'), fixMat = flat('#0b0d12');
   const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); scene.add(m); return m; };
   const plane = (w, h, mat, x, y, z, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; };
 
@@ -362,7 +373,9 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     c.width = c.height = 256;
     const x = c.getContext('2d'), g = x.createRadialGradient(128, 150, 6, 128, 150, 190);
     // (with the light made real, beyond the door is only white light: the crack reads as a blade of it)
-    if (RL) { g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eef1f5'); }
+    // (in the blue hour, since 23 Nov, the brand's dawn: first light, the blue hour at its edges, js/brand.js)
+    if (RL?.dark) { g.addColorStop(0, '#eef2fc'); g.addColorStop(0.45, '#b7c8f6'); g.addColorStop(0.85, '#6584dc'); g.addColorStop(1, '#3d5cc0'); }
+    else if (RL) { g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#eef1f5'); }
     else { g.addColorStop(0, '#f6f8fc'); g.addColorStop(0.4, '#dbe3f1'); g.addColorStop(0.8, '#a9b8d3'); g.addColorStop(1, '#7f92b6'); }
     x.fillStyle = g;
     x.fillRect(0, 0, 256, 256);
@@ -377,12 +390,23 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
   const door = new THREE.Group();
   door.position.set(-HX - 0.02, 0, zA);
   scene.add(door);
-  const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.045, DOOR.h - 0.02, DOOR.w - 0.02), hallMat);
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.045, DOOR.h - 0.02, DOOR.w - 0.02), RL?.doorLeaf || hallMat);
   leaf.position.set(0, (DOOR.h - 0.02) / 2 + (RL ? 0.008 : 0), -DOOR.w / 2);
   door.add(leaf);
   const plate = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.34, 0.11), flat(RL ? (RL.dark ? '#41464f' : '#a9afb8') : '#b9bfc8'));
   plate.position.set(0.026, 1.26, -DOOR.w * 0.64);
   door.add(plate);
+  // (in the blue hour) the first light beyond the door, coming through round its edges: thin bright gaps at its sides,
+  // its head and its foot, gone as it opens (the light itself is seen then)
+  const leaks = new THREE.Group();
+  if (RL?.dark) {
+    const lk = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.62, 0.6, 0.56), toneMapped: false });
+    const strip = (w, h, y, z) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lk); m.rotation.y = Math.PI / 2; m.position.set(-HX + 0.0006, y, z); leaks.add(m); };
+    strip(0.004, DOOR.h - 0.014, DOOR.h / 2, zA - 0.008);
+    strip(0.004, DOOR.h - 0.014, DOOR.h / 2, zB + 0.008);
+    strip(DOOR.w - 0.02, 0.005, DOOR.h - 0.008, DOOR.z);
+    scene.add(leaks);
+  }
 
   // ---- words on the walls, as vinyl lettering is
   function words(draw, W, Hc) {
@@ -487,7 +511,23 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
   // a picture's average colour, for its reflection in the floor
   const avgOf = (img) => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(img, 0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0] / 255, d[1] / 255, d[2] / 255]; } catch (e) { return null; } };
   const loader = new THREE.TextureLoader();
-  const pieces = [];
+  const pieces = [], films = [];
+  // a piece lit as much as its lamp is on (in the blue hour the lamps come on one after another; elsewhere always on):
+  // the art, its edges and its label; the art itself is never changed, only the light it is seen in
+  function litArt(P) {
+    const v = RL ? RL.lit(P.ix) : 1;
+    if (v === P.litV && P.face.map === P.litMap) return false;
+    P.litV = v; P.litMap = P.face.map;
+    const a = 0.05 + 0.95 * v;
+    if (P.face.map) {
+      P.face.color.setScalar(a);
+      P.sides.forEach((s, i) => s.color.setRGB(P.sideK[i] * a, P.sideK[i] * a, (RL ? P.sideK[i] * 1.02 : 0.64) * a));
+    }
+    P.lm.material.color.setScalar(0.12 + 0.88 * v);
+    return true;
+  }
+  // (a film starts on its own, silent, unless the visitor asks for less motion or to save data)
+  const FILM_AUTO = !reduced && !(navigator.connection && navigator.connection.saveData);
   const [day, week, month] = picks;
   [[day, HANGS.day], [week, HANGS.week], [month, HANGS.month]].forEach(([k, at]) => {
     if (!k) return;
@@ -526,7 +566,8 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     const end = at.wall === 'end', base = end ? 0.36 : 0.3;
     const pi = RL ? -1 : pool([c.x, c.y + 0.35, c.z], Wl.n, base, w * 0.55 + 0.45);
     const fp = end ? new THREE.Vector3(0, H - 0.1, Z_END + 2.3) : new THREE.Vector3(Math.sign(c.x) * SLOT, H - 0.1, c.z);
-    fitting(fp, c);
+    // (in the dark the lamp you see is hung on a stem, built with its beam in js/walk-light.js)
+    if (!RL?.dark) fitting(fp, c);
     const ix = pieces.length;
     PC.c.value[ix].set(c.x + n.x * 0.05, c.y, c.z + n.z * 0.05, w / 2);
     PC.n.value[ix].set(n.x, n.y, n.z, h / 2);
@@ -541,7 +582,7 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
       RL?.labelMoved(ix, lm, lw, lh);
     };
     labelAt(false);
-    const P = { k, at, w, h, g, mesh, face, side, sides, sideK, n, c, lab, labelAt, pi, ix, base, heat: 0, b: null, img: null };
+    const P = { k, at, w, h, g, mesh, face, side, sides, sideK, n, c, lab, lm, labelAt, pi, ix, base, heat: 0, b: null, img: null, litV: -1 };
     const b = el('button', 'wk-hit'), img = el('img');
     b.type = 'button';
     b.setAttribute('aria-label', `${k.honour ? `${k.honour}: ` : ''}${k.title} by ${k.maker}`);
@@ -549,12 +590,30 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     b.append(img);
     hits.append(b);
     P.b = b; P.img = img;
-    art(k.pc, Math.round(clamp(long * 760, 700, 1700))).then((url) => {
+    // (the featured piece moves: a film, silent until asked, playing only while the walk is on the screen)
+    if (feature && k.kind === feature.kind) {
+      const film = makeFilm({ ratio: r, src: feature.src || null, poster: feature.poster || null });
+      film.video.className = 'wk-film-v';
+      film.video.setAttribute('aria-hidden', 'true');
+      stage.append(film.video);
+      P.film = film;
+      face.map = film.texture; face.needsUpdate = true;
+      sides.forEach((sd) => { sd.map = film.texture; sd.needsUpdate = true; });
+      litArt(P);
+      PC.col.value[ix].set(...film.avg);
+      RL?.pieceFilm?.(ix);
+      RL?.pieceColour(ix, film.avg);
+      RL?.pieceArt(ix, film.texture);
+      img.src = film.poster() || '';
+      b.setAttribute('aria-label', `${k.honour ? `${k.honour}: ` : ''}${k.title} by ${k.maker}, a film`);
+      films.push(film);
+    } else art(k.pc, Math.round(clamp(long * 760, 700, 1700))).then((url) => {
       loader.load(url, (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = maxAniso;
-        face.map = t; face.color.set(0xffffff); face.needsUpdate = true;
-        sides.forEach((s, i) => { s.map = t; s.color.setRGB(sideK[i], sideK[i], RL ? sideK[i] * 1.02 : 0.64); s.needsUpdate = true; });
+        face.map = t; face.needsUpdate = true;
+        sides.forEach((s) => { s.map = t; s.needsUpdate = true; });
+        litArt(P);
         const a = avgOf(t.image);
         if (a) { PC.col.value[ix].set(...a); RL?.pieceColour(ix, a); }
         RL?.pieceArt(ix, t);
@@ -565,6 +624,9 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     pieces.push(P);
     heats.push(P);
   });
+
+  // (in the dark: each spot's beam, faint in the air)
+  RL?.beams(scene);
 
   // ---- a few visitors already here (js/walk-visitors.js): from behind, a little out of focus, each turned to the art,
   // standing where they never come between you and a piece (they are passed on the way, never seen from a stop)
@@ -710,7 +772,9 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
       lenis.start?.();
       lenis.scrollTo(to, { immediate: true, force: true });
       requestAnimationFrame(() => {
-        gsap?.set(fade, { opacity: 0 });
+        // (the brand's dawn lets go of you slowly into the gallery; plain black went at once)
+        if (veil && gsap && !reduced) gsap.to(veil, { opacity: 0, duration: 1.1, ease: 'power2.out' });
+        else gsap?.set(curtain, { opacity: 0 });
         works?.classList.remove('is-cut');
         setTimeout(() => head?.classList.add('is-in'), reduced ? 0 : 280);
         setTimeout(() => works?.classList.remove('is-landing'), reduced ? 0 : 1000);
@@ -724,7 +788,7 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     lenis.stop?.();
     // (at the door: it opens a crack on the light and the room is black almost at once; nothing of the room beyond is seen)
     if (atDoor) gsap.to(doorState, { ajar: 0.2, duration: 0.5, ease: 'power2.in' });
-    gsap.to(fade, { opacity: 1, duration: atDoor ? 0.42 : 0.8, ease: atDoor ? 'power2.in' : 'power2.inOut', onComplete: go });
+    gsap.to(curtain, { opacity: 1, duration: atDoor ? 0.42 : 0.8, ease: atDoor ? 'power2.in' : 'power2.inOut', onComplete: go });
   }
   // the door, pushed: you step up, the hand goes to the plate, and in
   function pushDoor() {
@@ -816,7 +880,7 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
       h.tube.scale.y = (len + 0.25) / h.root.scale.x;
     });
     // the light on them: the room's, dimmer in the lobby, brighter by a piece
-    if (RL) RL.handLight({ hemi, key, rim }, at, camera.position.z);
+    if (RL) RL.handLight({ hemi, key, rim, mat: handMat }, at, camera.position.z);
     else key.intensity = lerp(1.0, 1.8, smooth(0.1, 0.7, at));
     return hands.some((h) => h.pos.distanceToSquared(h.tp) > 1e-8);
   }
@@ -876,7 +940,7 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
   // a piece chosen: walked to first if it is far, then opened (it flies out of the wall into the room)
   function choose(P) {
     const i = stops.findIndex((s) => s.P === P);
-    const go = () => open(P.k.pc, { art: P.b, img: P.img, b: P.b });
+    const go = () => open(P.k.pc, { art: P.b, img: P.img, b: P.b }, P.film ? { film: P.film } : undefined);
     if (Math.abs(atStop() - i) > 0.12 && !reduced) walkTo(i, () => setTimeout(go, 80));
     else go();
   }
@@ -893,6 +957,10 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     bar.classList.toggle('is-on', !!P);
     bar.setAttribute('aria-hidden', String(!P));
     bar.querySelectorAll('button, a').forEach((x) => { x.tabIndex = P ? 0 : -1; });
+    // (a film's sound goes off as you walk on from it)
+    films.forEach((f) => { if (f.soundOn && (!P || P.film !== f)) f.sound(false); });
+    soundBtn.hidden = !P?.film;
+    if (P?.film) setSoundBtn(P.film.soundOn);
     if (!P) return;
     const on = !!react?.has(P.k.pc);
     upBtn.setAttribute('aria-pressed', String(on));
@@ -909,6 +977,9 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     if (on) { thumbT = performance.now() / 1000; dirty = 3; }
   });
   moreBtn.addEventListener('click', () => { if (shown) choose(shown); });
+  // the film's sound: only ever from this press
+  const setSoundBtn = (on) => { soundBtn.setAttribute('aria-pressed', String(on)); soundBtn.setAttribute('aria-label', on ? 'Turn the film\u2019s sound off' : 'Turn the film\u2019s sound on'); soundBtn.classList.toggle('is-on', on); };
+  soundBtn.addEventListener('click', () => { const f = shown?.film; if (!f) return; f.sound(!f.soundOn); setSoundBtn(f.soundOn); barW = bar.offsetWidth || barW; });
   // W and S walk on and back while the room holds the screen
   const onKey = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey || root.classList.contains('cc-open') || /input|textarea|select/i.test(e.target?.tagName || '')) return;
@@ -929,8 +1000,10 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
   function frame(time, dms) {
     if (!alive || paused) return;
     const r = host.getBoundingClientRect();
-    if ((r.bottom < 0 || r.top > innerHeight) && force == null) return;
-    if (root.classList.contains('cc-open')) return;
+    const onScreen = !(r.bottom < 0 || r.top > innerHeight) || force != null, roomOpen = root.classList.contains('cc-open');
+    if (films.length) films.forEach((f) => { if (onScreen && !roomOpen) { if (FILM_AUTO && !f.blocked) f.play(); } else f.pause(); });
+    if (!onScreen) return;
+    if (roomOpen) return;
     const t0 = performance.now();
     const dt = Math.min(0.05, (dms || 16) / 1000), t = t0 / 1000;
     const target = force ?? progress();
@@ -968,11 +1041,17 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     camera.updateMatrixWorld();
     // the door opens under the hand, the first light beyond it coming up; once it is open, into the gallery
     door.rotation.y = 1.45 * doorState.ajar;
+    leaks.visible = doorState.ajar < 0.02;
     floorMat.uniforms.uGlow.value = doorState.ajar * 3;
     RL?.doorAngle(door.rotation.y);
     // (the eyes adjusting from the dark lobby to the lit hall)
     const adapting = RL ? RL.adapt(camera.position.z, dt, reduced) : false;
     if (RL) renderer.toneMappingExposure = RL.expo.value;
+    // (the blue hour: the lamps coming on the first time the hall is seen, the dawn as you walk, the room's light lowered
+    // at a piece; a film's colours, read a few times a second, lighting the room)
+    const lighting = RL?.update ? RL.update({ z: camera.position.z, s: Q.s, dt, t, reduced, visible: force != null || (r.top < innerHeight * 0.3 && r.bottom > innerHeight * 0.7) }) : false;
+    if (lighting || frames % 30 === 0) pieces.forEach(litArt);
+    if (frames % 5 === 0) pieces.forEach((P) => { if (!P.film?.playing) return; const a = P.film.sample(); if (a) { PC.col.value[P.ix].set(...a); RL?.pieceColour(P.ix, a); } });
     // (the scroll at the door: once the hand is on the plate, in)
     if (Q.q >= 0.3 && forward && force == null && !entered) intoGallery(true);
     if (pv < WALK + 0.2 * (1 - WALK)) entered = false;
@@ -990,7 +1069,8 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
     // the way out: the room goes to black as you go through (when the scroll, not the fade, takes you)
     const fo = 0;
     // when nothing moves, draw half as often (the hands still breathe)
-    const moving = moved > 1e-5 || adapting || Math.abs(yv) > 1e-3 || Math.abs(pvv) > 1e-3 || handsMoving || lean > 0.001 && lean < 0.999 || dirty > 0;
+    films.forEach((f) => f.tick());
+    const moving = films.some((f) => f.playing) || moved > 1e-5 || adapting || lighting || Math.abs(yv) > 1e-3 || Math.abs(pvv) > 1e-3 || handsMoving || lean > 0.001 && lean < 0.999 || dirty > 0;
     still = moving ? 0 : still + dt;
     if (dirty > 0) dirty--;
     if (still > 0.5 && (skip = (skip + 1) % 2)) { frames++; return; }
@@ -1040,6 +1120,14 @@ export function createWalk(host, { picks, art, open, react, lenis, reduced, isTo
 
   const api = {
     layout,
+    // (23 Nov) the landing's two ways in (js/corner.js): "Enter the museum" walks you in from the lobby to the art of the
+    // day in one move; "Enter the gallery" is the skip, the same fade into the gallery as the button at the bottom right
+    begin() {
+      if (entering) return;
+      lenis.start?.();
+      lenis.scrollTo(stopY(1), { duration: reduced ? 0 : 2.8, easing: (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2) });
+    },
+    into: () => intoGallery(false),
     home(pc) { const P = pieces.find((q) => q.k.pc === pc); return P && P.b.style.visibility === 'visible' ? { art: P.b, img: P.img, b: P.b } : null; },
     destroy() {
       alive = false;

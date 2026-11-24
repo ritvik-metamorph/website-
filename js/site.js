@@ -1,6 +1,6 @@
 // What every page of the site shares: smooth scroll, the word that turns in its headings (js/turn.js), the "coming next" message for links with
 // nowhere to go yet, the nav that takes the tone of whatever is under it (and the Ink and Light
-// registry behind it), and the wordmark's anagram. Each page's own script calls boot() first.
+// registry behind it). Each page's own script calls boot() first.
 
 import { setupSignature } from './signature.js';
 import { setupTransmission } from './transmission.js';
@@ -8,6 +8,7 @@ import { setupMotherMap } from './mothermap.js';
 import { setupTurn } from './turn.js';
 import { setupKinetic } from './kinetic.js';
 import { setupMenu } from './menu.js';
+import { setupBrand } from './brand.js';
 
 const { gsap, ScrollTrigger, CustomEase, Lenis } = window;
 
@@ -15,6 +16,8 @@ const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
 export function boot() {
+  // the brand's gradient, made first, so everything that wears it has it from the start (23 Nov, js/brand.js)
+  setupBrand();
   gsap.registerPlugin(ScrollTrigger, CustomEase);
   CustomEase.create('expo', '0.16, 1, 0.3, 1');
   ScrollTrigger.config({ ignoreMobileResize: true });
@@ -34,6 +37,8 @@ export function boot() {
     try { if (q === 'float' || q === 'tab' || q === 'solid') sessionStorage.setItem('mm-nav', q); kept = sessionStorage.getItem('mm-nav'); } catch (e) {}
     if ((q || kept) === 'float' || (q || kept) === 'solid') document.documentElement.dataset.nav = q || kept;
   }
+  // (24 Nov) the ways to act are plain dark glass, without the brand's gradient (the user); ?cta=dawn shows them with it
+  if (new URLSearchParams(location.search).get('cta') === 'dawn') document.documentElement.dataset.cta = 'dawn';
 
   // ?accent=<name>: the word that turns in another face, to compare (14 Nov, refs/accent.html, two
   // rounds). Cormorant, semibold, was chosen and is the site's own now (css/main.css --accent,
@@ -130,7 +135,8 @@ export function boot() {
   document.addEventListener('click', (e) => {
     if (!e.target.closest?.('[data-soon]')) return;
     e.preventDefault();
-    say('This part of the site is coming next.');
+    // (22 Nov, the client: "Despite showing 'Coming Soon', add 'All good things take time'")
+    say('Coming soon. All good things take time.');
   });
 
   // ---------------------------------------------------------------- Ink and Light, page-wide
@@ -190,53 +196,16 @@ export function boot() {
 // its own. Both in js/menu.js.
 const menu = setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, site, twin });
 
-  // ---------------------------------------------------------------- METAMORPH is MOTHER MAP
-  // An Easter egg: rest the cursor on the wordmark and its letters sort themselves into the anagram.
-  // (The wordmark is a placeholder; when the client's logo arrives this moves to a line of type.)
+  // (22 Nov) a page that is one version for everyone (About and the team under the homes, Services, Sectors, the Creative
+  // Corner) has links whose place differs by version: data-ink holds the simple site's address, taken for a visitor who
+  // chose Ink (the wordmark home, the investor corner, the team on the home)
+  if (!site && savedMode() === 'ink') $$('a[data-ink]').forEach((a) => { a.href = a.dataset.ink; });
 
-  const mark = $('.wordmark');
-  if (mark && !isTouch && !reduced) {
-    const FROM = 'Metamorph';
-    const TO = [0, 4, 2, 7, 6, 1, 5, 8, 3]; // where each letter of Metamorph sits in "Mother map"
-    mark.setAttribute('aria-label', 'Metamorph, home');
-    mark.textContent = '';
-    const letters = [...FROM].map((ch) => {
-      const s = document.createElement('span');
-      s.className = 'wm-l';
-      s.setAttribute('aria-hidden', 'true');
-      s.textContent = ch;
-      mark.append(s);
-      return s;
-    });
-    const note = document.createElement('span');
-    note.className = 'wm-note';
-    note.setAttribute('aria-hidden', 'true');
-    note.textContent = 'Metamorph, rearranged.';
-    mark.append(note);
-    // measure where each letter of "Mother map" would sit, in the same type
-    const ghost = document.createElement('span');
-    ghost.className = 'wm-ghost';
-    ghost.setAttribute('aria-hidden', 'true');
-    [...'Mother map'].forEach((ch) => { const s = document.createElement('span'); s.textContent = ch; ghost.append(s); });
-    mark.append(ghost);
-    let timer, sorted = false;
-    const sort = (on) => {
-      sorted = on;
-      const slots = [...ghost.children].filter((s) => s.textContent !== ' ').map((s) => s.offsetLeft);
-      letters.forEach((l, i) => {
-        gsap.to(l, {
-          keyframes: { x: [0, (on ? slots[TO[i]] - l.offsetLeft : 0)], y: [0, on ? -9 - (i % 3) * 4 : 6, 0] },
-          duration: 0.9, ease: 'power3.inOut', delay: i * 0.035, overwrite: true,
-        });
-      });
-      mark.classList.toggle('is-sorted', on);
-    };
-    mark.addEventListener('pointerenter', () => { timer = setTimeout(() => sort(true), 900); });
-    mark.addEventListener('pointerleave', () => { clearTimeout(timer); if (sorted) sort(false); });
-  }
+  // (the wordmark once sorted itself into "Mother map" when the cursor rested on it; taken off on 21 Nov, the client
+  // did not like the anagram: backup mother-map-before-removal-2026-11-21)
 
   // the foot of every page, registered first, so the nav over it follows it before any section of the
-  // page: the mother map (js/mothermap.js, 18 Nov, later); with ?foot=transmission the transmission
+  // page: the foot (js/mothermap.js, the file keeps its first name; 18 Nov, later); with ?foot=transmission the transmission
   // (js/transmission.js) and with ?foot=signature the signature (js/signature.js) before it, kept for
   // the visit (?foot=map comes back)
   const footQ = new URLSearchParams(location.search).get('foot');
@@ -246,9 +215,6 @@ const menu = setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, sit
   const signature = foot === 'signature' ? setupSignature({ register, reduced, isTouch })
     : foot === 'transmission' ? setupTransmission({ register, reduced, isTouch })
     : setupMotherMap({ register, reduced, isTouch, lenis, menu, local });
-
-  // for whoever opens the console: the name's own secret, set in the site's two faces
-  console.log('%cMetamorph%c  rearranged  %cMother map', 'font: 600 26px/1.3 "Open Sauce One", sans-serif; letter-spacing: -.05em', 'font: 11px ui-monospace, monospace; color: #8a93a6', 'font: italic 600 30px/1.3 Cormorant, Georgia, serif');
 
   // the word that turns, in the headings that ask for it (js/turn.js)
   setupTurn({ reduced, local });
@@ -260,7 +226,8 @@ const menu = setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, sit
   // living type: the big headings fill out as they arrive, gather weight under the pointer and lean
   // with the page's speed (js/kinetic.js); a page adds headings it builds later with kinetic.add().
   // (the simple site has its own motion instead: lines rising out of a mask, js/ink-motion.js)
-  const kinetic = site === 'ink' ? { add() {} } : setupKinetic({ lenis, reduced, isTouch, local });
+  // (22 Nov: the pages in one version for everyone, Services and Sectors, are the simple pages' kind: ik-page)
+  const kinetic = site === 'ink' || document.documentElement.classList.contains('ik-page') ? { add() {} } : setupKinetic({ lenis, reduced, isTouch, local });
 
   if (local) { window.__lenis = lenis; window.__sig = signature; }
   return { lenis, register, setMode, savedMode, reduced, isTouch, local, say, kinetic, menu };

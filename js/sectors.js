@@ -25,6 +25,8 @@ import { setupSectorsSilk } from './sectors-silk.js';
 const { gsap } = window;
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+// (22 Nov) ?loom: the loom itself, kept; otherwise this page is each sector's own page, Sectors being ink-sectors.html
+const LOOM = /[?&]loom\b/.test(location.search);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const narrow = () => matchMedia('(max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px)').matches;
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -401,7 +403,7 @@ export function setupSectors({ lenis, register, reduced, isTouch, local }) {
     article.innerHTML = `
       <header class="sx-part sx-night sx-s-top">
         <div class="sx-wrap">
-          <nav class="sx-crumb" aria-label="Where you are"><a class="sx-back" href="sectors.html">The loom</a><span>${esc(ATLAS.families[s.fam])}</span></nav>
+          <nav class="sx-crumb" aria-label="Where you are"><a class="sx-back" href="${LOOM ? 'sectors.html?loom' : 'ink-sectors.html#families'}">${LOOM ? 'The loom' : 'All sectors'}</a><span>${esc(ATLAS.families[s.fam])}</span></nav>
           <p class="sx-s-no">${String(k + 1).padStart(2, '0')} of ${SECTS.length}</p>
           <h1 class="sx-s-name" id="sx-s-name" style="--long:${Math.max(...s.name.split(/\s+/).map((w) => w.length))}">${esc(s.name)}</h1>
           <p class="sx-s-note">${esc(s.note)}</p>
@@ -501,10 +503,11 @@ export function setupSectors({ lenis, register, reduced, isTouch, local }) {
   }
   const go = (id) => { location.hash = id; };
   addEventListener('hashchange', () => route(false));
-  // "The loom" goes back without leaving a # behind
+  // "The loom" goes back without leaving a # behind (22 Nov: only with ?loom; Sectors is one version now, ink-sectors.html,
+  // and a sector's page goes back to it, "All sectors")
   document.addEventListener('click', (e) => {
     const a = e.target.closest?.('.sx-back');
-    if (!a) return;
+    if (!a || !LOOM) return;
     e.preventDefault();
     history.pushState(null, '', location.pathname + location.search);
     route(false);

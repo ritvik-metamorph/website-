@@ -45,6 +45,7 @@ const SPOT = {
   ...Object.fromEntries(CREW.map((slug, k) => { const x = 0.1 + k * 0.16; return [slug, [x, arc(x, 0.66, 0.1)]]; })),
 };
 const ADV_SPOT = [0.16, 0.39, 0.61, 0.84].map((x) => [x, arc(x, 0.47, 0.07)]);
+const FOUNDER_SPOT = [SPOT['aarav-khanna'], SPOT['naina-bedi']];
 
 const FOV = 20;
 const LAMP_H = 200;   // how high the lamp is held over the coins, in px
@@ -52,6 +53,8 @@ const REACH = 560;    // the lamp's reach, in px (its falloff was tuned on a coi
 const GROUND = -170;  // the wall behind the coins, in px
 const SEG = 40;       // segments per thread
 const MAX_T = 48;
+// (23 Nov) the founders' coins are tossed in (see toss() below); ?toss=off has them turn in as the others do
+const TOSS = !/[?&]toss=off/.test(location.search);
 
 // ---------------------------------------------------------------- shaders: shadows and threads
 
@@ -127,11 +130,17 @@ void main() {
 // crew: the team without its two placeholder co-founders (21 Nov, on the simple About, where the real founders, Ritvik
 // and Gurleen, are on their own coins just above: invented co-founders and their answers never stand beside them); the
 // rest of the team then rides a higher arc, filling the place the pair had
-export function setupTeam({ lenis, register, reduced, isTouch, local, crew = false }) {
+// one: the team in its one version (22 Nov; under both homes' heroes): the coins on the page's ground, the room never
+// lit by the change of version (the dark room and its lamp are the creative site's alone)
+// founders: the real founders to stand at the head of the team, in the pair's place, in place of the two placeholder
+// co-founders (22 Nov, the user: the founders belong in the team, not at the end of About, so the menu's Team shows
+// them); nothing invented about them, their words to come
+export function setupTeam({ lenis, register, reduced, isTouch, local, crew = false, one = false, founders = null }) {
   const section = $('#team');
   if (!section) return;
-  const CREW_PEOPLE = crew ? PEOPLE.filter((p) => !p.founder) : PEOPLE;
-  const spotOf = (slug) => { if (crew) { const k = CREW.indexOf(slug); if (k >= 0) { const x = 0.1 + k * 0.16; return [x, arc(x, 0.36, 0.14)]; } } return SPOT[slug] || [0.5, 0.5]; };
+  const CREW_PEOPLE = founders ? [...founders.map((f) => ({ ...f, founder: true })), ...PEOPLE.filter((p) => !p.founder)] : crew ? PEOPLE.filter((p) => !p.founder) : PEOPLE;
+  if (founders) crew = false;
+  const spotOf = (slug) => { const f = founders ? founders.findIndex((q) => q.slug === slug) : -1; if (f >= 0) return FOUNDER_SPOT[f] || [0.5, 0.33]; if (crew) { const k = CREW.indexOf(slug); if (k >= 0) { const x = 0.1 + k * 0.16; return [x, arc(x, 0.36, 0.14)]; } } return SPOT[slug] || [0.5, 0.5]; };
   if (crew) section.classList.add('is-crew');
   const canvas = $('.team-gl', section);
   const room = $('.team-room', section);
@@ -144,8 +153,10 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
   // ---------------------------------------------------------------- the people, and their buttons
 
   const people = [
-    ...CREW_PEOPLE.map((p) => ({ p, kind: p.founder ? 'founder' : 'crew', discs: p.disciplines || [], answers: p.answers })),
-    ...ADVISORS.map((p) => ({ p: { ...p, metal: 'bronze' }, kind: 'advisor', discs: [], answers: [] })),
+    // (24 Nov) the team's coins: new on the front, as they start with Metamorph; worn on the back, who they were before,
+    // the work already behind them (the founders' are worn all over: js/firm.js)
+    ...CREW_PEOPLE.map((p) => ({ p: p.founder ? p : { ...p, wearBack: 0.85 }, kind: p.founder ? 'founder' : 'crew', discs: p.disciplines || [], answers: p.answers })),
+    ...ADVISORS.map((p) => ({ p: { ...p, metal: 'bronze', wearBack: 0.85 }, kind: 'advisor', discs: [], answers: [] })),
   ];
   people.forEach((P, i) => {
     P.i = i;
@@ -223,7 +234,7 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
   const fade = { value: 1 };
 
   people.forEach((P) => {
-    P.mat = coinMaterial({ front: null, back: null, metal: P.data.metal, size: 512, shared });
+    P.mat = coinMaterial({ front: null, back: null, metal: P.data.metal, size: 512, shared, wear: P.data.wear, wearBack: P.data.wearBack });
     P.mesh = new THREE.Mesh(coinGeometry(), P.mat);
     P.mesh.visible = false;
     P.hold = new THREE.Group();
@@ -236,6 +247,9 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     // each turns at its own pace, so the room never moves in step
     P.phase = (P.i * 2.399) % (Math.PI * 2);
     P.st = { enter: reduced ? 1 : 0, hover: 0, over: false, dim: 0, hang: 0, lift: 0, bob: 0, yaw: 0, pitch: 0, hidden: false };
+    // (the coin that is tossed in: unseen till its toss)
+    P.tossy = TOSS && !reduced && P.kind === 'founder';
+    P.shadowK = 1;
   });
 
   // threads, as one ribbon mesh
@@ -333,7 +347,17 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
   // as you arrive, each coin turns from its edge to face you, the founders first
   const arrive = (group, first) => {
     if (reduced) return;
-    group.forEach((P, k) => gsap.to(P.st, { enter: 1, duration: 1.6, ease: 'power3.out', delay: first ? (P.kind === 'founder' ? 0 : 0.25 + k * 0.08) : k * 0.1 }));
+    group.forEach((P, k) => {
+      // (the founders tossed in, Ritvik first and Gurleen a moment after: on a laptop from the left and from the right,
+      // curving left and right; on a phone, where they stand one under the other, from above)
+      if (P.tossy) {
+        const f = founders ? founders.findIndex((q) => q.slug === P.p.slug) : 0, narrow = isNarrow();
+        P.st.enter = 1;
+        P.toss = { t0: performance.now() / 1000 + 0.1 + f * 0.7, sg: f ? -1 : 1, dir: narrow ? [f ? -0.12 : 0.12, -1] : [f ? -1 : 1, -0.08] };
+        return;
+      }
+      gsap.to(P.st, { enter: 1, duration: 1.6, ease: 'power3.out', delay: first ? (P.kind === 'founder' ? 0 : 0.25 + k * 0.08) : k * 0.1 });
+    });
   };
   const seen = new WeakSet();
   const arrivals = new IntersectionObserver((es) => es.forEach((e) => {
@@ -369,7 +393,7 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     let line = '';
     if (focus?.P) {
       const P = focus.P;
-      line = P.kind === 'advisor' ? `${P.p.name}, ${P.p.field.toLowerCase()}.` : `${P.p.name} brings ${listJoin(P.discs)}.`;
+      line = P.kind === 'advisor' ? `${P.p.name}, ${P.p.field.toLowerCase()}.` : P.discs.length ? `${P.p.name} brings ${listJoin(P.discs)}.` : `${P.p.name}, ${P.p.role.toLowerCase()}.`;
     } else if (focus?.d) {
       line = `${capital(focus.d)}: ${listJoin(team.filter((P) => P.discs.includes(focus.d)).map((P) => P.p.name))}.`;
     }
@@ -446,8 +470,8 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
 
   register({
     name: 'team',
-    commit,
-    revert,
+    commit: one ? () => {} : commit,
+    revert: one ? () => {} : revert,
     // the coin up close covers the page: the nav takes its tone from it
     cover: () => (openI !== null ? { lit, tone: lit ? 'light' : 'ink' } : null),
     under: (y) => {
@@ -510,8 +534,8 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     $('.cv-now', view).textContent = adv ? `Advises on ${P.p.field.toLowerCase()}` : P.p.now;
     $('.cv-bio', view).textContent = P.p.bio || '';
     $('.cv-bio', view).hidden = !P.p.bio;
-    $('.cv-brings', view).textContent = adv ? '' : `Brings ${listJoin(P.discs)}.`;
-    $('.cv-brings', view).hidden = adv;
+    $('.cv-brings', view).textContent = adv || !P.discs.length ? '' : `Brings ${listJoin(P.discs)}.`;
+    $('.cv-brings', view).hidden = adv || !P.discs.length;
     $('.cv-count', view).textContent = `${P.i + 1} of ${people.length}`;
     const ans = (P.answers || []).map((a, k) => [k, a]).filter(([, a]) => a);
     $('.cv-words-wrap', view).hidden = !ans.length;
@@ -649,6 +673,143 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
   let shown = null;
   let last = performance.now();
   const t0 = last;
+  // ---------------------------------------------------------------- the founders' coins, rolled in
+  // (23 Nov, the user: "put an effect where the founder coin rolls and then just land on the screen just like when u flip
+  // the coin, it lands on edge, roll and then just lands with bouncing, try with 1 coin of ritvik"; then "make the coin
+  // thing more natural, do that for gurleen too"; then, 24 Nov, "they can just come in rolling from the outside of the
+  // viewport… the flip is not necessary") The screen is the table, seen from above. Each coin's roll is worked out once, as
+  // a small simulation, so it moves as a coin does: it comes in on its edge from beyond the screen's edge (the side with
+  // room; from above, on a phone), rolling, slowing evenly, leaning more the slower it goes, and so curving more (a rolling coin turns
+  // to the side it leans to: Ritvik's to the left, Gurleen's to the right), its portrait turning with the roll; then goes
+  // down as a spun coin does, its lean falling slowly and then all at once, the rim's contact running round faster and
+  // faster, the face nearly still; and lands flat with three bounces, each lower and quicker than the last, the portrait
+  // the right way up, in its place. Then it is one of the coins again. Its pose: turned phi about the view, tilted theta
+  // (pi/2 on its edge, 0 flat), turned psi about its own axle; a coin on its rim has its centre r sin(theta) above the
+  // table, leaned off the rim's contact by r cos(theta).
+  const ZA = new THREE.Vector3(0, 0, 1), YA = new THREE.Vector3(0, 1, 0);
+  const qT = new THREE.Quaternion(), qN = new THREE.Quaternion(), qY = new THREE.Quaternion(), qZ = new THREE.Quaternion(), eN = new THREE.Euler();
+  const pose = (q, phi, theta, psi) => q.setFromAxisAngle(ZA, phi).multiply(qY.setFromAxisAngle(YA, theta)).multiply(qZ.setFromAxisAngle(ZA, psi));
+  const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+  const hashOf = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  const ease = (u) => u * u * (3 - 2 * u);
+  const HZ = 240, BLEND = 0.45;
+  // P: the coin; cx, cy: its place on the screen when the toss begins; sg: the side it leans and turns to (1 left, -1
+  // right); dir: the way it travels to its place (x right, y up). Returns its samples, HZ a second, from its place.
+  function tossPlan(P, cx, cy, sg, dir) {
+    const r = P.r, dt = 1 / HZ;
+    const dl = Math.hypot(dir[0], dir[1]) || 1, d0 = [dir[0] / dl, dir[1] / dl];
+    // the room it has to roll in, back along its way from its place to the edge of the screen
+    // (24 Nov, the user: the coins "can just come in rolling from the outside of the viewport… the flip is not necessary":
+    // so the whole way from beyond the screen's edge to its place is the roll, long enough that it sets off unseen)
+    const room = Math.abs(d0[0]) > Math.abs(d0[1]) ? (d0[0] > 0 ? cx : W - cx) : cy;
+    const rollLen = clamp((room + r * 1.7) / 0.88, r * 3, 1100), Troll = clamp(rollLen / 440, 1.35, 2.3), vE = Math.max(70, r * 1.1);
+    const v0 = (2 * rollLen) / Troll - vE, acc = (v0 - vE) / Troll;
+    // ---- the roll, in its own frame (setting off up its own y), and how hard it turns, tuned so it turns about half a
+    // turn's worth at most
+    const roll = (G) => {
+      const out = [];
+      let x = 0, y = 0, phi = 0, psi = 0, v = v0;
+      while (v > vE) {
+        const u = 1 - (v - vE) / (v0 - vE), eps = 0.2 + 0.5 * u ** 1.4;
+        const kap = (G * Math.tan(eps)) / (v * v);
+        phi += sg * v * kap * dt;
+        x += sg * -Math.sin(phi) * v * dt; y += sg * Math.cos(phi) * v * dt;
+        psi -= sg * (v / r) * dt;
+        v -= acc * dt;
+        out.push({ x, y, phi, eps, psi, w: sg * v * kap });
+      }
+      return out;
+    };
+    let R = roll(1000);
+    const turn = Math.abs(R[R.length - 1].phi);
+    if (turn > 1.1) R = roll((1000 * 1.1) / turn);
+    // turned so that, taken whole, it goes the way it was meant to
+    const e0 = R[R.length - 1], alpha = Math.atan2(d0[1], d0[0]) - Math.atan2(e0.y, e0.x);
+    const ca = Math.cos(alpha), sa = Math.sin(alpha);
+    const S = [];
+    const push = (x, y, z, phi, theta, psi) => S.push([x, y, z, phi, theta, psi]);
+    // ---- on its edge, rolling in: slowing evenly, leaning more as it slows, and so curving more
+    R.forEach((f) => {
+      const theta = Math.PI / 2 - f.eps, phi = f.phi + alpha;
+      const cxr = f.x * ca - f.y * sa, cyr = f.x * sa + f.y * ca;
+      const k = r * Math.cos(theta);
+      push(cxr - k * Math.cos(phi), cyr - k * Math.sin(phi), r * Math.sin(theta), phi, theta, f.psi);
+    });
+    // ---- going down (24 Nov, the user: "when usually coins fall… they rotate, bounce for a couple of times and then settle
+    // down properly instead of just one bounce"): as it loses its roll it wobbles round its rim a moment, the contact
+    // running round faster, then topples, gathering speed, and strikes flat
+    const last = S[S.length - 1], th0 = last[4], Tw = 0.42, Tt = 0.2;
+    const om0 = Math.sign(e0.w || sg) * Math.max(3.2, Math.abs(e0.w));
+    // (the face: phi + psi taken to the nearest whole turn, so the portrait ends the right way up, never spun in a jump)
+    const base = last[3] + last[5], beta0 = wrap(base), up = base - beta0;
+    const dx = Math.cos(Math.atan2(d0[1], d0[0])), dy = Math.sin(Math.atan2(d0[1], d0[0]));
+    let ph = last[3], cx0 = last[0], cy0 = last[1];
+    for (let t = dt; t < Tw + Tt; t += dt) {
+      const wob = Math.min(1, t / Tw), top = Math.max(0, (t - Tw) / Tt);
+      const theta = th0 * (1 - 0.3 * wob) * (1 - top * top);
+      ph += om0 * (1 + 3 * wob + 4 * top) * dt;
+      const sl = Math.min(t, 0.3), drift = vE * (sl - (sl * sl) / 0.6);
+      push(cx0 + dx * drift, cy0 + dy * drift, r * Math.sin(theta), ph, theta, -ph + up + beta0 * (1 - 0.6 * ease(Math.min(1, t / (Tw + Tt)))));
+    }
+    // ---- flat, it bounces: each leap a little under half the height of the last (metal on a hard top), quicker each time;
+    // each time it comes down on one side of its rim first and slaps flat (a rock, the side changing), skitters a little
+    // across the table, and its face turns a little one way and back; the portrait ends the right way up
+    const land = S[S.length - 1];
+    let bx = land[0], by = land[1];
+    const g = 3800, hops = [46, 20, 8, 3.2, 1.2];
+    const face0 = beta0 * 0.4;
+    hops.forEach((h, n) => {
+      const T = 2 * Math.sqrt((2 * h) / g), rock = 0.42 * 0.5 ** n, ax = hashOf(n * 3.7 + sg) * Math.PI * 2;
+      const sk = (6 - n) * 1.3, sx = Math.cos(ax + 1.3), sy = Math.sin(ax + 1.3);
+      const spin0 = face0 * 0.5 ** n * (n % 2 ? -1 : 1), spin1 = face0 * 0.5 ** (n + 1) * (n % 2 ? 1 : -1);
+      for (let t = 0; t < T; t += dt) {
+        const u = t / T;
+        // (the rock: kicked up off one side of its rim, it tilts in the air and comes down level, slapping flat)
+        const theta = rock * Math.sin(u * Math.PI);
+        ph = ax;
+        push(bx + sx * sk * u, by + sy * sk * u, 4 * h * u * (1 - u) + r * Math.sin(theta), ph, theta, -ph + up + lerp(spin0, spin1, ease(u)));
+      }
+      bx += sx * sk; by += sy * sk;
+    });
+    // ---- and a last rattle on its rim, dying out, before it lies still
+    const Tr = 0.32;
+    for (let t = 0; t < Tr; t += dt) {
+      const u = t / Tr, theta = 0.035 * (1 - u) ** 2;
+      ph += (18 + 50 * u) * dt;
+      push(bx, by, r * Math.sin(theta), ph, theta, -ph + up);
+    }
+    // all of it moved so that where it comes to rest is the coin's own place
+    const fx = S[S.length - 1][0], fy = S[S.length - 1][1];
+    S.forEach((s) => { s[0] -= fx; s[1] -= fy; });
+    return { S, r, done: S.length / HZ };
+  }
+  const tv = new THREE.Vector3();
+  function toss(P, cx, cy, t) {
+    // (T.at, set by hand on localhost through __team.people, holds it at a moment, for looking at)
+    const T = P.toss, e = T.at ?? t - T.t0;
+    if (e < 0) { P.hold.visible = false; P.shadow.visible = false; return; }
+    if (!T.plan) T.plan = tossPlan(P, cx, cy, T.sg, T.dir);
+    const pl = T.plan, S = pl.S, ox = cx - W / 2, oy = H / 2 - cy;
+    const f = Math.min(S.length - 1.001, e * HZ), i = Math.floor(f), u = f - i, a = S[i], b = S[i + 1];
+    const m = (k) => a[k] + (b[k] - a[k]) * u;
+    const theta = m(4);
+    pose(qT, m(3), theta, m(5));
+    tv.set(ox + m(0), oy + m(1), m(2));
+    P.shadowK = 0.35 + 0.65 * Math.max(0, Math.cos(theta));
+    if (e >= pl.done) {
+      // and it is one of the coins again: eased into the room's own idle turn
+      const w = ease(clamp((e - pl.done) / BLEND, 0, 1));
+      qN.setFromEuler(eN.set(P.hold.rotation.x, 0, 0)).multiply(qY.setFromAxisAngle(YA, P.mesh.rotation.y));
+      qT.slerp(qN, w);
+      tv.lerp(P.hold.position, w);
+      if (e >= pl.done + BLEND) { P.toss = null; P.tossy = false; P.shadowK = 1; return; }
+    }
+    P.hold.position.copy(tv);
+    P.hold.rotation.set(0, 0, 0);
+    P.mesh.quaternion.copy(qT);
+    P.hold.visible = !P.st.hidden;
+  }
+
   function frame() {
     const now = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -703,6 +864,8 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
       P.hold.visible = !s.hidden;
       P.shadow.visible = !s.hidden && P.mesh.visible;
       P.mat.uniforms.uDim.value = s.dim;
+      if (P.toss) toss(P, cx, cy, now / 1000);
+      else if (P.tossy) { P.hold.visible = false; P.shadow.visible = false; }
     });
     scene.updateMatrixWorld();
 
@@ -712,10 +875,10 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
       // shadows: offset down and to the right from the softbox; thrown away from the lamp
       const c = P.hold.position;
       const gd = c.z - GROUND;
-      P.shadowU.uInk.value.set(c.x + gd * 0.16, c.y - gd * 0.32, P.r * 1.04);
+      P.shadowU.uInk.value.set(c.x + gd * 0.16, c.y - gd * 0.32, P.r * 1.04 * P.shadowK);
       const tt = (GROUND - LAMP_H) / (c.z - LAMP_H);
       const lx = lamp.x + (c.x - lamp.x) * tt, ly = lamp.y + (c.y - lamp.y) * tt;
-      P.shadowU.uLit.value.set(lx, ly, P.r * tt);
+      P.shadowU.uLit.value.set(lx, ly, P.r * tt * P.shadowK);
       const minX = Math.min(c.x + gd * 0.16, lx) - P.r * tt * 1.6, maxX = Math.max(c.x + gd * 0.16, lx) + P.r * tt * 1.6;
       const minY = Math.min(c.y - gd * 0.32, ly) - P.r * tt * 1.6, maxY = Math.max(c.y - gd * 0.32, ly) + P.r * tt * 1.6;
       P.shadow.position.set((minX + maxX) / 2, (minY + maxY) / 2, GROUND);

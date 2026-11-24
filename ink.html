@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en" class="ik-page" data-site="ink" data-twin="index.html">
+<html lang="en" class="ik-page" data-site="ink" data-vx="cta" data-life>
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Metamorph Capital</title>
-  <meta name="description" content="Investment banking and advisory for founders in the middle of becoming.">
+  <meta name="description" content="A multi-family office and investment banking advisory: we manage wealth, raise capital and sharpen strategy for founders in the middle of becoming.">
   <meta name="theme-color" content="#050709">
   <!-- (a typeset M stands in until the client's logo arrives) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a101c'/%3E%3Cpath d='M7 24V8.5L16 20l9-11.5V24' fill='none' stroke='%23d9dde2' stroke-width='2.4' stroke-linejoin='miter'/%3E%3C/svg%3E">
@@ -16,8 +16,11 @@
       window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
       window.cancelAnimationFrame = clearTimeout;
     }
-    // (the simple site is Ink: arriving here, that is the version this visitor is reading)
-    try { localStorage.setItem('mm-mode', 'ink'); } catch (e) {}
+    // (23 Nov; the user) the two homes are by device, not by version: this one, the simple home with the film, is the
+    // phone's (the site's narrow rule, as css/main.css); a laptop or desktop has the orbits (index.html). ?ink keeps this
+    // one on any screen. It is no longer a choice of version, so arriving here no longer sets the visitor's version (it
+    // did: localStorage mm-mode 'ink'; backup homes-before-device-split-2026-11-23).
+    if (!(innerWidth <= innerHeight || (innerWidth < 900 && innerHeight > 520)) && !/[?&]ink\b/.test(location.search)) location.replace('index.html' + location.search + location.hash);
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,6 +33,7 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.2.5/700.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/ink.css">
+  <link rel="stylesheet" href="css/one.css">
 </head>
 <body>
 <!-- The nav, as on every page: the wordmark and links in one glass pill, the version in its own, and
@@ -44,7 +48,7 @@
     <a class="nav-cta" href="#contact" data-soon>Talk to us</a>
   </div>
 </header>
-  <main id="top" class="ik-solo" data-foot="none">
+  <main id="top">
     <!-- The hero: a film, full bleed, the line over it. The film is to be the evolution of people
          (the user's idea, 16 Nov). Until it exists, a reel stands in: the way in's silver cocoon spun,
          closed, opening and flown, drawn in code (assets/ink/film-*.jpg, made on refs/ink-renders.html),
@@ -80,10 +84,10 @@
              ways on at the right. Before: backup simple-hero-before-even-foot-2026-11-20 -->
         <div class="ik-hero-line">
           <h1 id="ik-hero-title" class="title" data-turn="letters" data-chars="hero">Capital that <em>transforms.</em></h1>
-          <p class="ik-hero-proof ik-rise" style="--d:.9s">Backed by a 30-year chartered accountancy practice.</p>
+          <p class="ik-hero-proof ik-rise" style="--d:.9s">Backed by 30+ years of signed balance sheets.</p>
         </div>
         <div class="ik-hero-in ik-rise" style="--d:.7s">
-          <p class="ik-hero-sub">We raise capital, sharpen strategy and grow wealth for founders in the middle of becoming.</p>
+          <p class="ik-hero-sub">We manage wealth, raise capital and sharpen strategy for founders in the middle of becoming.</p>
           <!-- (20 Nov) the two ways on together: Raise capital, and the change-of-version button seated in the slot beside it
                (js/ink-home.js), which glides down to its corner as the page is read -->
           <div class="ik-hero-ways">
@@ -94,13 +98,230 @@
       </div>
     </section>
 
-    <!-- (21 Nov, the user: the About content came twice on the simple site, here under the hero and on the simple
-         About; it is to be in About only, and the hero is not to scroll on into it) The home is the hero alone, one
-         screen, with no foot under it (data-foot). What was under it, each already on its own page: the firm's
-         dictionary entry and its four numbers (now the simple About's opening), the four services (About, Services),
-         how we decide (About's values), the team (now on About, #team), the founder's grid (Sectors), the corner's
-         work (the Creative Corner), the end (About). Backup simple-home-before-hero-only-2026-11-21. -->
+    <!-- (21 Nov to 22 Nov the home was the hero alone, one screen: backup simple-home-before-hero-only-2026-11-21 for
+         what was under it before; 22 Nov, the user: the hero scrolls on into About and the team, one version) -->
+    <!-- (22 Nov) The firm, under the hero: About and the team, one version for every visitor (the user: About, the team,
+         Services and Sectors are not to be two versions; the home scrolls on from the hero into About, then the team,
+         then the way on). The words are the simple About's, the client's own from the Notion page, tidied for grammar
+         only. The ground is the paper with the site's hours through it (data-ground, js/dawn.js, css/one.css); the way
+         in's butterfly settles on each part's italic word (js/fly.js); js/firm.js runs it all. The same markup is in
+         ink.html and index.html: change both. About's own pages (about.html, ink-about.html) send a visitor here. -->
+    <div class="one firm">
+      <!-- (22 Nov, the client's note in the Notion: "Carousel for portfolio and sectors to be added on intro page"; the home
+           as the Notion sets it out: the hero, then "list of portfolios and sectors we worked in", then the services) the
+           portfolio and the sectors on one strip. The sectors are the founder's forty-eight (js/atlas-data.js), each with its
+           thread from the grid: a knot in the ink of its force wherever a discipline decides it; each opens its own page on
+           the loom. The portfolio is the client's to give (PORTFOLIO in js/firm-work.js): until it comes, its place says so.
+           js/firm-work.js runs it. -->
+      <section id="work" class="ow" data-ground="paper" aria-labelledby="ow-h">
+        <div class="ik-wrap ow-head">
+          <h2 class="ik-h2" id="ow-h" data-turn data-lines data-engrave>Our portfolio, and the sectors we <em>read.</em></h2>
+          <div class="ow-tabs" role="tablist" aria-label="Show">
+            <button class="ow-tab" type="button" role="tab" id="ow-t-portfolio" aria-controls="ow-track" aria-selected="false" data-show="portfolio">Portfolio <span class="ow-tab-n">To come</span></button>
+            <button class="ow-tab" type="button" role="tab" id="ow-t-sectors" aria-controls="ow-track" aria-selected="true" data-show="sectors">Sectors <span class="ow-tab-n">48</span></button>
+          </div>
+        </div>
+        <div class="ow-track" id="ow-track" role="tabpanel" aria-labelledby="ow-t-sectors" tabindex="0"></div>
+        <p class="ik-wrap ow-none" hidden>Our portfolio is being written up, company by company. All good things take <em>time.</em></p>
+        <div class="ik-wrap ow-foot">
+          <span class="ow-bar" aria-hidden="true"><i></i></span>
+          <span class="ow-arrows"><button class="ow-arrow" type="button" data-step="-1" aria-label="Back"><svg class="is-back" viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></button><button class="ow-arrow" type="button" data-step="1" aria-label="On"><svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></button></span>
+          <a class="ik-raise" href="#contact" data-soon>Talk to us about your sector <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></a>
+        </div>
+      </section>
+
+      <!-- the name, set as large as the page allows, and what it means as a dictionary entry -->
+      <section class="ika-open" id="about" data-ground="paper" aria-labelledby="ika-lead">
+        <div class="ik-wrap">
+          <p class="ika-word" aria-label="Metamorph" data-lines data-letters>Metamorph</p>
+          <p class="ika-note" data-settle><span>A multi-family office and investment banking advisory</span></p>
+          <div class="ika-open-in">
+            <div class="ika-def">
+              <p class="ik-def" data-settle><span class="ik-def-w">met·a·morph</span><span class="ik-def-p">/ˈmet.ə.mɔːf/</span><span class="ik-def-c">noun</span></p>
+              <h2 class="ika-lead" id="ika-lead" data-read><span class="ik-def-n">1</span>A living thing <span class="ik-chip"><img src="assets/ink/film-2-cocoon.jpg" alt="" loading="lazy"></span> that has gone through a complete change.<br><span class="ik-def-n">2</span><span class="ik-chip"><img src="assets/ink/film-5-flight.jpg" alt="" loading="lazy"></span> We work with wealth generators and driven, hungry founders in the middle of theirs.</h2>
+            </div>
+            <!-- (the butterfly the way in spins, its wings open: drawn in code, a placeholder) -->
+            <figure class="ik-pic ika-open-pic" data-drift data-arc="68 48 78"><div class="ik-pic-in"><img src="assets/ink/film-4-wings.jpg" alt="" loading="lazy" style="object-position:66% 50%"></div></figure>
+          </div>
+          <!-- the numbers behind it, all true -->
+          <dl class="ik-facts">
+            <div class="ik-fact" data-settle><dt data-count>30+</dt><dd>Years of signed balance sheets in the chartered accountancy practice behind us.</dd></div>
+            <div class="ik-fact" data-settle style="--sd:.08s"><dt data-count>04</dt><dd>Ways we work with wealth generators and founders, from the first cheque to the next generation.</dd></div>
+            <div class="ik-fact" data-settle style="--sd:.16s"><dt data-count>28</dt><dd>Disciplines on the founder's grid, each read for how it moves a business.</dd></div>
+            <div class="ik-fact" data-settle style="--sd:.24s"><dt data-count>48</dt><dd>Sectors read against them, with 151 places where one decides another.</dd></div>
+          </dl>
+        </div>
+      </section>
+
+<!-- the vision, in the client's own brief (22 Nov; the Notion: "Change into the brief about us… add few lines as
+     quotes, embolden a few and increase the font of few major lines"). The three lines the client set in bold are
+     the ones every visitor must see: each is set large, in its own way (the statement, a quote, who we are here
+     for, ruled like a ledger); the rest is the detail, small, beside them, inked as it is read. -->
+<section id="story" class="ika-vision" data-ground="paper" aria-labelledby="ika-story-h">
+  <div class="ik-wrap ika-vs">
+    <p class="ik-k ika-vs-k"><b data-scramble>01</b> Our vision</p>
+    <h2 class="ika-vs-h" id="ika-story-h" data-turn data-lines>Capital, debt and taxes have stayed with humankind since time <em>immemorial.</em></h2>
+    <p class="ika-vs-sub" data-lines>Wars have been won, families broken, rebellions raised and societies structured by how these three were handled.</p>
+    <p class="ika-vs-d ika-vs-d1" data-read>Money can look like the dullest thing there is, changing hands for no purpose but more money. Go deeper, into the international network of money, how it is structured, how it moves human psychology and behaviour, and how its rightful deployment compounds into wealth that can last for generations, and it becomes a calling.</p>
+    <p class="ika-vs-d ika-vs-d2" data-read>An org’s purpose can be derived from the goals of the people who run it. When earning, spending, investing and saving are decided with clarity and a right conscience, working with driven, venture-loving, enterprising founders and creators follows.</p>
+    <blockquote class="ika-vs-q"><p data-turn data-lines><span class="ika-vs-m">‘</span>Every empire that stops growing starts <em>declining.’</em></p></blockquote>
+    <p class="ika-vs-d ika-vs-d3" data-read>Wherever there is growth, ambition, professionalism and a right conscience, we are there to make it happen, as a premium service: aiming for volume would defeat the purpose of serving ambitious, metamorphic, non-greedy owners.</p>
+    <blockquote class="ika-vs-for"><p data-turn data-lines><span class="ika-vs-l"><span class="ika-vs-m">‘</span>We are here for founders and promoters;</span> <span class="ika-vs-l">for investors, from angels to family offices and venture capital;</span> <span class="ika-vs-l">for creatives and curious souls, data and knowledge geeks,</span> <span class="ika-vs-l">and anyone curious about the <em>world.’</em></span></p></blockquote>
+  </div>
+</section>
+
+      <!-- what we do: the four, short, each opening its own place on the Services page (?from=about offers the way back
+           here, to the place clicked: data-keep-place) -->
+      <section id="stages" class="ik-services ika-four" data-ground="paper" aria-labelledby="ika-do-h">
+        <div class="ik-wrap">
+          <div class="ik-services-head">
+            <div>
+              <p class="ik-k"><b data-scramble>02</b> What we do</p>
+              <h2 class="ik-h2" id="ika-do-h" data-turn data-lines data-engrave>Four ways we work with wealth generators and <em>founders.</em></h2>
+            </div>
+            <p data-settle>Raising capital, managing a family’s wealth, strategy, and the financial work beneath all three.</p>
+          </div>
+          <ol class="ikv-index ika-index" data-dim>
+            <li><a href="services.html?from=about#fundraising" data-keep-place><span class="ikv-ix-n">01</span><span class="ikv-ix-name">Fundraising and investor readiness</span><span class="ikv-ix-tag">3 principles · 8 services</span><span class="ika-ix-go">See in detail</span></a></li>
+            <li><a href="services.html?from=about#wealth" data-keep-place><span class="ikv-ix-n">02</span><span class="ikv-ix-name">Wealth management</span><span class="ikv-ix-tag">Through a multi-family office</span><span class="ika-ix-go">See in detail</span></a></li>
+            <li><a href="services.html?from=about#strategy" data-keep-place><span class="ikv-ix-n">03</span><span class="ikv-ix-name">Strategic consulting</span><span class="ikv-ix-tag">The founder's journey</span><span class="ika-ix-go">See in detail</span></a></li>
+            <li><a href="services.html?from=about#financial" data-keep-place><span class="ikv-ix-n">04</span><span class="ikv-ix-name">Financial services</span><span class="ikv-ix-tag">9 services</span><span class="ika-ix-go">See in detail</span></a></li>
+          </ol>
+          <p class="one-cta" data-settle><a class="ik-raise" href="#contact" data-soon>Talk to us about which fits <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></a></p>
+        </div>
+      </section>
+
+      <!-- in a deal: the three roles, in the client's words -->
+      <section id="deal" class="ika-deal" data-ground="paper" aria-labelledby="ika-deal-h">
+        <div class="ik-wrap">
+          <p class="ik-k"><b data-scramble>03</b> In a deal</p>
+          <h2 class="ik-h2" id="ika-deal-h" data-turn data-lines data-engrave>We create it, negotiate it and <em>close it.</em></h2>
+          <ol class="ika-deal-list" data-settle>
+            <li><h3>Deal creator</h3><p>Investors follow honest intent, promoter clarity and fiscal discipline. We weave the three together for the company, and bring capital together with expertise from our investor network.</p></li>
+            <li><h3>Deal negotiator</h3><p>There are thousands of investors and financiers, each with their own thesis and risk-return profile. Negotiating the best deal with the right investor brings the precision quality business building needs.</p></li>
+            <li><h3>Deal closer</h3><p>End to end: every piece of preparation, presenting the case to investors in our network, and finalising the deal that is best for the company and the investor.</p></li>
+          </ol>
+          <p class="one-cta" data-settle><a class="ik-raise" href="#deck" data-soon>Share your pitch deck <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></a></p>
+        </div>
+      </section>
+
+      <!-- the practice behind us: thirty years, set as large as the number deserves (the night falls into it) -->
+      <section id="practice" class="ika-practice ik-night" data-ground="night" data-tone="light" aria-labelledby="ika-pr-h">
+        <div class="ik-wrap ika-practice-in">
+          <p class="ika-thirty" data-settle aria-label="Thirty-plus years of signed balance sheets">30<span class="ika-plus">+</span><small>years of signed balance sheets</small></p>
+          <div data-settle>
+            <p class="ik-k"><b data-scramble>04</b> The practice behind us</p>
+            <h2 class="ik-h2" id="ika-pr-h" data-turn data-lines data-engrave>The mechanics of finance, backed by <em>thirty years.</em></h2>
+            <p class="ika-practice-text">Behind every number we give you is a practising chartered accountancy firm, thirty years old. Metamorph grew out of it: three decades of audits, tax and balance sheets for Indian businesses, the exact work that shows what a company is really worth.</p>
+            <p class="one-cta"><a class="ik-raise" href="#contact" data-soon>Have your books read <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></a></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- the values to uphold, two: on the blue before dawn, between the two nights -->
+      <section id="values" class="ika-values dw-blue" data-ground="blue" data-tone="light" aria-labelledby="ika-val-h">
+        <div class="ik-wrap">
+          <p class="ik-k" id="ika-val-h"><b data-scramble>05</b> Values we uphold</p>
+          <ol class="ika-value-list">
+            <li><b data-turn data-chars>Greed-less <em>conscience.</em></b><span>Saying no when the fee is the only reason to say yes.</span></li>
+            <li><b data-turn data-chars>In-depth <em>evaluation.</em></b><span>Reading the business, not the deck: the books before the pitch.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- (23 Nov, the user: "remove this") Who we are, the founders' line and "Meet them and the team", is taken off; the
+           founders head the team below. Backup who-and-empty-portfolio-before-2026-11-23 -->
+
+      <!-- the team: everyone struck on a coin (js/team.js, js/coin.js), the day coming back to the paper. The people are
+           js/people.js, placeholders for now. The coins are drawn on .team-gl, each over its button. -->
+      <section class="team" id="team" data-ground="paper" aria-labelledby="team-title" data-lit="false">
+        <div class="team-room" aria-hidden="true"></div>
+        <canvas class="team-gl" aria-hidden="true"></canvas>
+        <div class="team-inner">
+          <header class="team-head">
+            <div>
+              <p class="eyebrow">The people</p>
+              <h2 id="team-title" class="team-title" data-turn data-chars>Everyone here has changed form <em>at least once.</em></h2>
+            </div>
+            <div class="team-side">
+              <p class="team-note">Each of us is struck on a coin. Turn one over to see who we were before.</p>
+              <button class="btn btn-line hold hold-mark" type="button" aria-describedby="team-hold-hint">
+                <svg class="hold-ring" viewBox="0 0 20 20" aria-hidden="true"><circle class="track" cx="10" cy="10" r="8"/><circle class="fill" cx="10" cy="10" r="8"/></svg>
+                <span class="hold-label">Hold to light</span>
+              </button>
+            </div>
+            <p id="team-hold-hint" class="sr-only">Press and hold to light the room: threads from the disciplines each person brings run down to their coin. With a keyboard, press Enter.</p>
+          </header>
+          <div class="coins coins-team">
+            <div class="disc-band" aria-hidden="true"></div>
+          </div>
+          <p class="team-caption" aria-hidden="true"></p>
+          <section class="advisors" aria-labelledby="adv-title">
+            <h3 id="adv-title" class="adv-title">Advisory board</h3>
+            <div class="coins coins-adv"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- (22 Nov, the client's note: "Need to adjust a section somewhere, where we post our writeups") the writeups: a
+           ledger of what Metamorph writes, newest first (WRITEUPS in js/firm-work.js, the client's to give); until the first
+           one, its place says so, in the client's own words for what is still coming -->
+      <section id="writeups" class="on-notes" data-ground="paper" aria-labelledby="on-h">
+        <div class="ik-wrap">
+          <div class="on-head">
+            <p class="ik-k"><b data-scramble>06</b> Writeups</p>
+            <h2 class="ik-h2" id="on-h" data-turn data-lines data-engrave>Our <em>writeups.</em></h2>
+          </div>
+          <ol class="on-list" data-writeups>
+            <li class="on-none" data-settle><span class="on-when">Coming soon</span><span class="on-t">The first writeups are on their way. All good things take time.</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- the end: the one thing to do, over the butterfly flying off -->
+      <section class="ik-end ik-night" data-ground="night" data-tone="light" aria-labelledby="ik-end-h">
+        <figure class="ik-pic ik-end-pic" data-drift aria-hidden="true"><div class="ik-pic-in"><img src="assets/ink/film-3-opening.jpg" alt="" loading="lazy"></div></figure>
+        <div class="ik-wrap ik-end-in">
+          <h2 class="ik-end-line" id="ik-end-h" data-turn data-chars>In the middle of becoming? <em>Talk to us.</em></h2>
+          <p class="ik-end-ways" data-settle>
+            <a class="btn btn-solid" href="#contact" data-soon data-magnet>Start a conversation</a>
+            <a class="btn btn-line" href="#deck" data-soon data-magnet>Share your pitch deck</a>
+          </p>
+        </div>
+      </section>
+    </div>
   </main>
+  <!-- A coin, opened: held up on the left, the person beside it. The same facts in Ink and Light;
+       in Light the lamp reads the answers off the coin's rings. -->
+  <div class="coin-view" role="dialog" aria-modal="true" aria-labelledby="cv-name" data-lit="false" hidden>
+    <div class="cv-back" aria-hidden="true"></div>
+    <canvas class="cv-gl" aria-hidden="true"></canvas>
+    <div class="cv-scroll" data-lenis-prevent>
+      <div class="cv-stage" aria-hidden="true"><p class="cv-hint"></p></div>
+      <div class="cv-panel" data-lenis-prevent>
+        <h2 id="cv-name" class="cv-name"></h2>
+        <p class="cv-role"></p>
+        <dl class="cv-change">
+          <div data-face="back"><dt>Before</dt><dd class="cv-before"></dd></div>
+          <div data-face="front" class="is-up"><dt>Now</dt><dd class="cv-now"></dd></div>
+        </dl>
+        <p class="cv-bio"></p>
+        <p class="cv-brings"></p>
+        <div class="cv-actions"><button class="btn btn-line" type="button" data-flip>Turn it over</button></div>
+        <div class="cv-words-wrap">
+          <h3 class="cv-sub">In their words</h3>
+          <p class="cv-sub-note">The same answers are cut round the coin, too fine to see until you hold it to the light.</p>
+          <ol class="cv-words"></ol>
+        </div>
+        <nav class="cv-steps" aria-label="The rest of the team">
+          <button type="button" data-step="-1">Previous</button>
+          <span class="cv-count" aria-hidden="true"></span>
+          <button type="button" data-step="1">Next</button>
+        </nav>
+      </div>
+    </div>
+    <button class="close cv-close" type="button">Close</button>
+  </div>
 
   <div class="toast" role="status" aria-live="polite"></div>
   <script src="assets/vendor/gsap.min.js"></script>

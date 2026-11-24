@@ -46,19 +46,14 @@
 .ab-h { font-family: var(--head); font-stretch: 70%; font-weight: 500; font-size: clamp(64px, 9vw, 150px); line-height: .88; letter-spacing: var(--t-d); }
 .ab-h em, .ab-end-line em, .ab-q-t em { font-stretch: 80%; font-weight: var(--accent-weight); }
 
-/* ---- 01 the name: the butterfly met small, and the name made out of Mother map */
+/* ---- 01 the name: the butterfly met small, and the name (the Mother map anagram taken off 21 Nov) */
 .ab-open { min-height: 100svh; display: grid; grid-template-columns: minmax(220px, 26vw) minmax(0, 1fr); column-gap: clamp(24px, 3vw, 56px); align-items: center; align-content: center; padding-top: var(--nav-h); padding-bottom: 72px; }
 .ab-slot-open { align-self: center; width: 100%; aspect-ratio: 1.45; }
 .ab-open-words { min-width: 0; }
 .ab-word-wrap { margin: 6px 0 clamp(28px, 5vh, 52px); }
-/* (sized to its column: Mother map, its widest form, is about five of these wide) */
+/* (sized to its column) */
 .ab-word { position: relative; margin-left: -.03em; font-family: var(--head); font-stretch: 74%; font-weight: 500; font-size: clamp(56px, calc((100vw - 2 * var(--gutter) - 26vw - 3vw) / 5.1), 240px); line-height: .84; letter-spacing: var(--t-d); white-space: nowrap; user-select: none; }
 .ab-l { display: inline-block; }
-.ab-word-ghost { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; }
-.ab-word-ghost span { display: inline-block; }
-.ab-word-note { margin-top: clamp(14px, 2.4vh, 24px); font-family: var(--accent); font-style: italic; letter-spacing: var(--accent-track-s); font-stretch: 80%; font-weight: var(--accent-weight); font-size: clamp(17px, 1.4vw, 22px); color: var(--fg-soft); opacity: 0; translate: 0 8px; transition: opacity 1s var(--ease-out), translate 1s var(--ease-out); font-size-adjust: var(--accent-adjust); }
-.ab-word-note.is-on { opacity: 1; translate: 0 0; }
-.ab-word-from { color: var(--fg); }
 .ab-lead { max-width: 17em; font-family: var(--head); font-stretch: 76%; font-weight: 460; font-size: clamp(28px, 3vw, 50px); line-height: 1.06; letter-spacing: var(--t-l); }
 .ab-lead .g { display: inline-block; }
 .ab-lead .ab-run { white-space: nowrap; }

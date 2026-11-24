@@ -28,7 +28,7 @@
 //                 and footnotes light with the clause they belong to
 //   data-gather   the words scattered, finding their places as you scroll (a line in the middle of
 //                 becoming)
-//   data-anagram  the word rearranges its own letters into another (Metamorph into Mother map)
+//   data-anagram  the word rearranges its own letters into another (unused since 21 Nov: Metamorph into Mother map was taken off)
 //   data-scramble small figures decode into place
 
 const { gsap, ScrollTrigger } = window;
@@ -37,7 +37,10 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const NS = 'http://www.w3.org/2000/svg';
 
-export function inkMotion({ lenis, reduced, isTouch, local }) {
+export function inkMotion({ lenis, reduced, isTouch, local, scope = '' }) {
+  // (22 Nov) a page that is not all simple (the creative home, with the one About and team under its heroes) names the
+  // parts the motion is for (scope, a selector); elsewhere it is the whole page
+  const $$ = (s, c) => (c ? [...c.querySelectorAll(s)] : scope ? [...document.querySelectorAll(scope)].flatMap((r) => [...r.querySelectorAll(s)]) : [...document.querySelectorAll(s)]);
   const root = document.documentElement;
   if (reduced) root.classList.add('ik-still');
   const onEnter = (el, fn, start = 'top 88%') => {
@@ -307,17 +310,23 @@ export function inkMotion({ lenis, reduced, isTouch, local }) {
   // ---------------------------------------------------------------- one loop for all that follows the scroll
   const hero = $('.ik-hero'), film = hero && ($('.ik-film-in', hero) || $('.ik-film', hero)), heroIn = hero && $('.ik-hero-in', hero), heroTitle = hero && $('.title', hero);
   const smooth01 = (t) => t * t * (3 - 2 * t);
+  const FLAT = new URLSearchParams(location.search).get('parallax') === 'off';
+  const stacked = matchMedia('(max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px)'); // (the phone layout, as in css)
   let last = performance.now();
   gsap.ticker.add(() => {
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const vh = innerHeight, vel = lenis?.velocity || 0;
     // the hero draws back as the page leaves it: the film sinks a little, the words rise away
+    // (24 Nov, the user: "a parallax scroll effect": the film held back in its frame, at a little under half the page's
+    // speed, so the frame slides up over a picture that stays; was 16% of its height over a screen. ?parallax=off as it was)
     if (hero && !reduced) {
-      const p = clamp((lenis?.scroll ?? scrollY) / vh, 0, 1);
+      const sy = lenis?.scroll ?? scrollY, p = clamp(sy / vh, 0, 1);
       if (p < 1) {
-        film.style.transform = `translate3d(0, ${(p * 16).toFixed(2)}%, 0) scale(${(1 + p * 0.06).toFixed(4)})`;
-        heroIn.style.transform = `translate3d(0, ${(-p * 12).toFixed(2)}vh, 0)`;
+        film.style.transform = FLAT ? `translate3d(0, ${(p * 16).toFixed(2)}%, 0) scale(${(1 + p * 0.06).toFixed(4)})` : `translate3d(0, ${(sy * 0.42).toFixed(1)}px, 0) scale(${(1 + p * 0.05).toFixed(4)})`;
+        // (24 Nov: where the sentence sits under the line, as on a phone, it falls a little behind instead of rising, so it
+        // never crosses the practice's line above it)
+        heroIn.style.transform = !FLAT && stacked.matches ? `translate3d(0, ${(sy * 0.12).toFixed(1)}px, 0)` : `translate3d(0, ${(-p * 12).toFixed(2)}vh, 0)`;
         heroIn.style.opacity = (1 - p * 1.25).toFixed(3);
       }
     }

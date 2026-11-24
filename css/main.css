@@ -159,11 +159,6 @@ em { font-style: var(--accent-style, italic); font-family: var(--accent-word, va
 .menu-open .nav-menu i:last-child { transform: translateY(-3px) rotate(-45deg); width: 18px; }
 .nav-menu::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; } /* a finger's reach */
 .wordmark { position: relative; display: inline-block; font-family: var(--serif); font-size: 20px; font-weight: 500; letter-spacing: var(--t-m); white-space: nowrap; }
-.wm-l { display: inline-block; }
-.wm-ghost { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; }
-.wm-ghost span { display: inline-block; }
-.wm-note { position: absolute; left: 0; top: calc(100% + 6px); font-family: var(--sans); font-size: 12px; font-weight: 400; letter-spacing: 0; color: var(--fg-soft); opacity: 0; translate: 0 -4px; transition: opacity .5s var(--ease-out), translate .5s var(--ease-out); pointer-events: none; }
-.wordmark.is-sorted .wm-note { opacity: 1; translate: 0 0; transition-delay: .7s; }
 /* the links, in the pill after a hairline, where they fit; otherwise the menu */
 .links { display: none; align-items: center; gap: clamp(14px, 1.4vw, 22px); margin-left: 6px; padding-left: 16px; border-left: 1px solid var(--line-strong); font-size: 13px; font-weight: 500; }
 .links a { padding: 8px 0; opacity: .78; transition: opacity .2s; }
@@ -227,7 +222,10 @@ html:not([data-nav="float"]) .mode-tip::before { display: none; }
    end, the name in its middle, Talk to us at its right end, 44px tall (40 on a phone). js/menu.js. */
 html:not([data-nav="float"]) .nav { justify-content: center; }
 .nav-tab {
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 24px; width: min(620px, calc(100vw - 24px));
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; column-gap: 24px;
+  /* (23 Nov; the user: on a laptop it covers 30 to 40% of the width; on a tablet or a phone it was nearly the whole) about
+     42% of the width on any wide screen; on a phone or a tablet held upright, below, only as wide as what is in it */
+  width: min(clamp(440px, 42vw, 620px), calc(100vw - 24px));
   height: calc(var(--tab-h) + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 6px 0 6px;
   background: var(--tab, #050709); border: 1px solid rgba(242, 243, 241, .08); border-top: 0; border-radius: 0 0 var(--tab-r, 20px) var(--tab-r, 20px);
   transition: background-color .7s var(--ease-out), border-color .7s var(--ease-out);
@@ -288,7 +286,78 @@ html:not([data-nav="float"]) .nav:not([data-tone="light"]) .nav-tab { border-col
 .mn.is-instant .mn-item { transition: none; }
 .mn-go { display: inline-flex; align-items: baseline; gap: 18px; padding: .7vh 0; }
 .mn-n { font-family: var(--mono); font-size: 12px; color: var(--fg-soft); translate: 0 -.4em; }
-.mn-name { font-size: clamp(2.6rem, 6vw, 6.2rem); font-weight: 500; line-height: 1; letter-spacing: var(--t-d); transition: opacity .3s var(--ease-out), translate .45s var(--ease-out); }
+.mn-name { font-size: clamp(2.4rem, min(5vw, 8.6vh), 5.4rem); font-weight: 500; line-height: 1; letter-spacing: var(--t-d); transition: opacity .3s var(--ease-out), translate .45s var(--ease-out); }
+/* (22 Nov) six places: About, The team, Services, Sectors, listed as they were, then the two corners as long strips across
+   the whole menu under them, each with a tinge of its own (the client's answer in the Notion: "2 long horizontal strips for
+   the 'Investor Corner' and 'Creative Corner' maybe with a color tinge of golden or mahroon"): the Investor Corner gold, the
+   Creative Corner the practice's oxblood, the tinge strongest at the name and gone before the far end. The sketches the user
+   was choosing from: refs/menu/sketch-corners.html; the gap before it: backup client-notes-before-2026-11-22 */
+.mn[data-mode="strips"] .mn-in { grid-template-rows: minmax(0, 1fr) auto auto; padding-top: calc(var(--nav-h) + 3vh); }
+/* (with the strips under it the still is sized to the screen's height, so the menu and its foot fit a laptop's screen and
+   the strips end above the change-of-version button) */
+.mn[data-mode="strips"] .mn-side .mn-pic { width: min(100%, 440px, max(220px, calc((100svh - 560px) * 4 / 3))); margin-bottom: 22px; }
+.mn.has-on .mn-strips .mn-item:not(.is-on) .mn-name { opacity: .62; }
+.mn-strips { grid-column: 1 / -1; display: grid; gap: 10px; margin: 0 0 34px; padding: 0; list-style: none; }
+.mn-item[data-tint="gold"] { --tint: rgb(196 158 82 / .4); --tint-0: rgb(196 158 82 / 0); --tint-line: rgb(222 188 116 / .66); }
+.mn-item[data-tint="ink"] { --tint: rgb(107 26 41 / .72); --tint-0: rgb(107 26 41 / 0); --tint-line: rgb(156 52 70 / .7); }
+.mn-strips .mn-go { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 24px; width: 100%; padding: 1.7vh 24px 1.7vh 22px; border-top: 1px solid var(--tint-line); background: linear-gradient(90deg, var(--tint) 0%, var(--tint-0) 78%); transition: background-color .4s var(--ease-out); }
+.mn-strips .mn-go:hover { background-color: rgb(242 243 241 / .03); }
+.mn-strips .mn-n { translate: 0; }
+.mn-strips .mn-name { font-size: clamp(1.7rem, min(2.8vw, 4.8vh), 2.9rem); }
+.mn-strip-line { font-size: 15px; line-height: 1.35; color: var(--fg-soft); max-width: 56ch; }
+.mn-strip-go { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--tint-line); border-radius: 2px; }
+.mn-strip-go svg { width: 18px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.4; transition: translate .5s var(--ease-out); }
+.mn-strips .mn-go:hover .mn-strip-go svg, .mn-strips .mn-item.is-on .mn-strip-go svg { translate: 4px 0; }
+.mn-strips .mn-item.is-on .mn-name { translate: 8px 0; }
+.mn-strips .mn-line-m { display: none; }
+/* (22 Nov, later) the two corners as two worlds beside the four (js/menu-worlds.js; the user's pick of five ways,
+   refs/menu/menu-designs.html, "just make it better"): the four on the left, each one's line under them as it is pointed
+   at; on the right the stage, the Investor corner's four rings of grain in gold and the Creative corner's pieces going
+   round, each world's name at its foot. The world is its own link (click to go in, drag to turn it). The strips:
+   ?menu=strips. */
+/* (22 Nov, later; the user: the worlds overlapped, too much empty space round them, the picture on pointing at a place
+   wanted back) three columns: the four; the still of the place pointed at with its lines (as before the worlds); the two
+   worlds one above the other, each kept inside its own half (js/menu-worlds.js) */
+.mn[data-mode="worlds"] .mn-in { grid-template-columns: minmax(0, 1.05fr) minmax(0, .82fr) minmax(0, .9fr); grid-template-rows: minmax(0, 1fr) auto; column-gap: 3.2vw; padding-top: calc(var(--nav-h) + 1vh); }
+.mn[data-mode="worlds"] .mn-side .mn-pic { width: min(100%, 420px); }
+.mn[data-mode="worlds"] .mn-line { max-width: 24ch; }
+.mn-left { align-self: center; }
+.mn-cap { min-height: 2.9em; margin: 2.4vh 0 0 30px; max-width: 34ch; font-size: 15px; line-height: 1.45; color: var(--fg-soft); }
+.mn-stage { position: relative; min-height: 0; margin: 0 0 1.6vh; }
+.mn-orbits { position: absolute; top: -6vh; right: calc(-1 * var(--gutter)); bottom: -2vh; left: -2vw; display: block; width: calc(100% + var(--gutter) + 2vw); height: calc(100% + 8vh); pointer-events: none; } /* (a little past the stage, so a world brought forward is never cut) */
+.mn-worlds { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.mn-worlds .mn-item { position: absolute; left: 0; right: 0; height: 50%; padding: 0; border: 0; }
+.mn-worlds .mn-item:first-child { top: 0; }
+.mn-worlds .mn-item:last-child { bottom: 0; }
+.mn-worlds .mn-go { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; height: 100%; padding: 0; text-align: center; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.mn.is-turning .mn-worlds .mn-go { cursor: grabbing; }
+.mn-world-lab { display: grid; justify-items: center; gap: 8px; cursor: pointer; }
+.mn-worlds .mn-n { translate: 0; }
+.mn-worlds .mn-name { font-size: clamp(1.5rem, min(2.1vw, 3.8vh), 2.4rem); }
+.mn-worlds .mn-name em { font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight, 600); font-size-adjust: var(--accent-adjust); letter-spacing: var(--accent-track-m); }
+.mn-world-line { max-width: 28ch; font-size: 14px; line-height: 1.4; color: var(--fg-soft); transition: color .4s var(--ease-out); }
+.mn-worlds .mn-item.is-on .mn-name { translate: 0 0; }
+.mn-worlds .mn-item.is-on .mn-world-line { color: var(--fg); }
+.mn.has-on .mn-worlds .mn-item:not(.is-on) .mn-name { opacity: .5; }
+.mn-worlds .mn-line-m, .mn-worlds .mn-subs-m { display: none; }
+.mn-worlds .mn-go:focus-visible { outline: none; }
+.mn-worlds .mn-go:focus-visible .mn-name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
+/* (23 Nov; the user: "Write investor corner and creative corner below the 4 options, but just make a white strip something
+   behind them so they are actually differentiated, but at the same time they are connected") the default: the two corners
+   go on in the four's own list, 05 and 06, each on a strip of the paper running in from the screen's left edge to the end
+   of the column; the number and name set as the four's, in the night's ink and a little smaller, an arrow at the far end;
+   the still beside them as for the four. The worlds: ?menu=worlds; the tinted strips: ?menu=strips. */
+.mn[data-mode="white"] .mn-item.is-corner { margin-left: calc(-1 * var(--gutter)); background: var(--paper); color: var(--night); }
+.mn[data-mode="white"] .mn-item.is-corner-first { margin-top: 3.4vh; }
+.mn[data-mode="white"] .mn-item.is-corner + .mn-item.is-corner { margin-top: 6px; }
+.mn[data-mode="white"] .is-corner .mn-go { display: flex; width: 100%; padding: 1.6vh 28px 1.5vh var(--gutter); }
+.mn[data-mode="white"] .is-corner .mn-n { color: rgb(10 16 28 / .56); }
+.mn[data-mode="white"] .is-corner .mn-name { font-size: clamp(1.6rem, min(3vw, 5.2vh), 3.2rem); }
+.mn[data-mode="white"] .mn-strip-go { display: block; align-self: center; width: auto; height: auto; margin-left: auto; border: 0; line-height: 0; }
+.mn[data-mode="white"] .mn-strip-go svg { width: 22px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; transition: translate .5s var(--ease-out); }
+.mn[data-mode="white"] .is-corner.is-on .mn-strip-go svg { translate: 6px 0; }
+.mn[data-mode="white"].has-on .mn-item.is-corner:not(.is-on) .mn-name { opacity: .74; }
+.mn[data-mode="white"] .is-corner .mn-go:focus-visible .mn-name { text-decoration-thickness: 1.5px; }
 .mn.has-on .mn-item:not(.is-on) .mn-name { opacity: .3; }
 .mn-item.is-on .mn-name { translate: 12px 0; }
 .mn-go[aria-current="page"] .mn-n::after { content: " · here"; }
@@ -1030,6 +1099,83 @@ a room of the colour. */
    screen while you walk it. On a phone one long gallery wall you swipe along. Nothing but the art,
    its light, and a museum label beside each piece. */
 .cp-open { position: relative; }
+/* (22 Nov) the Creative Corner's landing line, the client's: their last line large, the thought before it small beside it,
+   on the night before the opening; short, so the art is soon on screen */
+.cp-land { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 26px clamp(30px, 5vw, 90px); align-items: end; padding: calc(var(--nav-h) + clamp(64px, 12vh, 130px)) 0 clamp(70px, 12vh, 130px); color: var(--cc-fg, #f2f3f1); }
+/* (the page's night deepens under the line into the opening's own, #050709: no edge between them) */
+.cp-land::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0; z-index: -1; pointer-events: none; background: linear-gradient(rgb(5 7 9 / 0) 0%, rgb(5 7 9 / .5) 55%, #050709 100%); }
+/* (the opening's own view begins under the line without an edge: its top fades in out of the same night, the fade going up
+   with the page while the view stays) */
+.cp-land + .cp-open-slot::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 90px; z-index: 3; pointer-events: none; background: linear-gradient(#050709, rgb(5 7 9 / 0)); }
+.cp-land-h { margin: 0; max-width: 18ch; font-weight: 500; font-size: clamp(2.6rem, 4.6vw, 5.4rem); line-height: .98; letter-spacing: var(--t-d); text-wrap: balance; }
+.cp-land-d { margin: 0; max-width: 38ch; padding-bottom: .45em; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.55; color: rgba(242, 243, 241, .68); text-wrap: pretty; }
+/* (23 Nov; the user) the client's thought as the line's subline, under it; then two ways in, side by side as an index of two:
+   the museum (the walk below, for whoever wants to explore) and the gallery (every piece, for whoever is in a hurry). Each a
+   hairline that fills as you point at it, its name, a line of what it is, an arrow; js/corner.js. Scrolling on is the
+   museum, so the museum comes first */
+.cp-land { grid-template-columns: minmax(0, 1fr); gap: 0; align-items: start; padding: calc(var(--nav-h) + clamp(40px, 8vh, 96px)) 0 clamp(54px, 9vh, 104px); }
+.cp-land-h { max-width: 20ch; }
+.cp-land-d { max-width: 54ch; margin-top: clamp(16px, 2.4vh, 26px); padding: 0; font-size: clamp(16px, 1.22vw, 19px); color: rgba(242, 243, 241, .72); }
+.cp-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 52px); max-width: 1000px; margin-top: clamp(30px, 5.4vh, 60px); }
+.cp-way { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 20px; padding: 16px 0 4px; color: var(--cc-fg, #f2f3f1); text-decoration: none; border-top: 1px solid rgba(242, 243, 241, .26); }
+.cp-way::before { content: ""; position: absolute; left: 0; top: -1px; width: 0; height: 1px; background: #f2f3f1; transition: width .7s var(--ease-out); }
+.cp-way:hover::before, .cp-way:focus-visible::before { width: 100%; }
+.cp-way-t { grid-column: 1; font-size: clamp(21px, 1.9vw, 30px); font-weight: 500; line-height: 1.1; letter-spacing: var(--t-m); }
+.cp-way-d { grid-column: 1; font-size: 14px; line-height: 1.45; letter-spacing: -.008em; color: rgba(242, 243, 241, .58); }
+.cp-way svg { grid-column: 2; grid-row: 1; width: 22px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; transition: translate .45s var(--ease-out); }
+.cp-way:hover svg, .cp-way:focus-visible svg { translate: 5px 0; }
+.cp-way:focus-visible { outline: 2px solid #f2f3f1; outline-offset: 8px; }
+.cp-way[hidden] { display: none; }
+/* (with only the gallery's way, the museum missing, it takes the line alone) */
+.cp-ways:has(.cp-way[hidden]) { grid-template-columns: minmax(0, 1fr); max-width: 490px; }
+/* (24 Nov; the user: "very simple… give them a glimpse of what they are gonna see") each way is a window onto what it opens
+   (js/corner.js): the museum's hall in the blue hour from its door, the day's piece on the left wall, the week's on the
+   right, the month's on the end wall, each in a warm pool of light, the view breathing forward, and a step in when pointed
+   at; the gallery's every piece afloat, drifting past in columns, lifting when pointed at. Under each, its name and line */
+.cp-ways { max-width: 1180px; gap: clamp(18px, 2.6vw, 44px); margin-top: clamp(30px, 5vh, 56px); }
+.cp-way { align-content: start; padding: 0 0 6px; border-top: 0; }
+.cp-way::before { top: auto; bottom: -1px; }
+.cp-way { border-bottom: 1px solid rgba(242, 243, 241, .16); }
+.cp-way svg { grid-row: 2; }
+.cp-glimpse { grid-column: 1 / -1; position: relative; display: block; aspect-ratio: 16 / 10; margin-bottom: 18px; overflow: hidden; isolation: isolate; background: #070b16; }
+.cp-glimpse::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(242 243 241 / .1); }
+/* the hall: one room at 600 by 375, scaled to its window (--k); seen with a near eye, so its far wall is small */
+.gl-hall { position: absolute; left: 0; top: 0; width: 600px; height: 375px; transform: scale(var(--k, 1)); transform-origin: 0 0; perspective: 430px; perspective-origin: 50% 46%; background: #0a1124; }
+.gl-step { position: absolute; inset: 0; transform-style: preserve-3d; animation: gl-breathe 9s ease-in-out infinite alternate; }
+.gl-room { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.6s var(--ease-out); }
+.cp-way:hover .gl-room, .cp-way:focus-visible .gl-room { transform: translateZ(150px); }
+@keyframes gl-breathe { to { transform: translateZ(46px); } }
+.gl-wall { position: absolute; top: 0; height: 375px; transform-style: preserve-3d; overflow: hidden; }
+.gl-left { left: 0; width: 900px; transform-origin: 0 50%; transform: rotateY(90deg); background: linear-gradient(90deg, #172552, #0c1430 85%); }
+.gl-right { right: 0; width: 900px; transform-origin: 100% 50%; transform: rotateY(-90deg); background: linear-gradient(270deg, #172552, #0c1430 85%); }
+/* (the end wall: the blue hour coming through the laylight above it, lighter, as in the walk) */
+.gl-end { left: 0; width: 600px; transform: translateZ(-900px); background: radial-gradient(70% 80% at 50% 0%, #2c4486, #121c3e 70%); }
+.gl-floor { position: absolute; left: 0; bottom: 0; width: 600px; height: 900px; transform-origin: 50% 100%; transform: rotateX(90deg); background: linear-gradient(#04060c, #0b1226 70%, #121b38); }
+.gl-ceil { position: absolute; left: 0; top: 0; width: 600px; height: 900px; transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(#0a1022, #060912); }
+.gl-hang { position: absolute; top: 50%; translate: 0 -54%; }
+.gl-end .gl-hang { left: 50%; translate: -50% -54%; }
+.gl-piece { position: relative; display: block; }
+.gl-piece img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.gl-pool { position: absolute; left: 50%; top: 50%; width: 240%; height: 210%; translate: -50% -50%; pointer-events: none; background: radial-gradient(closest-side, rgb(255 222 176 / .26), rgb(255 222 176 / .08) 55%, rgb(255 222 176 / 0)); }
+/* the gallery: columns of every piece, drifting past, up and down by turns, the field turned a little; its edges fading */
+.gl-field { position: absolute; left: -12%; right: -12%; top: -30%; bottom: -30%; display: flex; gap: 10px; transform: rotate(-7deg); transition: transform 1.2s var(--ease-out); -webkit-mask-image: radial-gradient(75% 70% at 50% 50%, #000 55%, transparent); mask-image: radial-gradient(75% 70% at 50% 50%, #000 55%, transparent); }
+.cp-way:hover .gl-field, .cp-way:focus-visible .gl-field { transform: rotate(-7deg) scale(1.08); }
+.gl-col { flex: 1; min-width: 0; overflow: hidden; }
+.gl-run { display: flex; flex-direction: column; gap: 10px; animation: gl-drift var(--dur, 50s) linear infinite var(--dir, normal); }
+.gl-run img { display: block; width: 100%; height: auto; object-fit: cover; }
+@keyframes gl-drift { to { transform: translateY(calc(-50% - 5px)); } }
+@media (prefers-reduced-motion: reduce) { .gl-step, .gl-run { animation: none; } .gl-room, .gl-field { transition: none; } }
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
+  .cp-land { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--nav-h) + 54px); }
+  .cp-land-h { font-size: clamp(2.3rem, 10.4vw, 3.5rem); }
+  .cp-land { padding: calc(var(--nav-h) + 30px) 0 48px; }
+  .cp-land-d { font-size: 15.5px; line-height: 1.5; }
+  .cp-ways { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 28px; }
+  .cp-way { padding: 0 0 12px; }
+  .cp-glimpse { aspect-ratio: 16 / 9; margin-bottom: 14px; }
+  .cp-way-t { font-size: 21px; }
+  .cp-way-d { font-size: 13.5px; }
+}
 .cc-arriving .cp-open { visibility: hidden; }
 .cp-open.is-room { height: 440vh; }
 .cp-mu-stage { position: sticky; top: 0; width: 100vw; height: 100vh; margin-left: calc(50% - 50vw); overflow: hidden; }
@@ -1529,8 +1675,10 @@ html.cc-open:has(.cc-room[data-room="split"]) .vx { opacity: 0; visibility: hidd
   html:not([data-nav="float"]) .nav-cta { height: 30px; padding: 0 12px; }
   /* on the smallest phones the home page's three pills would touch: Talk to us waits in the menu */
   @media (max-width: 400px) { .nav:has(.mode) .nav-cta { display: none; } }
-/* (18 Nov) the three tabs on a phone: Menu as its mark alone, the name, Talk to us */
-.nav-tab { column-gap: 10px; padding: env(safe-area-inset-top) 5px 0 4px; }
+/* (18 Nov) the three tabs on a phone: Menu as its mark alone, the name, Talk to us. (23 Nov; the user: on a phone or a tablet
+   it covered nearly the whole width; then, of the tab only as wide as its three, "very congested… keep talk to us… take a
+   bit more space… 60-70%… just remove unnecessary spacing") about two thirds of the width, the three spread across it */
+.nav-tab { width: clamp(260px, 66vw, 520px); column-gap: 10px; padding: env(safe-area-inset-top) 5px 0 4px; }
 .nav-tab .wordmark { font-size: 17px; }
 .nav .nav-menu-t { display: none; }
 .nav .nav-menu { padding: 0 9px; height: 30px; }
@@ -1539,7 +1687,7 @@ html.cc-open:has(.cc-room[data-room="split"]) .vx { opacity: 0; visibility: hidd
 .mn-in { grid-template-columns: 1fr; padding-top: calc(var(--nav-h) + 3vh); }
 .mn-side { display: none; }
 .mn-list { align-self: start; margin-top: 2vh; }
-.mn-item { padding: 1.6vh 0; border-bottom: 1px solid var(--mn-line); }
+.mn-item { padding: 1.2vh 0; border-bottom: 1px solid var(--mn-line); } /* (22 Nov: six places, a little closer, so they and the foot fit a phone) */
 .mn-name { font-size: clamp(2.1rem, 9.6vw, 2.9rem); }
 .mn-go { gap: 12px; padding: 0; }
 .mn-item.is-on .mn-name { translate: 0 0; }
@@ -1548,6 +1696,35 @@ html.cc-open:has(.cc-room[data-room="split"]) .vx { opacity: 0; visibility: hidd
 .mn-subs-m { display: flex; gap: 18px; margin: 10px 0 0; font-size: 14.5px; }
 .mn-foot { flex-wrap: wrap; gap: 16px 22px; padding: 16px 0 66px; }
 .mn-c { margin-left: 0; width: 100%; }
+/* (22 Nov) the two corners' strips on a phone: the name and its line under it, the tinge across */
+.mn-strips { gap: 8px; margin: 14px 0 12px; }
+.mn-strips .mn-item { padding: 0; border-bottom: 0; }
+.mn-strips .mn-go { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; padding: 14px 14px 14px 12px; }
+.mn-strips .mn-name { font-size: clamp(1.5rem, 6.6vw, 1.9rem); }
+.mn-strip-line { grid-column: 2; grid-row: 2; font-size: 13.5px; }
+.mn-strip-go { grid-column: 3; grid-row: 1 / span 2; width: 36px; height: 36px; }
+.mn-strips .mn-item.is-on .mn-name { translate: 0 0; }
+.mn.has-on .mn-strips .mn-item:not(.is-on) .mn-name { opacity: 1; }
+/* (22 Nov) the worlds on a phone: the four with their lines, the two worlds side by side under them */
+.mn[data-mode="worlds"] .mn-in { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+.mn.has-on .mn-worlds .mn-item:not(.is-on) .mn-name { opacity: 1; }
+.mn-left { align-self: start; }
+.mn-cap { display: none; }
+.mn-stage { min-height: 190px; margin: 1vh 0 1.4vh; }
+.mn-worlds .mn-item { top: 0; bottom: 0; height: auto; width: 50%; padding: 0; border-bottom: 0; }
+.mn-worlds .mn-item:first-child { left: 0; right: auto; }
+.mn-worlds .mn-item:last-child { right: 0; left: auto; }
+.mn-worlds .mn-name { font-size: clamp(1.25rem, 5.4vw, 1.6rem); }
+.mn-world-lab { gap: 4px; }
+.mn-world-line { display: none; }
+/* (23 Nov) the white strips on a phone: across the whole width, each corner's name and its line on the paper */
+.mn[data-mode="white"] .mn-item.is-corner { margin: 0 calc(-1 * var(--gutter)); padding: 12px var(--gutter) 13px; border-bottom: 0; }
+.mn[data-mode="white"] .mn-item.is-corner-first { margin-top: 2.4vh; }
+.mn[data-mode="white"] .mn-item.is-corner + .mn-item.is-corner { margin-top: 5px; }
+.mn[data-mode="white"] .is-corner .mn-go { padding: 0; }
+.mn[data-mode="white"] .is-corner .mn-name { font-size: clamp(1.6rem, 7.2vw, 2.1rem); }
+.mn[data-mode="white"] .is-corner .mn-line-m { margin-top: 6px; color: rgb(10 16 28 / .64); }
+.mn[data-mode="white"].has-on .mn-item.is-corner:not(.is-on) .mn-name { opacity: 1; }
 .vx { height: 48px; gap: 10px; padding: 0 18px 0 6px; font-size: 14px; }
 /* (18 Nov) on a phone hero 8's hint sits under its tag, clear of the words at the foot */
 .ho-hint { top: calc(var(--nav-h) + 46px); bottom: auto; }
@@ -1673,13 +1850,15 @@ html.type-old {
 .stage-8 { height: 170svh; background: linear-gradient(#030405 0, #030405 80%, var(--hero-paper) 100%); } /* (19 Nov: a short scroll; it was 360svh) */
 /* ?hero=n (js/main.js): that hero alone, straight after the way in, to show it as it would be once chosen */
 html[data-hero="1"] .stage:not(.stage-1), html[data-hero="2"] .stage:not(.stage-2), html[data-hero="3"] .stage:not(.stage-3), html[data-hero="4"] .stage:not(.stage-4),
-html[data-hero="5"] .stage:not(.stage-5), html[data-hero="6"] .stage:not(.stage-6), html[data-hero="7"] .stage:not(.stage-7), html[data-hero="8"] .stage:not(.stage-8), html[data-hero="9"] .stage:not(.stage-9) { display: none; }
+html[data-hero="5"] .stage:not(.stage-5), html[data-hero="6"] .stage:not(.stage-6), html[data-hero="7"] .stage:not(.stage-7), html[data-hero="8"] .stage:not(.stage-8), html[data-hero="9"] .stage:not(.stage-9), html[data-hero="10"] .stage:not(.stage-10) { display: none; }
 html[data-hero] .hv-tag { display: none; }
 .hv-orbits .hv-gl { cursor: grab; touch-action: pan-y; }
 /* (20 Nov) hero 9, the ascent in grain (js/hero-rise.js): the climb, the flip, the orbits settling, then the words.
    At the start nothing but the cue to scroll; the words come up only once the orbits have settled (.is-words): the
    numbers at the top left, What's Metamorph? at the top right, the name large at the foot with the sentence under it */
-.stage-9 { height: 420svh; background: #030405; }
+/* (21 Nov) longer: the camera holds on each of the seven orbits in turn, then the sectors' circle, then the flip */
+/* (21 Nov, later; the user: too long to scroll) 500svh, was 860 */
+.stage-9, .stage-10 { height: 500svh; background: #030405; }
 .hv-rise .hv-gl { cursor: grab; touch-action: pan-y; }
 .hv-rise.is-turning .hv-gl { cursor: grabbing; }
 .hv-rise .hn-copy { inset: 0; width: auto; padding: 0; opacity: 1; }
@@ -1954,6 +2133,9 @@ html[data-hero] .hv-tag { display: none; }
 .wk-enter svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: translate .4s var(--ease-out); }
 .wk-enter:hover svg { translate: 0 2px; }
 .wk-fade { position: absolute; inset: 0; z-index: 4; background: #050709; opacity: 0; pointer-events: none; }
+/* (23 Nov, later) through the door with the brand's gradient: the screen goes to the night with the blue hour rising out
+   of its foot, the dawn beyond the door, which then lets go slowly into the gallery (js/corner-walk.js, the veil) */
+.wk-veil { position: fixed; inset: 0; z-index: 17; pointer-events: none; opacity: 0; background: var(--brand-grain), var(--brand-foot) center bottom / 100% 72% no-repeat, #0a101c; }
 /* (21 Nov) under the piece you stand at: a thumbs up (the room's like), Hire, and See in detail (a click on the piece
    opens it too); smoked glass on the wall, as the nav's tab */
 .wk-react { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 2px; background: rgba(5, 7, 9, .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); opacity: 0; visibility: hidden; transition: opacity .45s var(--ease-out), visibility 0s linear .45s; will-change: transform; }
@@ -1970,6 +2152,16 @@ html[data-hero] .hv-tag { display: none; }
 .wk-more:hover, .wk-react.is-hint .wk-more { background: rgba(242, 243, 241, .12); }
 .wk-more:hover svg, .wk-react.is-hint .wk-more svg { translate: 3px 0; }
 .wk-react :focus-visible { outline: 2px solid #f2f3f1; outline-offset: 2px; }
+/* (22 Nov) a featured film: its sound button in the bar (off until pressed), its video element out of sight (it feeds the wall) */
+.wk-sound { gap: 7px; padding: 0 12px 0 10px; color: #f2f3f1; background: transparent; transition: background .3s var(--ease-out); }
+.wk-sound[hidden] { display: none; }
+.wk-sound svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.wk-sound .wk-on, .wk-sound.is-on .wk-off { display: none; }
+.wk-sound.is-on .wk-on { display: inline; }
+.wk-sound:hover, .wk-sound.is-on { background: rgba(242, 243, 241, .12); }
+.wk-film-v { position: absolute; left: 0; top: 0; width: 2px; height: 2px; opacity: 0; pointer-events: none; }
+.cc-pc-video { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: contain; background: #050709; }
+.cc-pc-video[hidden] { display: none; }
 /* (21 Nov) at the door, in the middle of the screen: the way in, as a game shows a door's handle */
 .wk-door { position: absolute; left: 50%; top: 50%; z-index: 3; display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border: 0; border-radius: 2px; font: 500 15px/1 var(--sans); letter-spacing: -.01em; color: #f2f3f1; background: rgba(5, 7, 9, .62); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); translate: -50% calc(-50% + 10px); opacity: 0; visibility: hidden; cursor: pointer; transition: opacity .4s var(--ease-out), translate .6s var(--ease-out), visibility 0s linear .4s, background .3s var(--ease-out); }
 .wk-door.is-on { opacity: 1; visibility: visible; translate: -50% -50%; transition: opacity .4s var(--ease-out), translate .6s var(--ease-out), visibility 0s, background .3s var(--ease-out); }
@@ -2241,7 +2433,7 @@ html[data-hero] .hv-tag { display: none; }
 /* ---------------------------------------------------------------- the transmission (18 Nov)
    js/transmission.js: the foot of every page, after the user's reference (a cryptic poster printed in
    vertical lines). The title and the closing line printed in vertical lines (a banknote's engraving,
-   a lenticular print's strips), never outlined; the binary that decodes into "mother map"; the lenticular
+   a lenticular print's strips), never outlined; the binary that decodes into "metamorph" (it read "mother map" until 21 Nov); the lenticular
    card, the cocoon and the butterfly in one set of strips; the message and the fine print. The whole
    foot under a faint line screen. Its top falls from the page's own ground into the night (--tx-from).
    The signature it replaced (below) shows with ?foot=signature. */
@@ -2575,7 +2767,9 @@ html.script-plate { --script: 'Pinyon Script', 'Monsieur La Doulaise', cursive; 
    under each other when it shows */
 .vw-tag, .cp-vtag { position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 18px); z-index: 3; margin: 0; font-size: 13px; color: rgba(242, 243, 241, .8); pointer-events: none; }
 .vw-stage.has-tag .vw-top { flex-direction: column; align-items: flex-start; gap: 6px; right: auto; }
-.cp-works > .cp-vtag { top: calc(var(--nav-h) + 4px); }
+.cp-works > .cp-vtag { top: calc(var(--nav-h) + 4px); z-index: 7; }
+/* (23 Nov, the galleries stacked for the client) a tagged full-screen gallery's heading starts a line lower, so the tag stands on its own */
+.cp-works.is-map:has(> .cp-vtag) .cw-head.cm-head { padding-top: calc(var(--nav-h) + 36px); }
 /* (the three honours: the date under each name, so the large one never breaks its line) */
 [data-mode="picks"] .vw-li { flex-direction: column; align-items: flex-start; gap: 0; }
 [data-mode="picks"] .vw-li-t { white-space: nowrap; }
@@ -2584,3 +2778,277 @@ html.script-plate { --script: 'Pinyon Script', 'Monsieur La Doulaise', cursive; 
 /* (on a phone the version's tag sits just under the nav's tab, above the corner's words) */
 .vw-stage.is-narrow .vw-tag { top: 46px; font-size: 12px; }
 @media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) { .cp-works > .cp-vtag { top: 46px; font-size: 12px; } }
+/* (21 Nov) on the Investor Corner, a way to talk where the change of version was: the same pill, no lens, an arrow */
+.vx-talk { gap: 12px; padding: 0 22px; text-decoration: none; }
+.vx-talk svg { width: 20px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; transition: translate .4s var(--ease-out); }
+.vx-talk:hover svg, .vx-talk:focus-visible svg { translate: 4px 0; }
+
+/* (21 Nov) hero 9: held on an orbit, its disciplines named large enough to read and point at */
+.hv-rise .hf-d.is-focus { font-size: 14.5px; gap: 8px; }
+.hv-rise .hf-d.is-focus .hf-d-c { font-size: 11px; }
+.hv-rise .hf-d.is-left { flex-direction: row-reverse; translate: calc(-100% + 7px) -50%; }
+/* (hero 10, inside the column) the held orbit's name in the middle of its ring, under the sectors' circle */
+.hv-rise .hf-o.is-mid { translate: -50% 0; justify-items: center; text-align: center; }
+
+/* ---------------------------------------------------------------- the map (22 Nov; js/corner-map.js, CONTEXT §0zzy)
+   the Creative Corner's every piece as a round city on the night: the picks in the plaza, the nine domains as districts
+   round them, each name large and faint beyond its edge; drag to move round, pinch or + and − to come closer, a piece
+   picked up and put down anywhere. One screen; the wall it replaced is behind ?corner=wall */
+.cp-works.is-map, .cp-open-slot + .cp-works.is-map { height: 100svh; min-height: 540px; padding: 0; overflow: clip; background: var(--cw-night); }
+.cm-stage { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: grab; outline: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.cm-stage.is-over { cursor: pointer; }
+.cm-stage.is-panning, .cm-stage.is-carrying { cursor: grabbing; }
+.cm-stage:focus-visible { outline: 2px solid rgba(242, 243, 239, .5); outline-offset: -4px; }
+.cm-stage canvas { position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%; }
+/* the words under the art: a district's name, its count in figures, and the honour over each pick */
+.cm-words { position: absolute; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+.cm-name, .cm-hon { position: absolute; left: 0; top: 0; margin: 0; white-space: nowrap; will-change: transform; transition: opacity .6s var(--ease-out); }
+.cm-name { font-weight: 400; line-height: 1; letter-spacing: var(--t-l); color: rgba(242, 243, 239, .3); }
+.cm-name b { margin-left: .4em; font-family: var(--mono); font-weight: 400; font-size: .3em; letter-spacing: 0; vertical-align: 1.9em; color: rgba(242, 243, 239, .44); }
+.cm-hon { padding-bottom: .2em; font-size: 15px; line-height: 1.1; letter-spacing: -.012em; color: rgba(242, 243, 239, .66); }
+.cm-hon.is-short > span { display: none; }
+.cm-hon em { font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight, 600); font-size: 1.22em; letter-spacing: var(--accent-track-s, -.014em); color: var(--cw-fg); }
+.cm-name.is-dim, .cm-hon.is-dim { opacity: .22; }
+/* (the keyboard's piece: a ring round it, outside the art) */
+.cm-ring { position: absolute; left: 0; top: 0; z-index: 3; display: none; outline: 2px solid var(--cw-fg); outline-offset: 3px; pointer-events: none; }
+/* (where a piece is on the screen, for the room's flight; never seen) */
+.cm-proxy { position: fixed; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+.cm-proxy img { display: block; width: 100%; height: 100%; }
+/* the heading, small, along the top: the line at the left, the count and how to use it at the right; it goes while you
+   are in close, and comes back as you draw back */
+.cw-head.cm-head { position: absolute; z-index: 4; left: 0; right: 0; top: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; padding: calc(var(--nav-h) + 16px) var(--gutter) 0; pointer-events: none; transition: opacity .5s var(--ease-out); }
+.cm-head .cw-title { font-size: clamp(30px, 2.7vw, 46px); }
+.cm-head .cw-meta { flex-direction: column; align-items: flex-end; gap: 2px; margin: 0 0 .3em; text-align: right; }
+.cm-head.is-away { opacity: 0; }
+/* along the foot, on the night: the filter, and the tools (put them back, draw back, come closer) */
+.cm-bar { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 24px; padding: 10px var(--gutter) max(12px, env(safe-area-inset-bottom)); background: var(--cw-night); }
+.cm-bar .cw-chips { flex: 1 1 auto; min-width: 0; }
+.cm-tools { display: flex; flex: none; align-items: center; gap: 6px; margin-left: auto; }
+.cm-tool { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid rgba(242, 243, 239, .26); border-radius: 2px; color: var(--cw-fg); transition: border-color .25s var(--ease-out), opacity .25s; }
+.cm-tool svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.cm-tool:hover:not(:disabled) { border-color: rgba(242, 243, 239, .7); }
+.cm-tool:disabled { opacity: .3; cursor: default; }
+.cm-back { height: 34px; margin-right: 10px; padding: 0 2px; font-size: 13.5px; letter-spacing: -.01em; color: rgba(242, 243, 239, .72); border-bottom: 1px solid rgba(242, 243, 239, .3); }
+.cm-back:hover { color: #fff; border-color: rgba(242, 243, 239, .7); }
+.cm-tool:focus-visible, .cm-back:focus-visible { outline: 2px solid var(--cw-fg); outline-offset: 3px; }
+/* (through the walk's door: the map comes up out of the black, the filter after it) */
+.cp-works.is-map .cm-stage, .cp-works.is-map .cm-bar { transition: opacity .9s var(--ease-out); }
+.cp-works.is-map.is-landing .cm-bar { opacity: 0; }
+.cp-works.is-map.is-landing .cm-stage { opacity: .2; }
+.cp-works.is-map.is-cut .cm-stage, .cp-works.is-map.is-cut .cm-bar { transition: none !important; }
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
+  .cw-head.cm-head { display: block; padding-top: calc(var(--nav-h) + 6px); }
+  .cm-head .cw-title { font-size: clamp(28px, 8.2vw, 40px); }
+  .cm-head .cw-meta { align-items: flex-start; margin: 8px 0 0; font-size: 12.5px; text-align: left; }
+  .cm-bar { gap: 10px; padding: 8px 0 max(10px, env(safe-area-inset-bottom)) 0; }
+  .cm-bar .cw-chips { padding: 0 var(--gutter); }
+  .cm-tools { padding-right: var(--gutter); }
+  .cm-back { margin-right: 4px; font-size: 12.5px; }
+  .cm-tool { width: 32px; height: 32px; }
+}
+@media (prefers-reduced-motion: reduce) { .cm-name, .cm-hon, .cw-head.cm-head, .cp-works.is-map .cm-stage, .cp-works.is-map .cm-bar { transition: none; } }
+/* the floating gallery (23 Nov, js/corner-float.js): the field goes on past every edge, so the heading sits on the night
+   fading down over it, and the filter on the night fading up into it; no edge either way */
+.is-float .cw-head.cm-head, .is-world .cw-head.cm-head, .is-atlas .cw-head.cm-head, .is-globe .cw-head.cm-head { --fade: 46px; padding-bottom: var(--fade); background: linear-gradient(to bottom, var(--cw-night) 0, var(--cw-night) calc(100% - var(--fade)), transparent 100%); }
+.is-float .cm-bar::before, .is-world .cm-bar::before, .is-atlas .cm-bar::before, .is-globe .cm-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 44px; background: linear-gradient(to top, var(--cw-night), transparent); pointer-events: none; }
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) { .is-float .cw-head.cm-head, .is-world .cw-head.cm-head, .is-atlas .cw-head.cm-head, .is-globe .cw-head.cm-head { --fade: 32px; } }
+/* the way back out of a floating gallery (the world's islands): an arrow and its words */
+.cm-out { display: inline-flex; flex: none; align-items: center; gap: 8px; }
+.cm-out svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+/* the world of artists (23 Nov, js/corner-world.js, ?corner=world): an engraved chart of nine islands on the night; the
+   lines stay fine at any size; an island pointed at lifts and shows three of its pieces; its gallery lands over it */
+.cwd-stage { position: absolute; inset: 0; z-index: 1; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.cwd-stage.is-panning { cursor: grabbing; }
+.cwd-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+.cwd-grid line { stroke: rgba(242, 243, 239, .05); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cwd-isle { cursor: pointer; outline: none; }
+.cwd-stage.is-panning .cwd-isle { cursor: grabbing; }
+.cwd-wls { transform-box: fill-box; transform-origin: center; transition: transform .7s var(--ease-out); }
+.cwd-isle.is-hot .cwd-wls { transform: scale(1.035); }
+.cwd-wl { fill: none; stroke: rgba(242, 243, 239, var(--a)); stroke-width: .8; vector-effect: non-scaling-stroke; }
+.cwd-land { fill: #0f1727; transition: fill .45s var(--ease-out); }
+.cwd-isle.is-hot .cwd-land { fill: #18233b; }
+.cwd-hatch { fill: url(#cwd-hatch); pointer-events: none; }
+.cwd-hl { stroke: rgba(242, 243, 239, .13); stroke-width: .7; }
+.cwd-contour { fill: none; stroke: rgba(242, 243, 239, .12); stroke-width: .7; vector-effect: non-scaling-stroke; pointer-events: none; }
+.cwd-coast { fill: none; stroke: rgba(242, 243, 239, .7); stroke-width: 1.2; vector-effect: non-scaling-stroke; transition: stroke .45s var(--ease-out); pointer-events: none; }
+.cwd-isle.is-hot .cwd-coast { stroke: rgba(242, 243, 239, .96); }
+.cwd-isle:focus-visible .cwd-coast { stroke: #fff; stroke-width: 2; }
+.cwd-name { font-family: var(--sans); font-weight: 400; letter-spacing: -.035em; fill: rgba(242, 243, 239, .9); pointer-events: none; }
+.cwd-n { font-family: var(--mono); letter-spacing: 0; fill: rgba(242, 243, 239, .5); pointer-events: none; }
+.cwd-pk { opacity: 0; transform: translateY(10px); transition: opacity .45s var(--ease-out) calc(var(--i) * 70ms), transform .7s var(--ease-out) calc(var(--i) * 70ms); pointer-events: none; }
+.cwd-isle.is-hot .cwd-pk { opacity: 1; transform: none; }
+.cwd-inner { position: absolute; inset: 0; z-index: 6; background: var(--cw-night); }
+.cp-works.is-world .cwd-head, .cp-works.is-world .cwd-bar { transition: opacity .4s var(--ease-out); }
+.cp-works.is-world.is-going .cwd-head, .cp-works.is-world.is-going .cwd-bar { opacity: 0; pointer-events: none; }
+.cp-works.is-world.is-inside .cwd-head, .cp-works.is-world.is-inside .cwd-bar { visibility: hidden; }
+.cwd-all .cw-chip-t { color: var(--cw-fg); }
+.cp-works.is-world.is-landing .cwd-bar { opacity: 0; }
+.cp-works.is-world.is-cut .cwd-bar { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .cwd-wls, .cwd-land, .cwd-coast, .cwd-pk { transition: none; } }
+/* the atlas (23 Nov, js/corner-atlas.js): the world in dots and the city in districts, drawn on one canvas; the city's
+   edges fade into the night all round */
+.ca-canvas { position: absolute; left: 0; top: 0; display: block; }
+.ca-stage.is-over { cursor: pointer; }
+.ca-stage.is-panning { cursor: grabbing; }
+.cp-works.is-city .ca-canvas { -webkit-mask-image: radial-gradient(ellipse 74% 70% at 50% 54%, #000 50%, transparent 100%); mask-image: radial-gradient(ellipse 74% 70% at 50% 54%, #000 50%, transparent 100%); }
+.cp-works.is-atlas .cwd-head, .cp-works.is-atlas .cwd-bar { transition: opacity .4s var(--ease-out); }
+.cp-works.is-atlas.is-going .cwd-head, .cp-works.is-atlas.is-going .cwd-bar { opacity: 0; pointer-events: none; }
+.cp-works.is-atlas.is-inside .cwd-head, .cp-works.is-atlas.is-inside .cwd-bar { visibility: hidden; }
+.cp-works.is-atlas.is-landing .cwd-bar { opacity: 0; }
+/* the globe (23 Nov, js/corner-globe.js): the Earth in dots, rising from the foot as a dome on a laptop; a tag of smoked
+   glass for each region on the side facing you, square as the site's controls are; a phone's up and down left to the page */
+.cg-stage { touch-action: pan-y; }
+.cg-stage.is-over { cursor: pointer; }
+.cg-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* the air round the world (23 Nov, later; js/corner-globe.js drawAir): it comes up slowly as the world comes into view and
+   goes as it leaves; put away while you fly into a region and while you are in one */
+.cg-air { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 2.2s var(--ease-out); }
+.cg-stage.is-air .cg-air { opacity: 1; }
+.cp-works.is-globe.is-going .cg-air, .cp-works.is-globe.is-inside .cg-air { opacity: 0; transition-duration: .5s; }
+.cg-tags { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; }
+.cg-tag { position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 11px; font-size: 13.5px; letter-spacing: -.01em; white-space: nowrap; color: var(--cw-fg); background: rgba(10, 16, 28, .56); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); border-radius: 2px; opacity: 0; transition: background-color .25s var(--ease-out), color .25s var(--ease-out); }
+.cg-tag i { width: 6px; height: 6px; border-radius: 50%; background: #93a9da; transition: background-color .25s; }
+.cg-tag b { font-family: var(--mono); font-weight: 400; font-size: 11px; letter-spacing: 0; color: rgba(242, 243, 239, .52); }
+.cg-tag.is-hot { color: #0a101c; background: rgba(242, 243, 239, .94); }
+.cg-tag.is-hot i { background: #0a101c; }
+.cg-tag.is-hot b { color: rgba(10, 16, 28, .58); }
+.cg-tag:focus-visible { outline: 2px solid var(--cw-fg); outline-offset: 3px; }
+.cg-peek { position: absolute; left: 0; top: 0; z-index: 3; display: flex; align-items: flex-end; gap: 6px; opacity: 0; pointer-events: none; transition: opacity .3s var(--ease-out); }
+.cg-peek.is-on { opacity: 1; }
+.cg-peek img { display: block; width: auto; height: 72px; }
+.cp-works.is-globe .cwd-head, .cp-works.is-globe .cwd-bar { transition: opacity .4s var(--ease-out); }
+.cp-works.is-globe.is-going .cwd-head, .cp-works.is-globe.is-going .cwd-bar, .cp-works.is-globe.is-going .cg-tags { opacity: 0; pointer-events: none; }
+.cp-works.is-globe.is-inside .cwd-head, .cp-works.is-globe.is-inside .cwd-bar { visibility: hidden; }
+.cp-works.is-globe.is-landing .cwd-bar { opacity: 0; }
+/* (inside a region the world stays under its gallery, dim: the gallery has no ground of its own) */
+.cp-works.is-globe .cwd-inner { background: transparent; }
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) { .cg-tag { height: 28px; padding: 0 10px 0 9px; font-size: 12.5px; gap: 6px; } .cg-peek img { height: 50px; } }
+/* the gallery, set as pages (23 Nov, js/corner-editorial.js, ?corner=editorial): spreads composed one by one, every
+   piece at its own shape, one gap everywhere; each piece rises a little into place as it is reached */
+.cp-works.is-edit { padding-bottom: clamp(60px, 10vh, 120px); }
+.ce-grid { --ce-gap: 14px; padding: 4px var(--gutter) 0; transition: opacity .26s var(--ease-out); }
+.ce-grid.is-swap { opacity: 0; }
+.ce-block { position: relative; margin-top: var(--ce-gap); }
+.ce-block:first-child { margin-top: 0; }
+.ce-pc { position: absolute; display: block; margin: 0; padding: 0; border: 0; background: rgba(242, 243, 239, .035); cursor: pointer; transition: opacity .9s var(--ease-out), transform 1.1s var(--ease-out); }
+.ce-pc img, .ce-pc video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: contain; }
+.ce-pc.is-off { opacity: 0; transform: translateY(22px); }
+.ce-pc:focus-visible { outline: 2px solid var(--cw-fg); outline-offset: 3px; }
+.ce-pc.is-film { background: #050709; }
+@media (prefers-reduced-motion: reduce) { .ce-pc { transition: none; } .ce-pc.is-off { opacity: 1; transform: none; } .ce-grid { transition: none; } }
+
+/* ------------------------------------------------------------------ the brand's gradient (23 Nov, js/brand.js)
+   The orbits blurred into light, in the dawn's colours made richer (the night, the deep, the blue hour, first light, the
+   paper), with a fine grain over it. Worn where it means something, and always arriving gradually: under the nav's Talk
+   to us, as the button that takes you to talk, wherever night gives way to paper (js/dawn.js), and under the foot.
+   html.has-brand turns it on; ?brand=off shows the site without it. */
+:root { --brand-night: #0a101c; --brand-deep: #16245c; --brand-blue: #2f51c8; --brand-light: #b7c8f6; }
+/* the nav: the blue hour gathering at the tab's right end, under Talk to us (light, never darkening the glass) */
+html.has-brand .nav-tab { position: relative; isolation: isolate; }
+/* (23 Nov, later; the user: hover Talk to us and the gradient falls on it, hover Menu and it falls on Menu while Talk to
+   us goes black, "a moving dynamic effect") the light is one bloom of the orbits: at rest, faint under Talk to us; it
+   glides to whichever of Menu, the name or Talk to us is pointed at or focused, and brightens there */
+html.has-brand .nav-tab::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: var(--brand-bloom) var(--bx, 112%) 0 / 34% 170% no-repeat; mix-blend-mode: screen; opacity: .5; transition: opacity .55s var(--ease-out); }
+/* (later the same day; the user: the gradient "pulled towards the cursor", and kept on Menu once the menu is open) the
+   bloom is drawn after the pointer across the tab (js/brand.js pull, --bx), lit while the pointer or focus is on the
+   tab or the menu is open, resting under Talk to us otherwise */
+html.has-brand .nav-tab.is-lit::before { opacity: .95; }
+/* (24 Nov; the user, after the ways to act lost their gradient: "nav too") the tab's smoked glass alone, no bloom; Menu
+   and Talk to us keep their own faint ground when pointed at. ?cta=dawn brings the bloom back with the buttons' */
+html:not([data-cta="dawn"]) .nav-tab::before { display: none; }
+/* the way to talk, where the change of version was. (23 Nov, later; the user: "more towards black… a subtle
+   integration of this gradient", the gradient up 10 to 20% on hover, and glass, "liquid glass… glass morphism… which
+   doesn't make it too heavy") dark glass: what passes under it blurred, darkened and its colour kept, a fine bright rim
+   at the top and a fainter one round it, as a curved pane catches the light; inside, the dawn gathered low at the arrow
+   end (--brand-glass), which rises and spreads when pointed at. One blurred pill, never animated but for that light */
+.cta-talk { display: none; }
+html.has-brand .cta-talk {
+  position: fixed; left: clamp(12px, 2.4vw, 40px); bottom: calc(clamp(14px, 2.4vw, 32px) + env(safe-area-inset-bottom)); z-index: 22;
+  display: inline-flex; align-items: center; gap: 12px; height: 54px; padding: 0 22px 0 24px; border-radius: 999px; isolation: isolate; overflow: hidden;
+  font-size: 15px; font-weight: 500; letter-spacing: var(--t-s); color: #f2f3f1; text-decoration: none;
+  --sheen: linear-gradient(rgb(255 255 255 / .09), rgb(255 255 255 / 0)) top / 100% 52% no-repeat;
+  background: var(--sheen), rgb(10 14 24 / .92);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 -12px 18px -12px rgb(120 150 240 / .22);
+  transition: opacity .45s var(--ease-out), transform .45s var(--ease-out), box-shadow .6s var(--ease-out);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html.has-brand .cta-talk { background: var(--sheen), rgb(10 14 24 / .64); -webkit-backdrop-filter: blur(16px) saturate(1.6) brightness(.5); backdrop-filter: blur(16px) saturate(1.6) brightness(.5); }
+}
+@media (prefers-reduced-transparency: reduce) { html.has-brand .cta-talk { background: var(--sheen), rgb(10 14 24 / .94); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* (the dawn in the glass: a faint base of it along the foot, and its bloom, drawn after the pointer across the glass,
+   js/brand.js pull, --bx; at rest by the arrow, brighter while pointed at; the sheen is the first of its backgrounds) */
+html.has-brand .cta-talk::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--brand-glass) 100% 100% / 120% 150% no-repeat; opacity: .32; }
+html.has-brand .cta-talk::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: var(--brand-bloom) var(--bx, 170%) 46% / 70% 190% no-repeat; opacity: .55; transition: opacity .5s var(--ease-out); }
+html.has-brand .cta-talk.is-lit::after { opacity: .85; }
+html.has-brand .cta-talk:hover, html.has-brand .cta-talk:focus-visible { box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 -14px 22px -12px rgb(120 150 240 / .34); }
+html.has-brand .cta-talk svg { width: 20px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; transition: translate .4s var(--ease-out); }
+html.has-brand .cta-talk:hover svg, html.has-brand .cta-talk:focus-visible svg { translate: 4px 0; }
+html.has-brand .cta-talk:active { transform: scale(.97); }
+html.has-brand .cta-talk:focus-visible { outline: 2px solid var(--brand-light); outline-offset: 3px; }
+html.has-brand .cta-talk.is-away, html.has-brand .vx.is-away { opacity: 0; transform: translateY(10px); pointer-events: none; }
+/* (23 Nov, later; the user: the CTAs "styled like talk to us pill so cta is consistently styled everywhere") every way to
+   act on a page is the Talk to us pill, where it stands in the page (js/brand.js setupPills gives the links .pill, an
+   arrow where there is none, and the pull): dark glass with a fine bright rim, the dawn gathered at the arrow end */
+:root .pill.pill {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: auto; height: 52px; min-height: 0;
+  padding: 0 22px 0 24px; border: 0; border-radius: 999px; isolation: isolate; overflow: hidden; vertical-align: middle;
+  font-family: var(--sans); font-size: 15px; font-weight: 500; font-style: normal; line-height: 1; letter-spacing: var(--t-s); color: #f2f3f1;
+  text-decoration: none; text-transform: none; white-space: nowrap; opacity: 1;
+  background: linear-gradient(rgb(255 255 255 / .09), rgb(255 255 255 / 0)) top / 100% 52% no-repeat, rgb(10 14 24 / .92);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(255 255 255 / .08), inset 0 -12px 18px -12px rgb(120 150 240 / .22);
+  transition: box-shadow .6s var(--ease-out), transform .45s var(--ease-out);
+}
+:root .pill.pill::before, :root .pill.pill::after { content: ''; position: absolute; inset: 0; width: auto; height: auto; z-index: -1; margin: 0; border: 0; border-radius: inherit; pointer-events: none; transform: none; transition: opacity .5s var(--ease-out); }
+:root .pill.pill::before { background: var(--brand-glass) 100% 100% / 120% 150% no-repeat; opacity: .32; }
+:root .pill.pill::after { background: var(--brand-bloom) var(--bx, 170%) 46% / 70% 190% no-repeat; opacity: .55; }
+:root .pill.pill.is-lit::after { opacity: .85; }
+:root .pill.pill:hover, :root .pill.pill:focus-visible { box-shadow: inset 0 1px 0 rgb(255 255 255 / .26), inset 0 0 0 1px rgb(255 255 255 / .12), inset 0 -14px 22px -12px rgb(120 150 240 / .34); }
+:root .pill.pill svg { flex: none; width: 20px; height: 12px; margin: 0; fill: none; stroke: currentColor; stroke-width: 1.5; transition: translate .4s var(--ease-out); }
+:root .pill.pill:hover svg, :root .pill.pill:focus-visible svg { translate: 4px 0; }
+:root .pill.pill:active { transform: scale(.97); }
+:root .pill.pill:focus-visible { outline: 2px solid var(--brand-light, #b7c8f6); outline-offset: 3px; }
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
+  :root .pill.pill { height: 48px; gap: 10px; padding: 0 18px 0 20px; font-size: 14px; }
+}
+/* (24 Nov; the user: the gradient in them "makes it look more of a tech product website rather than finance… make it like
+   it was earlier without the gradient"; the new look is to be chosen later, refs/cta/sketch-ctas.html) every way to act and
+   the Talk to us in the corner as they were, dark glass with its fine rim and the arrow, without the dawn in them: pointed
+   at, the rim brightens and the arrow steps on. ?cta=dawn brings the dawn back (js/site.js, html[data-cta]) */
+html:not([data-cta="dawn"]) .cta-talk::before, html:not([data-cta="dawn"]) .cta-talk::after,
+html:not([data-cta="dawn"]) .pill.pill::before, html:not([data-cta="dawn"]) .pill.pill::after { display: none; }
+html.has-brand:not([data-cta="dawn"]) .cta-talk, html:not([data-cta="dawn"]) .pill.pill { box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), inset 0 0 0 1px rgb(255 255 255 / .08); }
+html.has-brand:not([data-cta="dawn"]) .cta-talk:hover, html.has-brand:not([data-cta="dawn"]) .cta-talk:focus-visible,
+html:not([data-cta="dawn"]) .pill.pill:hover, html:not([data-cta="dawn"]) .pill.pill:focus-visible { box-shadow: inset 0 1px 0 rgb(255 255 255 / .32), inset 0 0 0 1px rgb(255 255 255 / .18); }
+html.has-brand:not([data-cta="dawn"]) .cta-talk:focus-visible, html:not([data-cta="dawn"]) .pill.pill:focus-visible { outline-color: #f2f3f1; }
+/* where night gives way to paper (and back): the orbits' light over the change, faded in and out at its ends, so it is
+   only ever seen arriving (js/dawn.js puts one at each change) */
+.dw-glow { display: none; }
+html.has-brand .dw-glow { display: block; position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, rgb(0 0 0 / .12) 10%, rgb(0 0 0 / .42) 22%, rgb(0 0 0 / .8) 33%, #000 42%, #000 58%, rgb(0 0 0 / .8) 67%, rgb(0 0 0 / .42) 78%, rgb(0 0 0 / .12) 90%, transparent); mask-image: linear-gradient(transparent, rgb(0 0 0 / .12) 10%, rgb(0 0 0 / .42) 22%, rgb(0 0 0 / .8) 33%, #000 42%, #000 58%, rgb(0 0 0 / .8) 67%, rgb(0 0 0 / .42) 78%, rgb(0 0 0 / .12) 90%, transparent); opacity: .86; }
+html.has-brand .dw-glow canvas { display: block; width: 100%; height: 100%; }
+html.has-brand .dw-glow::after { content: ''; position: absolute; inset: 0; background: var(--brand-grain); }
+/* under the foot: on the night, the deep and the blue hour rising at the very bottom of the page, the last thing seen;
+   on paper, first light */
+html.has-brand .fm { isolation: isolate; }
+html.has-brand .fm::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: min(80%, 70svh); z-index: -1; pointer-events: none; background: var(--brand-grain), var(--brand-foot) center bottom / 100% 100%; opacity: .85; -webkit-mask-image: linear-gradient(transparent, #000 75%); mask-image: linear-gradient(transparent, #000 75%); }
+html.has-brand .fm.is-paper::after { height: 70%; opacity: 1; background: var(--brand-grain), radial-gradient(46% 90% at 72% 100%, rgb(183 200 246 / .62), rgb(183 200 246 / 0) 72%), radial-gradient(34% 70% at 22% 100%, rgb(79 124 240 / .16), rgb(79 124 240 / 0) 72%); }
+/* the dawn ground's side lights in the brand's hours (css/one.css has them in the grey blues): first light on the
+   paper, the deep on the night, first light again in the blue hour */
+html.has-brand .one > [data-ground="paper"]:not([data-plain]) { background-image: radial-gradient(58% 44% at var(--lx, 100%) 44%, rgb(183 200 246 / .36), rgb(183 200 246 / 0) 72%); }
+html.has-brand .one > [data-ground="night"]:not([data-plain]) { background-image: radial-gradient(60% 46% at var(--lx, 0%) 58%, rgb(22 36 92 / .72), rgb(22 36 92 / 0) 72%); }
+html.has-brand .one > [data-ground="blue"]:not([data-plain]) { background-image: radial-gradient(62% 52% at var(--lx, 100%) 50%, rgb(120 150 230 / .26), rgb(120 150 230 / 0) 72%); }
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
+  html.has-brand .cta-talk { height: 48px; gap: 10px; padding: 0 18px 0 20px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { html.has-brand .cta-talk { transition: opacity .2s; } }
+/* Services' chapters (css/one.css .dw-svc) in the brand's hours: first light on the paper, the blue hour rising into
+   wealth's night from its corner, first light again at strategy's top */
+html.has-brand.dw-svc .ikv-open { background: radial-gradient(56% 50% at 100% 40%, rgb(183 200 246 / .36), rgb(183 200 246 / 0) 72%), var(--paper); }
+html.has-brand.dw-svc .ikv-ch.dw-day { background: radial-gradient(58% 46% at var(--lx, 0%) 46%, rgb(183 200 246 / .32), rgb(183 200 246 / 0) 72%), var(--paper); }
+html.has-brand.dw-svc .ikv-ch.ik-night { background: radial-gradient(42% 38% at 74% 108%, rgb(183 200 246 / .2), rgb(183 200 246 / 0) 70%), radial-gradient(70% 60% at 90% 106%, rgb(47 81 200 / .55), rgb(22 36 92 / .4) 46%, rgb(22 36 92 / 0) 74%), linear-gradient(180deg, #0a101c 0%, #0c1428 55%, #121d44 100%); }
+html.has-brand.dw-svc .ikv-ch.dw-first { background: radial-gradient(64% 40% at 50% 0%, rgb(183 200 246 / .55), rgb(183 200 246 / 0) 78%), linear-gradient(180deg, #e2e7f4 0%, var(--paper) 46%); }
+
+/* (23 Nov) the life (js/life.js): one canvas over the screen for the egg, the caterpillar, the chrysalis and the butterfly
+   on the home's About and team, Services and Sectors; under the nav and Talk to us, never in the way of a click */
+.life { position: fixed; left: 0; top: 0; z-index: 19; display: block; pointer-events: none; transition: opacity .4s var(--ease-out); }
+.menu-open .life, .gate .life { opacity: 0; }

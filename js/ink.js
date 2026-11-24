@@ -16,10 +16,16 @@ const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
 export function inkPage() {
-  const ctx = boot();
+  return inkParts(boot());
+}
+
+// (22 Nov) the same for a part of a page that is not all simple: the one About and team under the creative home's heroes
+// (js/main.js). scope names that part (a selector); without it, the whole page.
+export function inkParts(ctx, { scope = '' } = {}) {
   const { lenis, register, reduced, local } = ctx;
+  const $$ = (s, c) => (c ? [...c.querySelectorAll(s)] : scope ? [...document.querySelectorAll(scope)].flatMap((r) => [...r.querySelectorAll(s)]) : [...document.querySelectorAll(s)]);
   // the motion: lines out of a mask, pictures like a curtain, numbers turning over (js/ink-motion.js)
-  ctx.motion = inkMotion(ctx);
+  ctx.motion = inkMotion({ ...ctx, scope });
   // something done once, when a part first comes up the screen
   ctx.onEnter = (el, fn, start = 'top 88%') => (window.ScrollTrigger ? window.ScrollTrigger.create({ trigger: el, start, once: true, onEnter: fn }) : fn());
 

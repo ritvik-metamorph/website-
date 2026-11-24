@@ -8,12 +8,14 @@ content is placeholder (listed below).
 
 - Start on a laptop, in an up-to-date Chrome, Safari or Edge, then look again on a phone. The heroes
   are drawn live in 3D, so a laptop shows them best.
-- The site opens with "the way in": a silver cocoon that opens into a butterfly, and a choice of two
-  versions. **Ink** is the simple version, for a quick read. **Light** is the creative version. You
-  can switch at any time with the round button at the bottom left ("Enter Ink" or "Enter Light").
-- On the creative home page, the services are a banknote under a desk lamp that folds itself into a
-  butterfly as you scroll through the four services. The simple home page is one screen: the film and
-  the line; everything about the firm is on the simple About.
+- The home page goes by device: a phone gets the simple home with the film, a laptop or desktop the home with the
+  orbits. To see the other one, add `?ink` to `ink.html` on a laptop, or `?light` to `index.html` on a phone.
+- On a laptop the site opens with "the way in": a silver cocoon that opens into a butterfly, and a choice of two
+  versions, **Ink**, the simple version, and **Light**, the creative version. The choice now decides only the investor
+  corner, the one page still in two versions.
+- About, the team, Services and Sectors are one version for everyone. On either home page, scroll on from the hero into
+  About (who we are, what we do, the deal, the practice, our values, the founders), then the team on their coins. The
+  butterfly from the way in follows you down, settling on each part's heading.
 - Menu, at the top, opens every page of the site.
 - The way in shows once per visit. To see it again, add `?intro` to the end of the address.
 
@@ -21,57 +23,68 @@ content is placeholder (listed below).
 
 | Page | File | What is on it |
 |---|---|---|
-| Home | `index.html` | The way in, the hero options, services, the team on coins |
-| About | `about.html` | The firm's story, readable at three lengths, with one silver thread down the page |
-| Sectors | `sectors.html` | The founder's grid of 27 disciplines and 48 sectors, woven as a loom, with a page for each sector |
-| Creative corner | `creative.html` | Three openings for the art of the day, the week and the month (a walk into a museum, the same walk in the dark, a simple viewer), then the gallery two ways (every piece on one wall, or one piece at a time); one page for both versions |
+| Home | `index.html` | The way in, the hero options, then About and the team on coins |
+| Services | `services.html` | Your four services from the Notion, each a chapter that comes up over the last: the deal's three hands, the eight services, the family's wealth as rings, the founder's journey (change the working style), the statement and the practice's stamp; the butterfly settles on each service's heading |
+| Sectors | `ink-sectors.html` | The founder's grid of 27 disciplines and 48 sectors drawn, then every sector as an index you can search; each opens its own page (`sectors.html#` and the sector) |
+| Creative corner | `creative.html` | A walk into a museum at the blue hour for the art of the day, the week and the month, then the gallery five ways, one under the other (floating, the globe, the world in dots, the city in districts, set as pages); one page for both versions |
 | Investor corner | `investors.html` | Where money becomes wealth: the four rings of Earn, Spend, Invest and Save; things worth spending on; saving and investing on a line of risk, where to keep savings and a strategy finder; then the Family Wealth Picture, answered by a home that grows with the family's money, in a picture and a sentence, no figures |
-| Home, simple | `ink.html` | The film hero alone, one screen: who we are is on the simple About |
-| About, simple | `ink-about.html` | The name's meaning as a dictionary entry, then the firm's own words from the Notion page: vision, the four services, the deal, the practice, values, the founders and the team on coins |
-| Sectors, simple | `ink-sectors.html` | The founder's grid drawn, then every sector as an index you can search |
-| Services, simple | `ink-services.html` | Your four services from the Notion, each a chapter that comes up over the last: the deal's three hands, the eight services, the family's wealth as rings, the founder's journey (change the working style), the statement and the practice's stamp |
+| Home, simple | `ink.html` | The film hero, then the same About and team as the creative home |
 | Investor corner, simple | `ink-investors.html` | The same page on paper |
 
-Every page but the simple home ends with a suggestion of where to go next (the next part of the site you have not seen yet, the creative corner last, and Talk to us once you have seen everything), then the same foot: an index of the whole site, then the Metamorph wordmark, where the butterfly from the way in comes back to settle.
+Every page ends with a suggestion of where to go next (the next part of the site you have not seen yet: from the home Services, then Sectors, the investor corner, and the creative corner last; Talk to us once you have seen everything), then the same foot: an index of the whole site, then the Metamorph wordmark, where the butterfly from the way in comes back to settle.
 
 ## Two versions of the site
 
-- **Ink, the simple version** (`ink.html`, `ink-about.html`, `ink-services.html`, `ink-sectors.html`, `ink-investors.html`): for a quick read and a
-  decision, still creative, light to load. Each section's type does something of its own as you read
-  (on About, rest on the word Metamorph). The hero will be a film of the evolution of people; until
-  then a reel of the silver cocoon becoming a butterfly stands in.
-- **Light, the creative version** (`index.html`, `about.html`, `sectors.html`, `investors.html`): for the whole vision.
-- Choose on the way in, or switch at any time with the round button at the bottom left; each page opens its
-  twin in the other version. The creative corner (`creative.html`) is one page for both.
+- Only the home page's hero and the investor corner come in two versions now. About, the team, Services and Sectors are
+  one version for everyone: your words, on paper with the site's own gradients (the night, the blue before dawn, first
+  light) running through it rather than plain white.
+- The brand's colours: the night, the deep blue, the blue hour, first light and the paper, made as the orbits blurred
+  into light. They show wherever the night gives way to paper, in the Talk to us button, at the end of the menu's tab and
+  under the foot. Add `?brand=off` to any address to see the site without them.
+- **Ink, the simple version** (`ink.html`, `ink-investors.html`): for a quick read and a decision, light to load. The
+  hero will be a film of the evolution of people; until then a reel of the silver cocoon becoming a butterfly stands in.
+- **Light, the creative version** (`index.html`, `investors.html`): for the whole vision.
+- The home pages have Talk to us at the bottom left, as every other page; the investor corner follows the version chosen
+  on the way in. The creative corner (`creative.html`), Services and Sectors are one page for both.
 
 ## Choices we would like from you
 
-1. **The hero.** Three options run one after another on the home page, each named at the top right:
-   Hero 9, the ascent in grain (from the foot of the spiral up through it, out over the crown, settling into the
-   orbits; point at a discipline or a sector to see what it moves); Hero 7, the ascent (a journey up through the seven
+1. **The hero.** Four options run one after another on the home page, each named at the top right:
+   Hero 9, the ascent in grain (the camera rises round the outside of the seven orbits, stopping at each one with its
+   name, then over the circle of sectors, settling into the flat orbits; point at a discipline or a sector to see what it
+   moves); Hero 10, the ascent inside the orbits (the same, with the camera inside the column looking up, each orbit
+   ringing the screen in turn); Hero 7, the ascent (a journey up through the seven
    orbits); Hero 8, the orbits, in grain (drag to turn them, hold to open them). To see one alone, as it would be once chosen, add
    `?hero=` and its number to the address (for example `index.html?hero=8`).
-2. **The creative corner's opening, three versions**, one under the other, each named at the top right:
-   - Opening 1, the walk: a first-person walk into a museum with your own hands in view (scroll to walk, drag to look
-     round); the art of the day, the week and the month on its walls; point at one and your hand points; under each, a
-     thumbs up (your hand gives one), Hire and See in detail; at the door your hand pushes it and the room goes to black.
-     Look up on the way. To see the hands in white cotton gloves instead, add `?hands=gloves` to the address.
-   - Opening 2, the walk in the dark: the same walk with the room in darkness, each piece lit by a light cut exactly to
-     its edges, its label in a small light of its own, the art reflected in a black polished floor.
-   - Opening 3, the viewer: no room at all; one piece at a time, large, in printer's crop marks; scroll to go from the
-     day's to the week's to the month's, the maker signing their name under the title.
-   Each walk's door takes you on to the next opening; "Enter the gallery" at the bottom right goes straight to the
-   gallery. Once one is chosen, the others go.
-3. **The gallery, two versions**:
-   - Gallery 1, the wall: every piece at once on one wall, in an order that changes each day so no artist comes first.
-     Choose a domain above it (Film making, Graphic design and the rest) and the wall zooms into that domain's work;
-     All goes back.
-   - Gallery 2, the viewer: one piece at a time with the domains as a list beside it and a strip of the domain's work
-     along the foot; the arrows, a click on the strip or a swipe move on.
-   Open any piece in either: it stands alone on black, with a white card beside it (below it on a phone) that has its
-   maker, the ways to hire or enquire, more of the maker's work and more like it.
-   To see one version alone: `creative.html?corner=viewer` (opening 3 with gallery 2), `creative.html?corner=walk`
-   (opening 1 with gallery 1; add `&wklight=dark` for opening 2).
+2. **The creative corner's opening: the walk.** A first-person walk into a museum at the blue hour, with your own hands in
+   view (scroll to walk, drag to look round). The hall's lamps come on one after another as you arrive; the art of the day,
+   the week and the month hang on its walls, each lit by a framing light cut to its edges, a soft warm pool round it on a
+   night-blue wall, the art reflected in a black polished floor; the sky through the butterfly in the ceiling goes from
+   night to the blue before dawn as you walk. Point at a piece and your hand points; under each, a thumbs up (your hand
+   gives one), Hire and See in detail. The art of the month is a film (a placeholder): it lights the room in its own
+   colours, plays silent, and has a Sound button under it. At the door your hand pushes it and the room goes to black,
+   into the gallery; "Enter the gallery" at the bottom right goes straight there. To see the hands in white cotton gloves
+   instead, add `?hands=gloves` to the address.
+3. **The gallery, three versions, one under the other** (each tagged at its top right; once one is chosen, the others go).
+   Gallery 1, **floating**: every piece at once on one even field that floats on the night, the order changing each
+   day, the field going on past every edge. Drag to look round (it leans a little as it moves); pinch (or the + and − at
+   the foot) to come closer, down to one piece filling the screen. Choose a domain at the foot: its work rises towards you
+   and the rest sinks back and dims, every piece staying where it is; All lays them level again.
+   Gallery 2, **the world, a globe** (alone: `creative.html?corner=globe`). The Earth engraved, each region's land
+   hatched in fine lines at its own angle, turning slowly; drag it to turn it. The nine domains are nine regions of it,
+   each with a small tag; point at one to light it and see three of its pieces, click it to fly down into its own
+   gallery, where the art floats over that region's own engraved land. (Which domain has which region is only a picture of
+   the corner, not where its artists are.)
+   Gallery 3, **the world, in dots** (alone: `creative.html?corner=dots`). The nine domains are nine lands printed in a
+   dot screen, each artist a white dot; point at one and its dots light, with three of its pieces; click it to fly down
+   into its own floating gallery, "The world" to fly back. "Every piece" shows the whole gallery at once.
+   Gallery 4, **the city, in districts** (alone: `creative.html?corner=districts`). One land, divided into nine
+   districts by their borders alone, black with silver lines, the edges of the screen fading out; it works as the dots do.
+   Gallery 5, **set as pages** (alone: `creative.html?corner=editorial`): no dragging; the pieces are set down the page in
+   spreads that each change, as a magazine's do: the month's film large at 16:9 with pieces beside it, a big banner of
+   one wide piece, a tall piece on the other side with rows beside it, plain rows, and so on.
+   Open any piece: it stands alone on black, with a white card beside it (below it on a phone) that has its maker,
+   the ways to hire or enquire, more of the maker's work and more like it.
 
 ## What is placeholder
 
@@ -92,6 +105,8 @@ Every page but the simple home ends with a suggestion of where to go next (the n
   photographs), the saving table's rows confirmed, the investing strategies and their earnings bands,
   and where "Have a word with us" goes. The painted picture of the home is being made; until then a
   3D home stands in.
+- **The featured film** in the creative corner's second opening (the art of the month there) is a placeholder drawn in
+  code: a real film (an MP4) can take its place.
 - **The metrics panel** (from an orbit, a discipline or a sector in the hero) is a placeholder for
   the metrics page.
 - **Links with nowhere to go yet** (Hire, Enquire, Contact and some others) show a "coming next"

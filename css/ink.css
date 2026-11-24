@@ -131,7 +131,7 @@
    margins, square, the nav's tab over its top; the line under it on the paper, fitted to the frame's width on a
    laptop (js/ink-home.js); the sentence, the ways in and the practice's line on the film's darker foot. Until the
    film exists, a reel of the way in's change of form (spun, closed, opening, open, flown) */
-.ik-hero { position: relative; display: flex; flex-direction: column; height: 100svh; min-height: 560px; background: var(--paper); }
+.ik-hero { position: relative; z-index: 1; /* (24 Nov: above the portfolio under it, so the sentence and its ways, falling a little behind in the parallax, are never cut by it) */ display: flex; flex-direction: column; height: 100svh; min-height: 560px; background: var(--paper); }
 /* (21 Nov; the user: the simple hero was "still scrollable", with "a lot of elasticity") the simple home is one screen: while
    the hero fits the window (js/ink-home.js sets ik-one) the page neither scrolls nor springs at its edges */
 html.ik-one, html.ik-one body { overflow: hidden; overscroll-behavior: none; }
@@ -166,6 +166,8 @@ html.ik-one, html.ik-one body { overflow: hidden; overscroll-behavior: none; }
 /* (20 Nov) Raise capital and the change-of-version button side by side; the slot keeps the button's room */
 .ik-hero-ways { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px 18px; margin-top: 4px; }
 .ik-vx-slot { display: block; flex: none; }
+/* (23 Nov: the homes have Talk to us in the corner, no change of version, so the seat beside Raise capital is not needed) */
+html[data-vx="cta"] .ik-vx-slot { display: none; }
 .ik-raise { display: inline-flex; align-items: center; gap: 10px; margin-top: 4px; padding-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--fg) 34%, transparent); font-size: 15px; font-weight: 500; color: var(--fg); transition: border-color .3s var(--ease-out); }
 .ik-raise:hover, .ik-raise:focus-visible { border-color: var(--fg); }
 .ik-raise svg { width: 22px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; transition: translate .5s var(--ease-out); }
@@ -707,3 +709,20 @@ html.ik-one, html.ik-one body { overflow: hidden; overscroll-behavior: none; }
   .iks-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { .ik-reel img { animation: none; } .ik-reel img:first-child { opacity: 1; } .ik-cc-w, .ik-pic-in { transition: none; } }
+
+/* ------------------------------------------------------------------ (21 Nov) the creative Services (services.html)
+   The simple page in the creative site's colours (the user: keep Services simple, play with its colours and a little
+   with its layout in the creative version, one light element as About has). The night breaks into day down the four,
+   as the silk turns: the opening and the first on the night, the second a deeper blue, the third the dawn blue, the
+   fourth the day (the paper), and the end on the night again. The way in's butterfly settles by each service
+   (js/services-fly.js), on a small canvas of its own that the page only slides. */
+.ikv-lit.ik-page { background: var(--night); }
+.ikv-lit .ikv-open { background: var(--night); }
+.ikv-lit .ikv-l1 { background: #0a101c; }
+.ikv-lit .ikv-l2 { background: #101a2e; }
+.ikv-lit .ikv-l3 { background: #1f2e4c; }
+.ikv-lit .ikv-l4 { background: var(--paper); }
+.svc-fly { position: fixed; left: 0; top: 0; z-index: 36; display: block; pointer-events: none; will-change: transform; transition: opacity .7s var(--ease-out); }
+/* (the road ahead's frosted glass, in the dawn blue: the same glass, of its own ground) */
+.ikv-lit .ikv-l3 .ikv-glass { background: linear-gradient(90deg, rgba(31, 46, 76, .34), rgba(31, 46, 76, .74) 60%); border-left-color: rgba(233, 235, 230, .24); box-shadow: inset 1px 0 0 rgba(255, 255, 255, .12); }
+.ikv-lit .ikv-l3 .ikv-glass span { color: rgba(233, 235, 230, .55); }

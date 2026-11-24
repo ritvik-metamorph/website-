@@ -20,22 +20,25 @@ const el = (tag, cls, text) => {
 const NS = 'http://www.w3.org/2000/svg';
 
 // the tour of each site, in order, and where each place is
+// (22 Nov; the user: after the hero, About and the team, "then the recommended sections… services… then… sectors. Then
+// below sector… investor corner, and then ultimately the creative corner") About is under the hero now, so the tour goes
+// home, Services, Sectors, the Investor Corner, the Creative Corner; Services and Sectors are one page for both versions
 const TOUR = {
-  light: ['home', 'about', 'sectors', 'investors', 'creative'],
-  ink: ['home', 'about', 'services', 'sectors', 'investors', 'creative'],
+  light: ['home', 'services', 'sectors', 'investors', 'creative'],
+  ink: ['home', 'services', 'sectors', 'investors', 'creative'],
 };
 const FILE = {
-  light: { home: 'index.html', about: 'about.html', sectors: 'sectors.html', investors: 'investors.html', creative: 'creative.html' },
-  ink: { home: 'ink.html', about: 'ink-about.html', services: 'ink-services.html', sectors: 'ink-sectors.html', investors: 'ink-investors.html', creative: 'creative.html' },
+  light: { home: 'index.html', services: 'services.html', sectors: 'ink-sectors.html', investors: 'investors.html', creative: 'creative.html' },
+  ink: { home: 'ink.html', services: 'services.html', sectors: 'ink-sectors.html', investors: 'ink-investors.html', creative: 'creative.html' },
 };
 // what each is: its name (the word in the italic turns), one line (the menu's own lines where it has them;
 // copy for review), and its picture: a still from the site's own scenes, the founder's grid drawn, a piece
 // from the corner (a different one each day), or the founders' coins
 const PLACE = {
-  home: { name: ['Where it ', 'begins'], line: 'The way in, what we do, and the people who do it.', pic: 'assets/ink/film-5-flight.jpg' },
+  home: { name: ['Where it ', 'begins'], line: 'Who we are, why we began, and the people who do the work.', pic: 'assets/ink/film-5-flight.jpg' },
   about: { name: ['The ', 'firm'], line: 'Who we are, why we began, and what we hold to.', pic: 'assets/ink/name.jpg' },
   services: { name: ['What we ', 'do'], line: 'Fundraising and readiness, wealth, strategy and financial services, for founders and their families.', pic: 'assets/ink/note-3-wings.jpg' },
-  sectors: { name: ['Forty-eight ', 'sectors'], line: 'Twenty-seven disciplines across forty-eight sectors, and what each one changes.', grid: true },
+  sectors: { name: ['Forty-eight ', 'sectors'], line: 'Twenty-eight disciplines across forty-eight sectors, and what each one changes.', grid: true },
   investors: { name: ['The investor ', 'corner'], line: 'How money becomes wealth: where each rupee goes, and what it builds.', pic: 'assets/ink/menu-investors.jpg' },
   creative: { name: ['The creative ', 'corner'], line: 'Upcoming artists, nine kinds of work, to discover and to hire.', art: true },
   talk: { name: ['Talk to ', 'us'], line: 'You have seen the whole of it. Tell us where you are in the change.', coins: true },

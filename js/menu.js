@@ -17,32 +17,56 @@
 //   it. Choosing it, that world opens out from the button over the whole screen while the twin page
 //   comes in, then the twin arrives.
 
+import { createWorlds } from './menu-worlds.js';
+import { pull } from './brand.js';
+
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// each version's pages
+// each version's pages (22 Nov: About and the team are under the hero on each home, one version; Services and Sectors
+// are one page each for everyone)
 const PAGES = {
-  light: { home: 'index.html', about: 'about.html', team: 'index.html#team', services: 'index.html#services', sectors: 'sectors.html', creative: 'creative.html', investors: 'investors.html' },
-  ink: { home: 'ink.html', about: 'ink-about.html', team: 'ink-about.html#team', services: 'ink-services.html', sectors: 'ink-sectors.html', creative: 'creative.html', investors: 'ink-investors.html' },
+  light: { home: 'index.html', about: 'index.html#about', team: 'index.html#team', services: 'services.html', sectors: 'ink-sectors.html', creative: 'creative.html', investors: 'investors.html' },
+  ink: { home: 'ink.html', about: 'ink.html#about', team: 'ink.html#team', services: 'services.html', sectors: 'ink-sectors.html', creative: 'creative.html', investors: 'ink-investors.html' },
 };
-// the four places (copy for review; nothing in it is invented: the practice's thirty years, the
-// founder's 48 sectors and the corner's nine kinds of work are the site's own facts)
+// the places (copy for review; nothing in it is invented: the practice's thirty years, the founder's 48 sectors and the
+// corner's nine kinds of work are the site's own facts). (22 Nov; the user: "4 options… about us, then the team and then
+// the services and the sectors, 4 major headings instead of… compact[ed]" under the firm and expertise, "and then the last
+// 2, investor corner and creative corner… a bit different from the rest… just an option like the other 4, but… a bit
+// different": corner: true marks the two; how they differ is the user's to choose from refs/menu/sketch-corners.html.
+// The firm and Expertise before: backup menu-before-six-places-2026-11-22)
 const PLACES = [
-  { id: 'firm', name: 'The firm', go: 'about', subs: [['About', 'about'], ['The team', 'team']], pic: 'assets/ink/name.jpg',
-    line: 'Who we are, why we began, and what we hold to.', more: 'Our story, a practice of thirty years behind us, and the people who do the work.' },
-  { id: 'expertise', name: 'Expertise', go: 'services', subs: [['Services', 'services'], ['Sectors', 'sectors']], pic: 'assets/ink/note-3-wings.jpg',
-    line: 'What we do for founders and their families.', more: 'Fundraising and readiness, strategy, financial services and wealth, across forty-eight sectors.' },
-  { id: 'creative', name: 'Creative corner', go: 'creative', pic: 'assets/corner/insomniac/thumb/iw-01.jpg', art: true,
-    line: 'Upcoming artists, nine kinds of work, to discover and to hire.', more: 'The art of the day, the week and the month, then every piece, domain by domain.' },
-  { id: 'investors', name: 'Investor corner', go: 'investors', pic: 'assets/ink/menu-investors.jpg',
+  { id: 'about', name: 'About', go: 'about', pic: 'assets/ink/name.jpg',
+    line: 'Who we are, why we began, and what we hold to.', more: 'Our story, a practice of thirty years behind us, the deal, and the values we keep.' },
+  { id: 'team', name: 'The team', go: 'team', pic: 'assets/ink/coin-ritvik.jpg',
+    line: 'The people who do the work, each struck on a coin.', more: 'Turn a coin over to see who they were before.' },
+  { id: 'services', name: 'Services', go: 'services', pic: 'assets/ink/note-3-wings.jpg',
+    line: 'What we do for founders and their families.', more: 'Fundraising and readiness, wealth management, strategy and financial services.' },
+  { id: 'sectors', name: 'Sectors', go: 'sectors', pic: 'assets/ink/stage-spun.jpg',
+    line: 'Twenty-eight disciplines across forty-eight sectors.', more: 'Every sector we read, and the disciplines that decide how it behaves.' },
+  // (22 Nov, the client's answer in the Notion: "Menu bar can be 3-4 normal services listed vertically as it is now / Below
+  // that we put 2 long horizontal strips for the 'Investor Corner' and 'Creative Corner' maybe with a color tinge of golden
+  // or mahroon": the two corners are long strips under the four, the Investor Corner's tinged gold, the Creative Corner's
+  // the practice's oxblood, tint below)
+  { id: 'investors', name: 'Investor corner', go: 'investors', pic: 'assets/ink/menu-investors.jpg', corner: true, tint: 'gold',
     line: 'How money becomes wealth: where each rupee goes, and what it builds.', more: 'The four rings of a household’s money, and your family’s wealth picture.' },
+  { id: 'creative', name: 'Creative corner', go: 'creative', pic: 'assets/corner/insomniac/thumb/iw-01.jpg', art: true, corner: true, tint: 'ink',
+    line: 'Upcoming artists, nine kinds of work, to discover and to hire.', more: 'The art of the day, the week and the month, then every piece, domain by domain.' },
 ];
 
 export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, site, twin }) {
   const nav = $('.nav'), btn = $('.nav-menu');
   if (!nav || !btn) return { warm() {} };
+  // (23 Nov, later; the user) the nav's light, with the brand's gradient: drawn after the pointer across the tab; at rest
+  // under Talk to us, and on Menu while the menu is open (it went back to Talk to us when Menu was clicked)
+  let open = false;
+  const tab = $('.nav-tab'), cta = $('.nav-cta', tab || nav);
+  const centre = (e) => { const t = tab.getBoundingClientRect(), r = e?.getBoundingClientRect(); return r && t.width ? (r.left + r.width / 2 - t.left) / t.width : 0.9; };
+  const navLight = tab && document.documentElement.classList.contains('has-brand')
+    ? pull(tab, { size: 0.34, rest: () => centre(open ? btn : cta), lit: () => open, reduced })
+    : null;
   const keep = local && /frames=timer/.test(location.search) ? 'frames=timer' : '';
   const ver = site || (savedMode() === 'ink' ? 'ink' : 'light');
   const P = PAGES[ver];
@@ -115,14 +139,53 @@ export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, 
   const homeA = el('a', 'mn-home', 'Home');
   homeA.href = url('home');
   foot.append(talk, homeA, el('span', 'mn-c', `© ${new Date().getFullYear()} Metamorph Capital`));
-  inner.append(list, side, foot);
+  // (23 Nov; the user: "Write investor corner and creative corner below the 4 options, but just make a white strip
+  // something behind them so they are actually differentiated, but at the same time they are connected, because right
+  // now it is getting a bit complex to see what sections are they") the two corners go on in the same list as the four,
+  // 05 and 06, each on a white strip; the still beside them as for the four (backup
+  // menu-worlds-before-white-strips-2026-11-23). ?menu=worlds the two worlds beside the four (js/menu-worlds.js; 22 Nov,
+  // the user's pick of five ways, refs/menu/menu-designs.html); ?menu=strips the client's long tinted strips before them
+  // (backup menu-strips-before-worlds-2026-11-22)
+  const flag = (location.search.match(/[?&]menu=(strips|worlds)\b/) || [])[1];
+  const MODE = flag || 'white';
+  mn.dataset.mode = MODE;
+  const strips = el('ol', MODE === 'worlds' ? 'mn-worlds' : 'mn-strips');
+  // (22 Nov, later; the user: the worlds overlapped, too much empty space, and the picture on pointing at a place should
+  // stay) three columns: the four, the still of the one pointed at with its lines, and the two worlds one above the other
+  let stage = null, orbits = null;
+  if (MODE === 'worlds') {
+    stage = el('div', 'mn-stage');
+    orbits = el('canvas', 'mn-orbits');
+    orbits.setAttribute('aria-hidden', 'true');
+    stage.append(orbits, strips);
+    inner.append(list, side, stage, foot);
+  } else if (MODE === 'white') inner.append(list, side, foot); // (the corners join the four's own list)
+  else inner.append(list, side, strips, foot);
   mn.append(inner);
   const items = PLACES.map((p, i) => {
     const li = el('li', 'mn-item');
     li.style.setProperty('--i', i);
+    // (the two corners, set apart from the four as strips: css/main.css; the first of them opens their group)
+    if (p.corner) li.classList.add('is-corner');
+    if (p.corner && !PLACES[i - 1]?.corner) li.classList.add('is-corner-first');
+    if (p.tint) li.dataset.tint = p.tint;
     const a = el('a', 'mn-go');
     a.href = url(p.go);
-    a.append(el('span', 'mn-n', String(i + 1).padStart(2, '0')), el('span', 'mn-name', p.name));
+    if (p.corner && MODE === 'worlds') {
+      // (a world's name at its foot: its number, the name with its italic word, what it is)
+      const lab = el('span', 'mn-world-lab'), nm = el('span', 'mn-name'), [w1, ...rest] = p.name.split(' ');
+      nm.append(document.createTextNode(`${w1} `), el('em', '', rest.join(' ')));
+      lab.append(el('span', 'mn-n', String(i + 1).padStart(2, '0')), nm, el('span', 'mn-world-line', p.line));
+      a.append(lab);
+    } else a.append(el('span', 'mn-n', String(i + 1).padStart(2, '0')), el('span', 'mn-name', p.name));
+    if (p.corner && MODE !== 'worlds') {
+      // (a strip points on at its far end; the white one is the corner's number and name as the four's, the tinted one
+      // also says what its corner is along its length)
+      if (MODE === 'strips') a.append(el('span', 'mn-strip-line', p.line));
+      const go = el('span', 'mn-strip-go');
+      go.innerHTML = '<svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg>';
+      a.append(go);
+    }
     const lineM = el('p', 'mn-line-m', p.line);
     li.append(a, lineM);
     if (p.subs) {
@@ -132,13 +195,14 @@ export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, 
     }
     const on = p.go && [p.go, ...(p.subs || []).map((s) => s[1])].some((k) => isHere(url(k)) && !url(k).includes('#'));
     if (on) a.setAttribute('aria-current', 'page');
-    list.append(li);
+    (p.corner && MODE !== 'white' ? strips : list).append(li);
     return { p, li, a };
   });
   document.body.append(mn);
   const preload = (src) => { const i = new Image(); i.src = src; };
+  const worlds = MODE === 'worlds' ? createWorlds({ mn, stage, canvas: orbits, worlds: [...strips.children], reduced, local }) : null;
 
-  let open = false, shown = null, front = picA, wasStopped = false, going = false;
+  let shown = null, front = picA, wasStopped = false, going = false;
   const select = (it, { quiet = false } = {}) => {
     if (!it || shown === it) return;
     shown = it;
@@ -185,6 +249,7 @@ export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, 
     open = want;
     mn.classList.toggle('is-instant', instant || reduced);
     document.documentElement.classList.toggle('menu-open', open);
+    navLight?.settle(); // (the nav's light rests on Menu while the menu is open)
     btn.setAttribute('aria-expanded', String(open));
     const t = $('.nav-menu-t', btn);
     if (t) t.textContent = open ? 'Close' : 'Menu';
@@ -198,7 +263,9 @@ export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, 
       items.forEach((x) => warm(url(x.p.go), 'low'));
       PLACES.forEach((p) => preload(p.pic));
       if (kbd) requestAnimationFrame(() => mine.a.focus({ preventScroll: true })); // (from the keyboard, focus goes in)
+      worlds?.open();
     } else {
+      worlds?.close();
       if (!wasStopped) lenis.start();
       mn.classList.remove('is-going', 'has-on');
       items.forEach((x) => x.li.classList.remove('is-on'));
@@ -235,11 +302,43 @@ export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, 
     go(href, items.find((x) => x.a === a || x.li.contains(a)));
   });
   // (back to a page kept by the browser, the menu is found closed)
+  let vx = null, vxReset = () => {};
   addEventListener('pageshow', (e) => { if (e.persisted) { setOpen(false, { instant: true }); vxReset(); } });
 
   // ---------------------------------------------------------------- the change of version
+  // (21 Nov; the user) a page that has one version for everyone has no change of version: the Creative Corner none
+  // (data-vx="off" on <html>), the Investor Corner a way to talk in its place (data-vx="talk": "Have a word with us", the
+  // page's own phrase, in the other version's colours as the button was). A variant of those pages would be by device.
+  const vxMode = document.documentElement.dataset.vx || '';
+  // (23 Nov; the user: the change of version only in the hero; everywhere else, where it was, a way to talk, in the brand's
+  // gradient, js/brand.js) Talk to us: on the homes once the hero is behind you, on Services and Sectors always
+  // (data-vx="cta"), on the Investor Corner in its own words; never on the Creative Corner, whose gallery has the foot
+  const branded = document.documentElement.classList.contains('has-brand');
+  const talkCta = (label, href = '#contact') => {
+    const a = el('a', 'cta-talk');
+    a.href = href;
+    a.dataset.soon = '';
+    a.innerHTML = `<span>${label}</span><svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg>`;
+    document.body.append(a);
+    // (its glow drawn after the pointer across the glass; at rest by the arrow)
+    pull(a, { size: 0.7, rest: () => 0.84, reduced });
+    return a;
+  };
+  // (it steps aside where the foot begins, which has its own way to talk, so it never sits on the foot's last line)
+  const footNear = () => { const f = document.querySelector('.fm'); return !!f && f.getBoundingClientRect().top < innerHeight * 0.62; };
+  const onScroll = (fn) => { let q = 0; fn(); addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; fn(); }); }, { passive: true }); addEventListener('resize', fn); };
+  const keepTalk = (a) => onScroll(() => { const away = footNear(); a.classList.toggle('is-away', away); a.tabIndex = away ? -1 : 0; });
+  if (vxMode === 'cta') { if (branded) keepTalk(vx = talkCta('Talk to us')); }
+  else if (vxMode === 'talk' && branded) keepTalk(vx = talkCta('Have a word with us', '#consult'));
+  else if (vxMode === 'talk') {
+    vx = el('a', `vx vx-to-${site === 'light' ? 'ink' : 'light'} vx-talk`);
+    vx.href = '#consult';
+    vx.dataset.soon = '';
+    vx.innerHTML = '<span class="vx-t">Have a word with us</span><svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg>';
+    document.body.append(vx);
+  } else if (vxMode !== 'off') {
   let target = (site ? (site === 'light' ? 'ink' : 'light') : (savedMode() === 'light' ? 'ink' : 'light'));
-  const vx = el('button', `vx vx-to-${target}`);
+  vx = el('button', `vx vx-to-${target}`);
   vx.type = 'button';
   const lens = el('span', 'vx-lens');
   lens.setAttribute('aria-hidden', 'true');
@@ -257,10 +356,21 @@ export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, 
   document.body.append(vx);
   // (it shows itself once, a little after the page arrives: its lens opens and settles)
   if (!reduced) setTimeout(() => vx.classList.add('is-hello'), 2400);
+  // (with the brand's gradient: the change of version only while the hero is on the screen; past it, Talk to us in its place)
+  if (branded) {
+    const talk = talkCta('Talk to us'), firm = document.querySelector('.one.firm') || document.getElementById('about');
+    onScroll(() => {
+      const past = firm ? firm.getBoundingClientRect().top < innerHeight * 0.55 : false, talking = past && !footNear();
+      vx.classList.toggle('is-away', past);
+      talk.classList.toggle('is-away', !talking);
+      vx.tabIndex = past ? -1 : 0;
+      talk.tabIndex = talking ? 0 : -1;
+    });
+  }
   const wipe = el('div', `vx-wipe vx-wipe-${target}`);
   wipe.setAttribute('aria-hidden', 'true');
   document.body.append(wipe);
-  function vxReset() { wipe.classList.remove('is-on'); vx.classList.remove('is-going'); }
+  vxReset = () => { wipe.classList.remove('is-on'); vx.classList.remove('is-going'); };
   let vxGoing = false;
   if (twin) vx.addEventListener('pointerenter', () => warm(twin, 'high'));
   vx.addEventListener('click', async () => {
@@ -280,6 +390,7 @@ export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, 
     if (location.hash && !u.hash) u.hash = location.hash;
     location.assign(u.pathname.split('/').pop() + u.search + u.hash);
   });
+  }
 
   if (local) window.__menu = { open: () => setOpen(true), close: () => setOpen(false), warm, got, items, vx };
   return { warm, open: () => setOpen(true), close: () => setOpen(false) };

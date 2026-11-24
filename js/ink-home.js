@@ -1,9 +1,11 @@
-// The simple home (ink.html; js/ink.js says what the simple site is): since 21 Nov the film hero alone, one screen
-// (a reel stands in until the film exists). What was under it (the services, the conditions, the team on their coins,
-// the founder's grid, the Creative Corner's work, the end) is on its own pages now; the team is on the simple About
-// (js/ink-about.js). Backup simple-home-before-hero-only-2026-11-21.
+// The simple home (ink.html; js/ink.js says what the simple site is): the film hero (a reel stands in until the film
+// exists), and since 22 Nov, under it, the firm: About and the team in their one version, the same as under the creative
+// home's heroes (js/firm.js). From 21 to 22 Nov the home was the hero alone, one screen (backup
+// simple-home-before-hero-only-2026-11-21); the user, 22 Nov: "hero section should be scrollable… after the main hero
+// frame… about… after about us team, and then… the recommended sections".
 
 import { inkPage } from './ink.js';
+import { setupFirm } from './firm.js';
 
 const { gsap, ScrollTrigger } = window;
 const $ = (s, c = document) => c.querySelector(s);
@@ -77,26 +79,10 @@ if (frame) new ResizeObserver(fitHero).observe(frame);
   }
 }
 
-// (21 Nov; the user: the simple hero was "still scrollable", with "a lot of elasticity") the page is one screen, so
-// nothing scrolls. The smooth scroll had kept an older height (67px of room on a laptop), so a wheel or a swipe lifted
-// the words and slid Enter Light out of its seat and back; while the hero fits the window it is stopped at the top and
-// the page is held (ik-one, css/ink.css). A window too short for the hero still scrolls, so nothing is out of reach.
-{
-  const root = document.documentElement;
-  const hold = () => {
-    lenis.resize?.();
-    const fits = root.scrollHeight <= innerHeight + 1;
-    root.classList.toggle('ik-one', fits);
-    if (fits) {
-      if (lenis.scroll) lenis.scrollTo(0, { immediate: true, force: true });
-      lenis.stop();
-    } else if (!root.classList.contains('menu-open')) lenis.start();
-  };
-  hold();
-  document.fonts?.ready.then(hold);
-  addEventListener('load', hold, { once: true });
-  addEventListener('resize', hold);
-}
+// (21 to 22 Nov the page was held to one screen, the hero alone; it scrolls on into the firm now)
+
+// ---------------------------------------------------------------- the firm under the hero: About and the team (js/firm.js)
+setupFirm(ctx, { hero: $('.ik-hero .title em') });
 
 // (localhost only: a handle for checking the film)
 if (local) window.__inkHome = { film, v };

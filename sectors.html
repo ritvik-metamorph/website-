@@ -1,13 +1,15 @@
 <!doctype html>
-<html lang="en" class="sx-page" data-site="light" data-twin="ink-sectors.html">
+<html lang="en" class="sx-page" data-vx="cta">
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
-  <!-- (16 Nov) the simple site has pages of its own: a visitor who chose Ink is taken to this page's twin -->
-  <script>try { if (localStorage.getItem('mm-mode') === 'ink' && !/[?&]light\b/.test(location.search) && !location.hash) location.replace('ink-sectors.html' + location.search); } catch (e) {}</script>
+  <!-- (22 Nov) Sectors is one version for every visitor (ink-sectors.html; the user: not two versions). This page, the
+       loom, keeps each sector's own page (sectors.html#<sector>); without one it takes a visitor to Sectors. ?loom shows
+       the loom itself, kept for the record. -->
+  <script>(function () { var h = location.hash.slice(1); if (/[?&]loom\b/.test(location.search) || (h && !/^(loom|families|finds)$/.test(h))) return; location.replace('ink-sectors.html' + (/frames=timer/.test(location.search) ? '?frames=timer' : '') + (h === 'families' ? '#families' : '')); })();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sectors · Metamorph Capital</title>
-  <meta name="description" content="Twenty-seven ways of knowing against forty-eight ways of earning: the disciplines that decide how each sector of the Indian economy behaves, from Metamorph Capital's atlas.">
+  <meta name="description" content="Twenty-eight ways of knowing against forty-eight ways of earning: the disciplines that decide how each sector of the Indian economy behaves, from Metamorph Capital's atlas.">
   <meta name="theme-color" content="#f2f3ef">
   <!-- (a typeset M stands in until the client's logo arrives) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a101c'/%3E%3Cpath d='M7 24V8.5L16 20l9-11.5V24' fill='none' stroke='%23d9dde2' stroke-width='2.4' stroke-linejoin='miter'/%3E%3C/svg%3E">
@@ -70,7 +72,7 @@
         <div class="sx-wrap">
           <header class="sx-open">
             <p class="eyebrow">Sectors</p>
-            <h1 class="sx-title" id="sx-title" data-turn>Twenty-seven ways of knowing against <em>forty‑eight</em> ways of earning.</h1>
+            <h1 class="sx-title" id="sx-title" data-turn>Twenty-eight ways of knowing against <em>forty‑eight</em> ways of earning.</h1>
             <p class="sx-lead">Woven as the founder reads it: a knot wherever a discipline decides how a sector behaves. Most of the cloth is plain, on purpose: a discipline that touches everything touches nothing.</p>
           </header>
 

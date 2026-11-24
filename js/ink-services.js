@@ -85,7 +85,12 @@ function cue() {
 // ---- (20 Nov; the user: "put a back option… he'll come back to About where he clicked") a visitor who came from
 // About's four (?from=about) is offered the way back: the browser's own Back when About is the page before this one
 // (About then opens where they left it), its address otherwise
-const FROM = { about: { page: 'ink-about.html', href: 'ink-about.html#stages', label: 'Back to About' } };
+// (22 Nov: Services is one page for everyone and About is under the hero on the visitor's own home, so the way back is
+// to that home's four)
+let INK = false;
+try { INK = localStorage.getItem('mm-mode') === 'ink'; } catch (e) {}
+const HOME = INK ? 'ink.html' : 'index.html';
+const FROM = { about: { page: HOME, href: `${HOME}#stages`, label: 'Back to About' } };
 const from = FROM[new URLSearchParams(location.search).get('from')];
 const back = $('.ikv-back');
 if (from && back) {

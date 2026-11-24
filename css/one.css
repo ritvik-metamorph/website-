@@ -1,0 +1,202 @@
+/* ------------------------------------------------------------------ one version (22 Nov)
+   About and the team (under the hero on both homes), Services and Sectors: one version each, for every visitor. The
+   user: "we don't want two versions of these, just one"; the simple pages' words, "not pure white" behind them ("the
+   whole section pure white with black text… a very overused thing"), but "white along with other gradients so that we
+   can establish an identity", and a light creative element from the creative site, the butterfly.
+
+   The ground (js/dawn.js): the paper (never pure white, never cream), with the hours the site has always told running
+   through it. Where a part of the page on paper meets one on the night, the ground does not cut: it goes through first
+   light, the blue hour and the blue before dawn (#26375a, the site's own) and back, as the creative site's silk does,
+   over the gap between the two parts. In each part on paper a cool light lies on one side (alternating down the
+   page), so the white is never flat; on the night, the blue before dawn rises from one side. Prefix dw-.
+   The simple site's own pages and stylesheet (css/ink.css) still dress the words; a .one part takes its ground here. */
+
+.one { position: relative; background-color: var(--paper); }
+/* (the parts are see-through, the part round them paints the whole ground in one; js/dawn.js) */
+.one > [data-ground] { position: relative; background-color: transparent; }
+/* the light lying on the paper, the blue rising in the night: one soft side light to a part, never at its edges */
+.one > [data-ground="paper"] { background-image: radial-gradient(58% 44% at var(--lx, 100%) 44%, rgb(160 177 203 / .34), rgb(160 177 203 / 0) 72%); }
+.one > [data-ground="night"] { background-image: radial-gradient(60% 46% at var(--lx, 0%) 58%, rgb(38 55 90 / .62), rgb(38 55 90 / 0) 72%); }
+.one > [data-ground="blue"] { background-image: radial-gradient(62% 52% at var(--lx, 100%) 50%, rgb(110 132 170 / .32), rgb(110 132 170 / 0) 72%); }
+/* (where two grounds meet the ground changes over the gap between them: the gap is made room for) */
+.one > .dw-jt { padding-top: clamp(150px, 23vh, 250px); }
+.one > .dw-jb { padding-bottom: clamp(150px, 23vh, 250px); }
+@media (max-aspect-ratio: 1/1) { .one > .dw-jt { padding-top: clamp(110px, 15vh, 180px); } .one > .dw-jb { padding-bottom: clamp(110px, 15vh, 180px); } }
+/* the end's picture comes up out of the change, not out of an edge */
+.one > .ik-end { background-color: transparent; }
+.one > .ik-end .ik-end-pic { -webkit-mask-image: linear-gradient(transparent, #000 42%); mask-image: linear-gradient(transparent, #000 42%); }
+.one > .ik-end::after { background: linear-gradient(90deg, rgba(5, 7, 9, .66), rgba(5, 7, 9, 0) 62%), linear-gradient(rgba(5, 7, 9, 0) 55%, rgba(5, 7, 9, .55)); -webkit-mask-image: linear-gradient(transparent, #000 42%); mask-image: linear-gradient(transparent, #000 42%); }
+
+/* (the butterfly that settles on the words is over the page, not over the menu: js/fly.js) */
+.menu-open .svc-fly { opacity: 0 !important; }
+
+/* the blue before dawn as a part's own ground (the values, between the practice and the founders) */
+.dw-blue { color: #eef0f2; --fg: #eef0f2; --fg-soft: rgba(238, 240, 242, .7); --line: rgba(238, 240, 242, .2); --line-strong: rgba(238, 240, 242, .4); --ground: #26375a; }
+
+/* what the simple pages ask of the page as a whole, for a .one part on a page that is not all simple (the creative home) */
+.one .btn { transition: background-color .5s var(--ease-out), border-color .5s var(--ease-out), opacity .4s; }
+.one .btn-line:hover { background: var(--fg); color: var(--ground); border-color: var(--fg); }
+.one [data-dim] > * { transition: opacity .5s var(--ease-out), transform 1.2s var(--ease-out); }
+@media (hover: hover) { .one [data-dim]:hover > :not(:hover) { opacity: .28; } }
+.one .team .hold, .one .team .team-room { display: none; }
+.one { --f-unlocks: #2f8a5b; --f-reprices: #b8841f; --f-derisks: #2c63b0; --f-constrains: #c0452c; --f-legitimises: #7d55a8; --f-restructures: #24302b; --curtain: cubic-bezier(.77, 0, .175, 1); --rise: cubic-bezier(.19, 1, .22, 1); color: var(--fg); }
+
+/* ------------------------------------------------------------------ About, under the hero (both homes) */
+.one > .ika-open { padding-top: clamp(110px, 17vh, 190px); }
+/* (over the sub-pixel seam with the hero, so the page's own ground never shows between as a hairline) */
+.one.firm { margin-top: -1px; }
+.ika-open .ika-lead { font-size: clamp(1.9rem, 3.6vw, 4rem); }
+/* our vision, in the client's brief (22 Nov): the three lines the client set in bold are the ones to be seen, each set
+   large in its own way, the detail small beside them, on a hand-set grid of twelve. The statement across the page, its
+   second sentence a step smaller under it, set in from the left; the quote between the two halves of its thought, the
+   detail before it at the left and after it at the right; who we are here for, one of them to a line, ruled like a
+   ledger (the practice's thirty years of signed accounts). A quote's opening mark, in the italic, hangs in the margin. */
+.ika-vision { padding: clamp(80px, 12vh, 140px) 0 clamp(110px, 17vh, 190px); }
+.ika-vs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); align-items: start; }
+.ika-vs > * { grid-column: 1 / -1; }
+:where(.ika-vs blockquote) { margin: 0; }
+.ika-vs-h { grid-column: 1 / span 11; max-width: 17ch; font-weight: 500; font-size: clamp(2.5rem, 5.2vw, 5.8rem); line-height: .98; letter-spacing: var(--t-d); text-wrap: balance; }
+.ika-vs-sub { grid-column: 2 / span 6; margin-top: clamp(44px, 8vh, 90px); max-width: 26ch; font-weight: 500; font-size: clamp(1.35rem, 2.15vw, 2.35rem); line-height: 1.14; letter-spacing: var(--t-m); text-wrap: balance; }
+.ika-vs-d { font-size: clamp(16.5px, 1.2vw, 18.5px); line-height: 1.58; letter-spacing: var(--t-a); max-width: 40ch; text-wrap: pretty; }
+.ika-vs-d1 { grid-column: 9 / span 4; grid-row: 3; margin-top: clamp(44px, 8vh, 90px); padding-top: .35em; }
+.ika-vs-d2 { grid-column: 1 / span 4; margin-top: clamp(100px, 17vh, 190px); }
+.ika-vs-q { grid-column: 2 / -1; margin-top: clamp(56px, 10vh, 110px); }
+.ika-vs-q p { position: relative; max-width: 13ch; font-weight: 500; font-size: clamp(2.8rem, 6.4vw, 7.4rem); line-height: .96; letter-spacing: var(--t-d); text-wrap: balance; }
+.ika-vs-d3 { grid-column: 8 / span 5; margin-top: clamp(40px, 7vh, 80px); }
+.ika-vs-for { margin-top: clamp(110px, 19vh, 210px); border-top: 1px solid var(--line-strong); }
+.ika-vs-for p { font-weight: 500; font-size: clamp(1.55rem, 2.95vw, 3.4rem); line-height: 1.1; letter-spacing: var(--t-l); }
+.ika-vs-l { position: relative; display: block; padding: .34em 0 .3em; border-bottom: 1px solid var(--line); text-wrap: balance; }
+.ika-vs-m { position: absolute; right: 100%; padding-right: .04em; font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight, 600); font-size-adjust: var(--accent-adjust); letter-spacing: 0; }
+.ika-vs-l .ika-vs-m { top: .34em; }
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
+  .ika-vs > *, .ika-vs-h, .ika-vs-sub, .ika-vs-d1, .ika-vs-d2, .ika-vs-q, .ika-vs-d3 { grid-column: 1 / -1; grid-row: auto; }
+  .ika-vs-h { font-size: clamp(2.2rem, 9.6vw, 3.4rem); line-height: 1; }
+  .ika-vs-sub { margin-top: 34px; font-size: clamp(1.3rem, 5.6vw, 1.7rem); }
+  .ika-vs-d { font-size: 17px; }
+  .ika-vs-d1 { margin-top: 26px; padding-top: 0; }
+  .ika-vs-d2 { margin-top: 84px; }
+  .ika-vs-q { margin-top: 30px; padding-left: .3em; }
+  .ika-vs-q p { font-size: clamp(2.5rem, 11.6vw, 3.6rem); }
+  .ika-vs-d3 { margin-top: 30px; margin-left: 16%; }
+  .ika-vs-for { margin-top: 90px; }
+  .ika-vs-for p { font-size: clamp(1.3rem, 5.8vw, 1.75rem); line-height: 1.16; }
+  .ika-vs-l { padding-left: .3em; }
+}
+
+/* (the founders' coins struck live stand on the ground itself, not on a square of night) */
+.one .ika-coin.is-live, .one .ika-coin.is-live .ik-pic-in { background: transparent; }
+
+/* ------------------------------------------------------------------ Services, one version (services.html)
+   a pile of chapters, each coming up over the last, so each carries its own ground: the paper with its side light,
+   the night with the blue before dawn rising in it, then first light on the paper */
+.dw-svc .ikv-open { background: radial-gradient(56% 50% at 100% 40%, rgb(160 177 203 / .34), rgb(160 177 203 / 0) 72%), var(--paper); }
+.dw-svc .ikv-ch.dw-day { background: radial-gradient(58% 46% at var(--lx, 0%) 46%, rgb(160 177 203 / .3), rgb(160 177 203 / 0) 72%), var(--paper); }
+.dw-svc .ikv-ch.ik-night { background: radial-gradient(70% 58% at 85% 100%, rgb(48 68 108 / .72), rgb(38 55 90 / 0) 72%), linear-gradient(180deg, #0a101c 0%, #0d1525 55%, #15213a 100%); }
+.dw-svc .ikv-ch.dw-first { background: radial-gradient(64% 40% at 50% 0%, rgb(160 177 203 / .5), rgb(160 177 203 / 0) 78%), linear-gradient(180deg, #e2e7ed 0%, var(--paper) 46%); }
+.dw-svc .ikv-ch .ikv-glass { background: linear-gradient(90deg, rgba(242, 243, 239, .3), rgba(242, 243, 239, .66) 60%); }
+
+/* ------------------------------------------------------------------ Sectors, one version (ink-sectors.html) */
+.one .iks-tools { background: rgb(242 243 239 / .86); -webkit-backdrop-filter: blur(12px) saturate(1.1); backdrop-filter: blur(12px) saturate(1.1); }
+.one > [data-plain] { background-image: none; }
+/* the long index of the forty-eight: the side light comes and goes down it, one side then the other, the full width of
+   the page (the part itself is only as wide as the words) */
+.one { isolation: isolate; overflow-x: clip; }
+.one > .iks-fams::before { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0; z-index: -1; pointer-events: none; background: radial-gradient(46% 600px at 100% 700px, rgb(160 177 203 / .3), rgb(160 177 203 / 0) 72%), radial-gradient(46% 600px at 0% 2100px, rgb(160 177 203 / .26), rgb(160 177 203 / 0) 72%); background-size: 100% 2800px; }
+
+/* (22 Nov) Who we are without the founders' coins (they head the team now): the paragraph alone */
+.one .ika-founders:not(:has(.ika-person)) { display: block; }
+.one .ika-founders:not(:has(.ika-person)) > p { max-width: 46ch; }
+
+/* ------------------------------------------------------------------ the client's notes of 22 Nov (backup client-notes-before-2026-11-22) */
+/* the portfolio and the sectors, on one strip (#work, js/firm-work.js): a ledger of cards between two rules, each sector
+   with its thread from the founder's grid, a crossing for each discipline and a knot in its force's ink where one decides
+   it; it drifts slowly and goes by hand. The portfolio's place says it is coming until the client gives it. */
+.ow { padding: clamp(110px, 17vh, 190px) 0 clamp(70px, 11vh, 120px); }
+.ow-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 22px 40px; flex-wrap: wrap; margin-bottom: clamp(28px, 5vh, 52px); }
+.ow-head .ik-h2 { max-width: 15ch; }
+.ow-tabs { display: flex; gap: 28px; padding-bottom: .5em; }
+.ow-tab { display: inline-flex; align-items: baseline; gap: 9px; padding: 0 0 7px; border: 0; border-bottom: 1px solid transparent; background: none; color: var(--fg-soft); font: 500 15.5px/1 var(--sans); letter-spacing: var(--t-s); cursor: pointer; transition: color .3s var(--ease-out), border-color .3s var(--ease-out); }
+.ow-tab:hover { color: var(--fg); }
+.ow-tab[aria-selected="true"] { color: var(--fg); border-color: var(--fg); }
+.ow-tab-n { font: 400 11.5px/1 var(--mono); letter-spacing: 0; color: var(--fg-soft); }
+.ow-track { display: flex; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: 0 var(--gutter); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); cursor: grab; outline: none; -webkit-user-select: none; user-select: none; }
+.ow-track::-webkit-scrollbar { display: none; }
+.ow-track:focus-visible { border-top-color: var(--fg); }
+.ow-track.is-dragging { cursor: grabbing; }
+.ow-track.is-dragging .ow-card { pointer-events: none; }
+.ow-card { flex: none; display: grid; grid-template-rows: auto 1fr auto auto; gap: 16px; width: clamp(250px, 19.5vw, 310px); min-height: clamp(250px, 34vh, 320px); padding: 22px 26px 24px; border-right: 1px solid var(--line); color: var(--fg); -webkit-user-drag: none; }
+.ow-k { display: flex; justify-content: space-between; gap: 12px; font: 11.5px/1.3 var(--mono); color: var(--fg-soft); }
+.ow-name { align-self: start; font-weight: 500; font-size: clamp(1.45rem, 1.85vw, 2.05rem); line-height: 1.04; letter-spacing: var(--t-m); text-wrap: balance; transition: translate .6s var(--ease-out); }
+.ow-card:hover .ow-name, .ow-card:focus-visible .ow-name { translate: 6px 0; }
+.ow-card:focus-visible { outline: 1px solid var(--fg); outline-offset: -6px; }
+/* the thread: the sector's own across, the disciplines' crossing it, a knot where one decides it */
+.ow-thread { position: relative; display: flex; height: 20px; }
+.ow-thread::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line-strong); }
+.ow-thread i { position: relative; flex: 1; background: linear-gradient(var(--line), var(--line)) center / 1px 100% no-repeat; }
+.ow-thread i.is-k::after { content: ''; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; translate: -50% -50%; background: var(--c); }
+.ow-says { font: 11.5px/1.3 var(--mono); color: var(--fg-soft); }
+.ow-pf .ow-says { font: 15px/1.45 var(--sans); }
+.ow-none { padding-top: clamp(30px, 5vh, 50px); padding-bottom: clamp(30px, 5vh, 50px); border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); font-weight: 500; font-size: clamp(1.35rem, 2.3vw, 2.4rem); line-height: 1.12; letter-spacing: var(--t-m); text-wrap: balance; }
+.ow-none[hidden], .ow-track[hidden] { display: none; }
+.ow-foot { display: flex; align-items: center; gap: 26px; margin-top: 22px; }
+.ow-bar { position: relative; flex: 1; height: 1px; overflow: hidden; background: var(--line); }
+.ow-bar i { position: absolute; top: 0; bottom: 0; left: 0; width: 20%; background: var(--fg); }
+.ow-arrows { display: flex; gap: 8px; }
+.ow-arrow { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 1px solid var(--line-strong); border-radius: 2px; background: none; color: var(--fg); cursor: pointer; transition: background-color .3s var(--ease-out), color .3s var(--ease-out); }
+.ow-arrow:hover, .ow-arrow:focus-visible { background: var(--fg); color: var(--paper); }
+.ow-arrow svg { width: 18px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.ow-arrow svg.is-back { rotate: 180deg; }
+.ow-foot .ik-raise { margin: 0; }
+.ow.is-empty .ow-bar, .ow.is-empty .ow-arrows { visibility: hidden; }
+
+/* a way to talk to us where a part leaves a visitor ready to (the client: "CTA's to be added") */
+.one-cta { margin-top: clamp(30px, 5vh, 52px); }
+
+/* the writeups (#writeups): a ledger, newest first; until the first, the line that says it is coming */
+.on-notes { padding: clamp(90px, 14vh, 160px) 0; }
+.on-head { display: grid; gap: 14px; margin-bottom: clamp(28px, 5vh, 50px); }
+.on-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-strong); }
+.on-go, .on-none { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 7fr) minmax(0, 2fr); gap: 30px; align-items: baseline; padding: 24px 0; border-bottom: 1px solid var(--line); color: var(--fg); }
+.on-when, .on-kind { font: 12px/1.35 var(--mono); color: var(--fg-soft); }
+.on-kind { justify-self: end; }
+.on-t { font-weight: 500; font-size: clamp(1.2rem, 1.75vw, 1.8rem); line-height: 1.18; letter-spacing: var(--t-m); text-wrap: balance; }
+.on-none .on-t { grid-column: 2 / -1; color: var(--fg-soft); }
+a.on-go .on-t { transition: translate .6s var(--ease-out); }
+a.on-go:hover .on-t { translate: 6px 0; }
+
+/* who we are, without the founders' two questions (the client: "Remove 'who we are' questions"): their names, large */
+.one .ika-founders > p.ika-founded { max-width: 15ch; margin-bottom: clamp(26px, 4.5vh, 44px); font-weight: 500; font-size: clamp(2rem, 4.4vw, 4.8rem); line-height: 1.02; letter-spacing: var(--t-d); color: var(--fg); text-wrap: balance; }
+/* thirty years and more: the plus small and raised beside the number */
+.ika-thirty .ika-plus { font-size: .36em; vertical-align: 1.05em; margin-left: .03em; letter-spacing: 0; }
+
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
+  .ow-head { flex-direction: column; align-items: flex-start; }
+  .ow-card { width: 72vw; min-height: 250px; padding: 20px 22px 22px; }
+  .ow-foot { flex-wrap: wrap; gap: 18px; }
+  .ow-bar { flex: 1 0 100%; }
+  .ow-arrows { display: none; }
+  .on-go, .on-none { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .on-kind { justify-self: start; }
+  .on-none .on-t { grid-column: auto; }
+}
+/* (22 Nov) the four's heading in the client's longer words ("4 ways we work with wealth generators and founders"): wider
+   and a step smaller, so it sits in three lines, not four */
+.one .ika-four .ik-h2 { max-width: 19ch; font-size: clamp(2.3rem, 4.6vw, 5.2rem); }
+
+/* (23 Nov, the user: "put random logos for now in portfolio for preview") the portfolio's placeholder logos
+   (js/firm-work.js PREVIEW, MARKS): the sector at the top, the mark and the name in the middle of the card, one ink */
+.ow-logo { grid-template-rows: auto 1fr; }
+.ow-mark { display: flex; align-items: center; gap: 13px; align-self: center; color: var(--fg); transition: translate .6s var(--ease-out); }
+.ow-logo:hover .ow-mark { translate: 6px 0; }
+.ow-mark svg { flex: none; width: clamp(34px, 2.7vw, 44px); height: auto; aspect-ratio: 1; }
+.ow-word { font-size: clamp(1.55rem, 1.95vw, 2.15rem); line-height: 1; letter-spacing: var(--t-m); white-space: nowrap; }
+.ow-word[data-face="sans"] { font-weight: 600; }
+.ow-word[data-face="light"] { font-weight: 300; }
+.ow-word[data-face="medium"] { font-weight: 500; }
+.ow-word[data-face="bold"] { font-weight: 700; letter-spacing: var(--t-d); }
+.ow-word[data-face="mono"] { font-family: var(--mono); font-size: clamp(1.3rem, 1.65vw, 1.8rem); letter-spacing: -.03em; }
+.ow-word[data-face="serif"] { font-family: var(--accent); font-style: italic; font-weight: 600; font-size: clamp(1.85rem, 2.35vw, 2.55rem); letter-spacing: var(--accent-track-m); }
+
+/* (23 Nov, the user: "put faded edges effect here in carousel") the strip fades out at both ends into the ground, so the
+   cards come in and go out of nothing as it drifts (the rules above and below it fade with them) */
+.ow-track { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 clamp(56px, 11vw, 190px), #000 calc(100% - clamp(56px, 11vw, 190px)), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 clamp(56px, 11vw, 190px), #000 calc(100% - clamp(56px, 11vw, 190px)), transparent 100%); }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="cc-page">
+<html lang="en" class="cc-page" data-vx="off">
 <head>
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
@@ -79,6 +79,21 @@
            made here): the dawn gallery without and with visitors (js/corner-museum.js), the pedestal
            (js/corner-pedestal.js), the bough (js/corner-bough.js); backup corner-galleries-before-removal-2026-11-20,
            the scripts kept unloaded. Until the new opening, the page starts with the works, on the night. -->
+      <!-- (22 Nov, the client's note in the Notion, "Creative Corner - Landing Page") the page's own line, in the client's
+           words tidied for grammar only: their last line, set large, is the one to see; (23 Nov, the user) the thought before
+           it as its subline, under it; then two ways in: the museum (the walk below) for whoever wants to explore, the gallery
+           for whoever is in a hurry (js/corner.js). Scrolling on is the museum; the gallery's way stays inside it. -->
+      <header class="cp-land">
+        <div class="cp-land-t">
+          <h2 class="cp-land-h" data-turn>Showcasing exceptional creatives who <em>inspire.</em></h2>
+          <p class="cp-land-d">The future of orgs and their people will be characterised by the ‘designing capabilities and artistic comprehensions’ of their work, in the form of the mental models and systemic designs they generate.</p>
+        </div>
+        <nav class="cp-ways" aria-label="Two ways in">
+          <a class="cp-way" href="#opening" data-way="museum"><span class="cp-glimpse" aria-hidden="true"></span><span class="cp-way-t">Enter the museum</span><span class="cp-way-d">A short walk past the art of the day, the week and the month.</span><svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></a>
+          <a class="cp-way" href="#works" data-way="gallery"><span class="cp-glimpse" aria-hidden="true"></span><span class="cp-way-t">Enter the gallery</span><span class="cp-way-d">Every piece at once, to browse by domain.</span><svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></a>
+        </nav>
+      </header>
+
       <section id="opening" class="cp-open cp-open-slot" aria-labelledby="cp-name">
         <h1 class="sr-only" id="cp-name">Creative corner</h1>
       </section>

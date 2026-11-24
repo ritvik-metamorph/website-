@@ -3,9 +3,15 @@
 //                  a spot from the track (its pool sharp at the top, falling off down the wall, its canvas's shadow under
 //                  it from its own lamp); washers between the pieces; the slots and the butterfly as lit glass; your eyes
 //                  adjusting from the dark lobby into the bright hall
-//   ?wklight=dark  framed in the dark: the walls down to the site's night, each piece in a framing projector cut exactly
-//                  to its edges (so the art seems lit from inside), its label in a small light of its own, the butterfly
-//                  a dim glow overhead, the door's crack the brightest thing in the room
+//   ?wklight=dark  the blue hour (22 Nov; before it, spots hung from the track with their beams in the air, which the
+//                  user found "reducing the aesthetics": the way the light fell; backup walk-dark-light-before-blue-hour-
+//                  2026-11-22): the walls a night blue, each piece in a framing projector cut to its edges, a hair
+//                  beyond them (so the art seems lit from inside), what the projector strays round the cut warming the
+//                  wall softly, the canvas's own shadow under it; the projectors' lenses small warm points in the slots
+//                  overhead, no beams in the air. The room's own light is the sky through the butterfly laylight: the
+//                  night at the hall's door, the blue before dawn by the door at its end, so the walk goes from night
+//                  towards first light. The lamps come on one after another the first time the hall is seen; at a piece
+//                  the room's light lowers a little round it; a film is a screen, lighting the room in its own colours
 // Still no lights in the room: every lamp is a few numbers, worked out on the walls, floor and ceiling by their shaders
 // in linear light and shown through a film's shoulder (three's neutral curve, without its toe). The art is never lit.
 import * as THREE from '../assets/vendor/three.module.min.js';
@@ -23,9 +29,13 @@ export function roomLight(mode, K) {
   const F = (v) => Number(v).toFixed(4);
   const GW = GATE.w / 2, GH = GATE.h, zA = DOOR.z + DOOR.w / 2, zB = DOOR.z - DOOR.w / 2;
   // how each direction is set: the general light, the paints (sRGB), the floor's polish, the glass, the eyes' adjusting
+  // (the blue hour: amb is the night's general light, ambDawn the blue before dawn's; glass and glassDawn the sky seen
+  // through the laylight then)
   const S = dark ? {
-    amb: [0.07, 0.078, 0.096], lobbyAmb: 0.7, floor: [0.075, 0.078, 0.088], F0: 0.05, gloss: 1.0,
-    ceil: [0.07, 0.075, 0.09], ceilK: [0.05, 0.0, 0.35], slot: [0.0, 0.0, 0.0], glass: [0.17, 0.21, 0.31],
+    // (23 Nov, later: the dawn the room walks into is the brand's, js/brand.js: the night's light a shade bluer, the
+    // dawn's the blue hour #2f51c8, the sky through the glass first light #b7c8f6; before, the muted blues)
+    amb: [0.028, 0.04, 0.094], ambDawn: [0.042, 0.085, 0.235], lobbyAmb: 0.75, floor: [0.05, 0.053, 0.062], F0: 0.05, gloss: 1.0,
+    ceil: [0.07, 0.078, 0.1], ceilK: [0.0, 0.0, 0.5], slot: [0.0, 0.0, 0.0], glass: [0.045, 0.066, 0.15], glassDawn: [0.4, 0.49, 0.8],
     gate: 0.12, vest: 2.6, blade: 70, under: 0.9, expoLobby: 1.1, art: 1.0,
   } : {
     amb: [0.25, 0.26, 0.28], lobbyAmb: 0.22, floor: [0.2, 0.207, 0.222], F0: 0.04, gloss: 0.85,
@@ -35,9 +45,10 @@ export function roomLight(mode, K) {
   const v4 = (w = 0) => Array.from({ length: NL }, () => new THREE.Vector4(0, 0, 0, w));
   const LT = { p: { value: v4() }, d: { value: v4() }, c: { value: v4() }, r: { value: v4() }, n: { value: v4(-1) } };
   const expo = { value: 1 };
+  // (one general light for every surface: in the blue hour it changes as you walk)
+  const AMB = { value: new THREE.Vector3(...S.amb) };
   const common = () => ({
-    uLp: LT.p, uLd: LT.d, uLc: LT.c, uLr: LT.r, uLn: LT.n, uPc: PC.c, uPcN: PC.n, uPcCol: PC.col, uExpo: expo,
-    uAmb: { value: new THREE.Vector3(...S.amb) },
+    uLp: LT.p, uLd: LT.d, uLc: LT.c, uLr: LT.r, uLn: LT.n, uPc: PC.c, uPcN: PC.n, uPcCol: PC.col, uExpo: expo, uAmb: AMB,
   });
 
   const GLSL = `
@@ -59,11 +70,11 @@ export function roomLight(mode, K) {
       }
       return pow(max(c, 0.0), vec3(1.0 / 2.2)) + (hash(gl_FragCoord.xy) - 0.5) / 255.0;
     }
-    // the paint: ${dark ? 'the night, a little lighter low down' : 'paper up past the art, then into the dawn blue and the night under the ceiling'}
+    // the paint: ${dark ? 'a blue-grey that the night turns night blue and the projectors warm, a shade darker up high' : 'paper up past the art, then into the dawn blue and the night under the ceiling'}
     vec3 paint(float y) {
       float t = clamp(y / ${F(H)}, 0.0, 1.0);
       ${dark
-        ? 'return lin(mix(vec3(0.165, 0.18, 0.215), vec3(0.105, 0.12, 0.155), smoothstep(0.25, 1.0, t)));'
+        ? 'return lin(mix(vec3(0.31, 0.345, 0.41), vec3(0.23, 0.26, 0.32), smoothstep(0.3, 1.0, t)));'
         : `vec3 c = mix(vec3(0.93, 0.936, 0.925), vec3(0.905, 0.912, 0.916), smoothstep(0.0, 0.5, t));
       c = mix(c, vec3(0.56, 0.61, 0.7), smoothstep(0.6, 0.82, t));
       c = mix(c, vec3(0.149, 0.216, 0.353), smoothstep(0.78, 0.94, t));
@@ -122,12 +133,15 @@ export function roomLight(mode, K) {
         vec4 D = uLd[i], C = uLc[i], Rn = uLn[i];
         float k;
         if (D.w < -2.5) {
-          // a framing projector: its beam cut to a rectangle, a little stray light round the cut
+          // a framing projector: its beam cut to a rectangle (D.x how soft the cut), the light it strays round the cut
+          // (close, then wider, then the faintest wash), and the canvas it is cut to throwing its shadow (D.y its index)
           vec4 R = uLr[i];
           if (dot(n, Rn.xyz) < 0.9 || abs(dot(p - R.xyz, Rn.xyz)) > 0.3) continue;
           float dd = rectD(p, R.xyz, Rn.xyz, R.w, Rn.w), o = max(dd, 0.0);
           float e = max(D.x, 0.0025);
-          k = 1.0 - smoothstep(-e, e, dd) + C.w * (0.5 * exp(-o / 0.045) + 0.1 * exp(-o / 0.5));
+          k = 1.0 - smoothstep(-e, e, dd) + C.w * (0.16 * exp(-o / 0.035) + 0.22 * exp(-o / 0.35) + 0.05 * exp(-o / 1.4));
+          // (the shadow kept gentle: some of the light round the cut comes from the wall and floor, which it does not stop)
+          if (D.y > -0.5) k *= 0.76 + 0.24 * canvasShadow(p, n, P.xyz, int(D.y + 0.5));
         } else if (D.w < -1.5) {
           // a glowing surface: the laylight, a piece's light thrown back
           k = max(dot(-l, D.xyz), 0.0);
@@ -158,16 +172,18 @@ export function roomLight(mode, K) {
   const mat = (uniforms, body, extra = {}) => new THREE.ShaderMaterial({ uniforms: { ...common(), ...uniforms }, vertexShader: VERT, fragmentShader: `${GLSL}\nvarying vec2 vUv;\n${body}`, ...extra });
 
   // ---- the walls (the hall's, and the lobby's night)
-  const wallMat = (lobby) => mat({ uGate: { value: S.gate }, uK: { value: lobby ? S.lobbyAmb : 1 } }, `
-    uniform float uGate, uK;
+  const wallMat = (lobby, paintK = 1) => mat({ uGate: { value: S.gate }, uK: { value: lobby ? S.lobbyAmb : 1 }, uPaintK: { value: paintK } }, `
+    uniform float uGate, uK, uPaintK;
     void main() {
       vec3 n = normalize(vN), p = vW;
       float cao = canvasAO(p, n);
       vec3 E = lightAt(p, n, ambShape(p) * cornerAO(p, n) * cao * uK) * (0.6 + 0.4 * cao);
       E += uGate * gateLight(p, n);
-      gl_FragColor = vec4(display(${lobby ? 'lobbyPaint' : 'paint'}(p.y) * E), 1.0);
+      gl_FragColor = vec4(display(${lobby ? 'lobbyPaint' : 'paint'}(p.y) * uPaintK * E), 1.0);
     }`);
   const wall = wallMat(false), lobby = wallMat(true);
+  // (in the blue hour the door is painted darker than its wall, so the light round its edges draws it)
+  const doorLeaf = dark ? wallMat(false, 0.42) : wall;
 
   // ---- the floor: polished, sawn into bays; the lamps' spill, the doorway's light, the door's light, and what it reflects
   const floor = mat({
@@ -175,8 +191,9 @@ export function roomLight(mode, K) {
     uFloor: { value: new THREE.Vector3(...S.floor.map(lin)) }, uFl: { value: new THREE.Vector4(S.F0, S.gloss, S.art, 0) },
     uSlotL: { value: new THREE.Vector3(...S.slot) }, uGlassL: { value: new THREE.Vector3(...S.glass) }, uBfly: { value: bflyTex },
     uLobbyK: { value: S.lobbyAmb }, uArt0: { value: null }, uArt1: { value: null }, uArt2: { value: null }, uArtOn: { value: new THREE.Vector3() },
+    uArtK: { value: new THREE.Vector3(1, 1, 1) },
   }, `
-    uniform float uGate, uVest, uBlade, uUnder, uDoor, uGlow, uLobbyK; uniform vec3 uFloor, uSlotL, uGlassL, uArtOn; uniform vec4 uFl; uniform sampler2D uBfly, uArt0, uArt1, uArt2;
+    uniform float uGate, uVest, uBlade, uUnder, uDoor, uGlow, uLobbyK; uniform vec3 uFloor, uSlotL, uGlassL, uArtOn, uArtK; uniform vec4 uFl; uniform sampler2D uBfly, uArt0, uArt1, uArt2;
     // a piece's own picture, read softly (the floor is polished, not a mirror): its level of detail set by hand, so it
     // holds wherever it is read
     vec3 artAt(int i, vec2 uv, float lod) {
@@ -241,7 +258,7 @@ export function roomLight(mode, K) {
         vec3 art = lin(uPcCol[i]);
         float on = i == 0 ? uArtOn.x : i == 1 ? uArtOn.y : uArtOn.z;
         if (on > 0.5) art = artAt(i, clamp(vec2(0.5 + 0.5 * a / uPc[i].w, 0.5 + 0.5 * b / uPcN[i].w), 0.0, 1.0), 2.2 + 1.3 * log2(1.0 + tt) + 3.0 * (1.0 - uFl.y));
-        refl = mix(refl, art * uFl.z / max(uExpo, 0.1), m);
+        refl = mix(refl, art * uFl.z * (i == 0 ? uArtK.x : i == 1 ? uArtK.y : uArtK.z) / max(uExpo, 0.1), m);
       }
       float tc = (${F(H)} - p.y) / max(R.y, 1e-3);
       vec3 cp = p + R * tc;
@@ -306,7 +323,10 @@ export function roomLight(mode, K) {
 
   // ================================================================ the lamps
   let n = 0;
+  const room = { bf: -1 };
   const WARM = [1.0, 0.962, 0.915], COOL = [0.9, 0.95, 1.0];
+  // (the blue hour's projectors a little warmer, against the night's cool light)
+  const HALOGEN = [1.0, 0.925, 0.83];
   const add = (pos, I, dir, w, col, cw, r, rn) => {
     const i = n++;
     if (i >= NL) return -1;
@@ -326,10 +346,11 @@ export function roomLight(mode, K) {
   const glow = (pos, dir, I, col) => add(pos, I, dir, -2, col, 0, null, null);
   // a framing projector from pos onto a rectangle (centre c, normal nr, half sizes), giving E there, with a halo; soft:
   // how soft its cut is (a piece's is cut to the millimetre; a label's is a small soft light)
-  const frame = (pos, c, nr, hw, hh, E, halo, col = WARM, soft = 0) => {
+  // shadow: the index of the canvas it is cut to, which throws its shadow (-1, none)
+  const frame = (pos, c, nr, hw, hh, E, halo, col = WARM, soft = 0, shadow = -1) => {
     const d = c.clone().sub(pos), r2 = d.lengthSq();
     d.normalize();
-    return add(pos, (E * r2) / Math.max(0.05, -d.dot(nr)), V(soft, 0, 0), -3, col, halo, new THREE.Vector4(c.x, c.y, c.z, hw), new THREE.Vector4(nr.x, nr.y, nr.z, hh));
+    return add(pos, (E * r2) / Math.max(0.05, -d.dot(nr)), V(soft, shadow, 0), -3, col, halo, new THREE.Vector4(c.x, c.y, c.z, hw), new THREE.Vector4(nr.x, nr.y, nr.z, hh));
   };
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -347,8 +368,10 @@ export function roomLight(mode, K) {
       heads.push([dp, V(-HX, 1.5, DOOR.z)]);
       glow(V(BF.x, H - 0.06, BF.z), V(0, -1, 0), 9, COOL);
     } else {
-      glow(V(BF.x, H - 0.06, BF.z), V(0, -1, 0), 1.6, [0.62, 0.72, 1.0]);
-      spot(V(-SLOT, H - 0.13, DOOR.z + 0.3), V(-HX, 1.4, DOOR.z), V(1, 0, 0), 22 * D2R, 10 * D2R, 0.12, WARM);
+      // the sky through the butterfly's glass: the room's own light, the night's, then the dawn's (update() raises it)
+      room.bf = glow(V(BF.x, H - 0.06, BF.z), V(0, -1, 0), 0.6, [0.55, 0.66, 1.0]);
+      // the door, a soft light on it from the slot (the light beyond it comes through under it)
+      spot(V(-SLOT, H - 0.03, DOOR.z + 0.3), V(-HX, 1.4, DOOR.z), V(1, 0, 0), 24 * D2R, 6 * D2R, 0.035, WARM);
     }
     // the lettering over the doorway, washed from a slot in the lobby's ceiling
     [-1, 1].forEach((s) => spot(V(s * 0.85, H - 0.06, Z_IN + 0.75), V(s * 0.7, 3.1, Z_IN + 0.15), V(0, 0, 1), 30 * D2R, 6 * D2R, dark ? 1.1 : 1.5, WARM));
@@ -366,17 +389,21 @@ export function roomLight(mode, K) {
     }
   }
 
-  // a piece's lamps: its spot (or framing projector), its label's light (in the dark), its own light thrown back
+  // a piece's lamps: its spot (or, in the blue hour, its framing projector), its own light thrown back
   const P = [];
   function pieceLamp(ix, fp, c, nr, w, h) {
     const at = c.clone().add(V(0, 0.05, 0)), r = fp.distanceTo(at);
-    const L = { li: -1, I: 0, lab: -1, back: -1, w, h };
+    const L = { li: -1, I: 0, lab: -1, back: -1, w, h, fp: fp.clone(), at, outer: 0, hv: 0, film: false, end: Math.abs(nr.z) > 0.5, nr: nr.clone(), c: c.clone() };
     if (dark) {
-      L.li = frame(fp, c, nr, w / 2 + 0.005, h / 2 + 0.005, 3.6, 0.16);
-      L.lab = frame(fp, c, nr, 0.01, 0.01, 0.55, 0.0, WARM, 0.09);
+      // (22 Nov, the blue hour; the user did not like how the spots' light fell) a framing projector in the slot's soffit
+      // (over the end wall's piece, in the ceiling), its light cut to the canvas and a hair beyond, so the art seems lit
+      // from inside; what it strays round the cut warms the wall, the canvas's shadow under it
+      const A = V(fp.x, L.end ? H - 0.004 : H - 0.027, fp.z);
+      L.fp = A;
+      L.li = frame(A, c, nr, w / 2 + 0.003, h / 2 + 0.003, 3.4, 0.5, HALOGEN, 0.002, ix);
     } else {
       // (the end wall's lamp is met nearly square on, so its pool is given more room round the piece)
-      const outer = Math.atan((Math.max(w, h) / 2 + (Math.abs(nr.z) > 0.5 ? 0.62 : 0.26)) / r);
+      const outer = Math.atan((Math.max(w, h) / 2 + (L.end ? 0.62 : 0.26)) / r);
       L.li = spot(fp, at, nr, outer, outer * 0.3, 1.05, WARM, ix);
     }
     L.I = LT.p.value[L.li].w;
@@ -384,7 +411,18 @@ export function roomLight(mode, K) {
     P[ix] = L;
     return L;
   }
-  // a label moved (beside the piece on a laptop, under it on a phone): its light follows
+  // a piece that is a film: a screen, not a canvas under a projector. No projector; the wall round it and the floor
+  // before it lit by the film's own light, in its colours as they change (pieceColour)
+  function pieceFilm(ix) {
+    const L = P[ix];
+    if (!dark || !L) return;
+    L.film = true;
+    LT.r.value[L.li].w = L.w / 2;
+    LT.n.value[L.li].w = L.h / 2;
+    LT.d.value[L.li].y = -1;
+    LT.c.value[L.li].w = 0.4;
+  }
+  // a label moved (beside the piece on a laptop, under it on a phone): its light follows (the white cube has none)
   const lp = new THREE.Vector3(), ln = new THREE.Vector3(), lq = new THREE.Quaternion();
   function labelMoved(ix, mesh, lw, lh) {
     const L = P[ix];
@@ -396,13 +434,24 @@ export function roomLight(mode, K) {
     LT.r.value[L.lab].set(lp.x, lp.y, lp.z, lw / 2 + 0.035);
     LT.n.value[L.lab].set(ln.x, ln.y, ln.z, lh / 2 + 0.03);
   }
-  // a piece's picture arrived: the light it throws back takes its colour
+  // a piece's picture arrived (or, for a film, its colours moved on): the light it throws back takes its colour
   function pieceColour(ix, avg) {
     const L = P[ix];
     if (!L || L.back < 0) return;
-    LT.c.value[L.back].set(lin(avg[0]), lin(avg[1]), lin(avg[2]), 0);
-    // (in the dark the art is what lights the floor in front of it, in its own colours)
-    LT.p.value[L.back].w = L.w * L.h * (dark ? 2.4 : 0.5);
+    const c = [lin(avg[0]), lin(avg[1]), lin(avg[2])];
+    LT.c.value[L.back].set(c[0], c[1], c[2], 0);
+    // (in the dark the art is what lights the floor in front of it, in its own colours; a film, a screen, the most)
+    LT.p.value[L.back].w = L.w * L.h * (dark ? (L.film ? 6 : 2.4) : 0.5) * (dark ? on[ix] : 1);
+    L.backI = L.w * L.h * (dark ? (L.film ? 6 : 2.4) : 0.5);
+    // (a film's light on the wall round it: its colour, as bright as the film is)
+    if (dark && L.film) {
+      const m = Math.max(c[0], c[1], c[2], 1e-3), lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+      LT.c.value[L.li].x = c[0] / m;
+      LT.c.value[L.li].y = c[1] / m;
+      LT.c.value[L.li].z = c[2] / m;
+      L.I0 ??= L.I;
+      L.I = L.I0 * 0.42 * clamp(lum * 4.5, 0.25, 1.6);
+    }
   }
   // a piece's picture arrived: the polished floor shows it
   function pieceArt(ix, tex) {
@@ -410,7 +459,95 @@ export function roomLight(mode, K) {
     floor.uniforms[`uArt${ix}`].value = tex;
     floor.uniforms.uArtOn.value.setComponent(ix, 1);
   }
-  function heat(ix, v) { const L = P[ix]; if (L) LT.p.value[L.li].w = L.I * (0.92 + 0.16 * v); }
+  // (in the blue hour) each projector as you see it looking up: a small round cut in the slot's soffit (or the ceiling),
+  // a black baffle in it, the lens a warm point that glares only when you look up its beam and glints from the side.
+  // Nothing in the air: the light is seen only where it lands
+  function beams(scene) {
+    if (!dark) return;
+    const flat = (c) => new THREE.MeshBasicMaterial({ color: new THREE.Color(c), toneMapped: false });
+    const rimM = flat('#1b1d22'), holeM = flat('#030405');
+    const lensM = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.88, 0.7), toneMapped: false });
+    const glareM = (d) => new THREE.ShaderMaterial({
+      uniforms: { uD: { value: d.clone() }, uI: { value: 0 } },
+      vertexShader: 'uniform vec3 uD; varying vec2 vUv; varying float vA; void main() { vUv = uv; vec3 o = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vA = dot(normalize(cameraPosition - o), uD); vec4 mv = viewMatrix * vec4(o, 1.0); mv.xy += position.xy; gl_Position = projectionMatrix * mv; }',
+      fragmentShader: 'uniform float uI; varying vec2 vUv; varying float vA; void main() { float r = length(vUv - 0.5) * 2.0; float a = uI * (0.05 + pow(max(vA, 0.0), 3.0)) * smoothstep(-0.2, 0.1, vA) * (exp(-r * r * 60.0) + 0.1 * exp(-r * r * 9.0)) * (1.0 - smoothstep(0.8, 1.0, r)); gl_FragColor = vec4(vec3(1.0, 0.9, 0.76) * a, 1.0); }',
+      blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false,
+    });
+    const down = V(0, 0, 1);
+    P.forEach((L) => {
+      if (!L || L.film) return;
+      const d = L.at.clone().sub(L.fp).normalize(), y = L.fp.y;
+      const flatDown = (geo, mat, dy) => { const m = new THREE.Mesh(geo, mat); m.rotation.x = Math.PI / 2; m.position.set(L.fp.x, y - dy, L.fp.z); return m; };
+      const rim = flatDown(new THREE.RingGeometry(0.034, 0.05, 36), rimM, 0.0006);
+      const hole = flatDown(new THREE.CircleGeometry(0.034, 32), holeM, 0.0004);
+      // the lens, turned to its piece, up inside the baffle
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.016, 24), lensM);
+      lens.position.copy(L.fp).add(V(0, -0.002, 0));
+      lens.quaternion.setFromUnitVectors(down, d);
+      const glare = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.22), glareM(d));
+      glare.position.copy(L.fp).addScaledVector(d, 0.012);
+      glare.renderOrder = 5;
+      L.lensM = lensM;
+      L.glare = glare.material;
+      scene.add(rim, hole, lens, glare);
+    });
+  }
+  // the piece you are at, or pointing at: its lamp a little brighter
+  function heat(ix, v) {
+    const L = P[ix];
+    if (!L) return;
+    L.hv = v;
+    if (!dark) LT.p.value[L.li].w = L.I * (0.92 + 0.16 * v);
+  }
+  // ---- the blue hour, each frame: the lamps coming on, the dawn as you walk, the room lowering its light at a piece
+  const on = [0, 0, 0], AMBER = [1.0, 0.6, 0.3];
+  let born = -1, dawnV = 0, focusV = 0, lightsV = 0;
+  const amb = new THREE.Vector3(), ambN = new THREE.Vector3(...S.amb), ambD = new THREE.Vector3(...(S.ambDawn || S.amb));
+  const gN = new THREE.Vector3(...S.glass), gD = new THREE.Vector3(...(S.glassDawn || S.glass));
+  function update({ z, s, dt, t, reduced, visible }) {
+    if (!dark) return false;
+    let busy = false;
+    // (the first time the hall is seen, its projectors come on one after another, the day's, the week's, the month's; a
+    // lamp warming up gives a deeper, warmer light for a moment, as a filament does)
+    if (born < 0 && visible) born = t;
+    P.forEach((L, ix) => {
+      if (!L) return;
+      const v = born < 0 ? 0 : reduced ? 1 : smooth(0, 0.28, t - born - 0.55 - 0.62 * ix);
+      if (v !== on[ix]) { on[ix] = v; busy = true; }
+    });
+    const lights = (on[0] + on[1] + on[2]) / Math.max(1, P.filter(Boolean).length);
+    // the dawn: the night at the hall's door, the blue before dawn by the door at its end
+    const dawn = smooth(Z_IN - 0.5, DOOR.z + 1.2, z);
+    // at a piece the room's light lowers round it, as a theatre's does
+    const k = Math.round(clamp(s, 1, 3)), near = s > 0.5 && s < 3.6 ? Math.max(0, 1 - Math.abs(s - k) / 0.45) : 0;
+    const ke = reduced ? 1 : 1 - Math.exp(-2.6 * dt);
+    const fo = focusV + (near - focusV) * ke, da = dawnV + (dawn - dawnV) * ke, li = lightsV + (lights - lightsV) * (reduced ? 1 : 1 - Math.exp(-5 * dt));
+    if (Math.abs(fo - focusV) > 2e-4 || Math.abs(da - dawnV) > 2e-4 || Math.abs(li - lightsV) > 2e-4) busy = true;
+    focusV = fo; dawnV = da; lightsV = li;
+    amb.copy(ambN).lerp(ambD, dawnV).multiplyScalar((0.55 + 0.45 * lightsV) * (1 - 0.3 * focusV));
+    AMB.value.copy(amb);
+    // the laylight: the sky over it lightening as you walk
+    if (room.bf >= 0) {
+      LT.p.value[room.bf].w = (0.5 + 2.9 * dawnV * dawnV) * (1 - 0.25 * focusV);
+      LT.c.value[room.bf].set(0.4 + 0.22 * dawnV, 0.54 + 0.2 * dawnV, 1.0, 0);
+    }
+    glass.uniforms.uGlassL.value.copy(gN).lerp(gD, dawnV * dawnV);
+    floor.uniforms.uGlassL.value.copy(glass.uniforms.uGlassL.value);
+    // each projector: on, warming, a little brighter at its piece; the art and its reflection lit with it
+    P.forEach((L, ix) => {
+      if (!L) return;
+      const v = on[ix], warm = smooth(0, 1, v);
+      LT.p.value[L.li].w = L.I * v * (0.94 + 0.12 * L.hv) * (L.film ? 1 : 1 + 0.08 * focusV);
+      if (!L.film) LT.c.value[L.li].set(AMBER[0] + (HALOGEN[0] - AMBER[0]) * warm, AMBER[1] + (HALOGEN[1] - AMBER[1]) * warm, AMBER[2] + (HALOGEN[2] - AMBER[2]) * warm, LT.c.value[L.li].w);
+      if (L.backI) LT.p.value[L.back].w = L.backI * v;
+      floor.uniforms.uArtK.value.setComponent(ix, 0.05 + 0.95 * v);
+      if (L.glare) L.glare.uniforms.uI.value = 0.75 * v;
+      if (L.lensM) L.lensM.color.setRGB(0.05 + 0.95 * v, 0.045 + 0.835 * v, 0.04 + 0.66 * v);
+    });
+    return busy;
+  }
+  // how lit a piece is, 0 to 1 (its projector on), for the art itself and its label
+  const lit = (ix) => (dark ? on[ix] ?? 1 : 1);
   // the door's angle, for the blade of light
   function doorAngle(a) { floor.uniforms.uDoor.value = a; }
   // the eyes adjusting: wider open in the dark lobby (the hall through the doorway looks brighter), settling in the hall
@@ -422,16 +559,23 @@ export function roomLight(mode, K) {
   }
   // the hands under the room's light: dim in the lobby, the lamp you stand under on them in the hall
   const white = new THREE.Color(1, 1, 1), tint = new THREE.Color();
-  function handLight({ hemi, key, rim }, s, z) {
+  let handsSet = false;
+  function handLight({ hemi, key, rim, mat }, s, z) {
     const inHall = smooth(Z_IN + 1.2, Z_IN - 0.8, z);
     const k = Math.round(clamp(s, 1, 3)), near = Math.max(0, 1 - Math.abs(s - k) / 0.5);
     if (dark) {
-      hemi.intensity = 0.08 + 0.08 * inHall;
-      key.intensity = 0.1 + 0.22 * inHall;
+      // (the blue hour) the night's cool light from above on their backs, the piece in front's light on their fingers and
+      // the edges turned to it, in its colours; nothing lights them from behind, so they are mostly shape, as hands are
+      // in a dark room (the skin's warm sheen cooled for it)
+      if (!handsSet) { handsSet = true; key.position.set(0.15, 0.55, -1); if (mat?.sheenColor) mat.sheenColor.set('#6f625d'); }
+      hemi.color.set('#8d9fc4'); hemi.groundColor.set('#06080c');
+      hemi.intensity = (0.2 + 0.24 * dawnV) * (0.55 + 0.45 * lightsV);
+      key.color.set('#ffe9d6');
+      key.intensity = (0.1 + 0.55 * near * inHall) * lightsV;
       const col = PC.col.value[k - 1];
       tint.setRGB(col.x, col.y, col.z);
-      rim.color.copy(white).lerp(tint, 0.55);
-      rim.intensity = (0.35 + 1.9 * near) * inHall + 0.25;
+      rim.color.copy(white).lerp(tint, 0.6);
+      rim.intensity = ((0.2 + 1.1 * near) * inHall) * on[k - 1] + 0.1;
     } else {
       hemi.color.set('#e2e7ee'); hemi.groundColor.set('#24282f');
       hemi.intensity = 0.3 + 0.38 * inHall;
@@ -440,5 +584,5 @@ export function roomLight(mode, K) {
       rim.intensity = 0.22 + 0.34 * inHall;
     }
   }
-  return { mode, S, LT, expo, wall, lobby, floor, ceil, slot, glass, roomLamps, pieceLamp, labelMoved, pieceColour, pieceArt, heat, doorAngle, adapt, handLight, dark };
+  return { mode, S, LT, expo, wall, lobby, doorLeaf, floor, ceil, slot, glass, roomLamps, pieceLamp, pieceFilm, beams, labelMoved, pieceColour, pieceArt, heat, update, lit, doorAngle, adapt, handLight, dark, get dawn() { return dawnV; }, get focus() { return focusV; } };
 }

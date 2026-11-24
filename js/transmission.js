@@ -4,8 +4,8 @@
 // of the site for whoever reads to the bottom.
 // - "Metamorph" across the top, printed in vertical lines, as the whole foot is: the screen of a banknote
 //   engraving, and the strips of a lenticular print.
-// - Under it a line of binary. Rest on it (or focus it) and it decodes itself: "mother map", the same nine
-//   letters as Metamorph. The site's own secret, left where the curious will find it.
+// - Under it a line of binary. Rest on it (or focus it) and it decodes itself: "metamorph". (Until 21 Nov it read
+//   "mother map", the anagram; taken off, the client did not like it.)
 // - In the middle, a lenticular card: the way in's silver cocoon from one side and its butterfly from the
 //   other, interleaved strip by strip. Move across the card, or come down to the end of the page, and it
 //   changes form strip by strip, as a lenticular print does when you tilt it. You reach the butterfly by
@@ -22,7 +22,7 @@ const el = (tag, cls, text) => {
 };
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const rnd = (k) => (((Math.sin(k * 127.1 + 31.7) * 43758.5453) % 1) + 1) % 1;
-const SECRET = 'mother map';
+const SECRET = 'metamorph';
 
 export function setupTransmission({ register, reduced, isTouch }) {
   const main = document.querySelector('main');
@@ -41,7 +41,7 @@ export function setupTransmission({ register, reduced, isTouch }) {
   // the line of binary, and what it says
   const code = el('p', 'tx-code');
   code.tabIndex = 0;
-  code.setAttribute('aria-label', 'A line in binary. It reads mother map, the same nine letters as Metamorph.');
+  code.setAttribute('aria-label', 'A line in binary. It reads metamorph.');
   const bits = [...SECRET].map((ch) => {
     const s = el('span', 'tx-bit', ch.charCodeAt(0).toString(2).padStart(8, '0'));
     s.setAttribute('aria-hidden', 'true');

@@ -7,6 +7,7 @@ import { inkPage } from './ink.js';
 import { ATLAS } from './atlas-data.js';
 import { NOTES } from './sectors-data.js';
 import { drawLoom } from './ink-loom.js';
+import { dawn } from './dawn.js';
 
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -52,3 +53,9 @@ find.addEventListener('input', () => {
   });
   none.hidden = any;
 });
+
+// (22 Nov) the ground: the paper with the site's gradients, one version for everyone (js/dawn.js, css/one.css)
+dawn(document.querySelector('main.one'));
+
+// (23 Nov) the life's butterfly working the sectors was here for a day (js/life.js lifeSectors, kept; backup
+// life-first-cut-2026-11-23); taken off with the rework: the user liked only the home's walk

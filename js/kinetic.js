@@ -103,7 +103,8 @@ export function setupKinetic({ lenis, reduced, isTouch, local }) {
   function add(target) {
     const els = typeof target === 'string' ? [...document.querySelectorAll(target)] : [target];
     els.forEach((el) => {
-      if (!el || el.dataset.kin) return;
+      // (22 Nov: a part in its one version, under the creative home's heroes, moves as the simple pages do: js/ink-motion.js)
+      if (!el || el.dataset.kin || el.closest('.one')) return;
       el.dataset.kin = '1';
       const h = { el, ...split(el), seen: false, inView: false, t0: 0, until: 0, dirty: true, lean: 0, fitted: false };
       if (!h.letters.length) return;

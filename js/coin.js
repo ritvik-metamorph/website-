@@ -252,6 +252,8 @@ uniform float uScaleK;    // the coin's size against the one the lamp was tuned 
 uniform float uTexel;
 uniform vec3 uMetal;
 uniform float uDim;       // stepped back, while another is looked at in Light
+uniform float uWear;      // (23 Nov) how worn its front is: 0 mint; the founders' worn, for the grit behind them
+uniform float uWearB;     // (24 Nov) how worn its back is (who they were before): the team's worn, their fronts new
 const float RF = ${RF}, RB = ${RB}, RT = ${RT}, HT = ${HT}, FZ = ${FZ};
 
 // a softbox in the room: a rectangle of light round direction c, softened by the roughness
@@ -280,6 +282,46 @@ vec3 env(vec3 d, vec3 n, float rough) {
   return mix(col, glow, smoothstep(0.12, 0.42, rough));
 }
 float relief(vec4 t, float mw) { return t.r - t.b * mw; }
+
+// (23 Nov; the user: the founders' coins "a bit roughed (not too much) which shows the grit behind founders' journey and
+// mindset"; 24 Nov, lighter, after real coins: "coins never have that many scratches") wear, worked out on the coin
+// itself: a few hairlines, each at its own angle and length (x: how strong, yz: the way across it), rarer the newer the
+// coin (keep: how rare a line is); a few small contact marks; the rest is lost lustre, not damage
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vnoise(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+vec3 scratches(vec2 p, float keep) {
+  vec3 s = vec3(0.0);
+  for (int k = 0; k < 3; k++) {
+    float fk = float(k), a = fk * 2.31 + 0.7;
+    vec2 dir = vec2(cos(a), sin(a)), nrm = vec2(-dir.y, dir.x);
+    float qy = dot(p, nrm) * 30.0 + fk * 13.7, qx = dot(p, dir), row = floor(qy);
+    float on = step(keep, h21(vec2(row, fk * 7.1)));
+    float st = h21(vec2(row, fk + 3.3)) * 2.2 - 1.1, ln = 0.12 + 0.55 * h21(vec2(row, fk + 5.9));
+    float along = smoothstep(st, st + 0.04, qx) * (1.0 - smoothstep(st + ln - 0.04, st + ln, qx));
+    float off = (h21(vec2(row, fk + 9.4)) - 0.5) * 0.6;
+    float line = 1.0 - smoothstep(0.0, fwidth(qy) * 0.9 + 0.02, abs(fract(qy) - 0.5 - off));
+    float v = on * along * line * (0.5 + 0.5 * h21(vec2(row, fk + 11.0)));
+    if (v > s.x) s = vec3(v, nrm);
+  }
+  return s;
+}
+// (24 Nov) contact marks: a few small nicks in the field, each a shallow dish with a raised lip, where it met other coins
+float dings(vec2 p, out vec2 g) {
+  float d = 0.0; g = vec2(0.0);
+  for (int k = 0; k < 4; k++) {
+    float fk = float(k);
+    vec2 c = vec2(h21(vec2(fk, 1.3)), h21(vec2(fk, 7.9))) * 1.4 - 0.7;
+    float rad = 0.012 + 0.02 * h21(vec2(fk, 4.4));
+    vec2 q = (p - c) / rad;
+    float l = length(q);
+    if (l < 1.0) { float e = 1.0 - l; d = max(d, e); g += q * e * (l < 0.75 ? 1.0 : -2.0); }
+  }
+  return d;
+}
 
 void main() {
   vec3 lp = vLocal;
@@ -317,6 +359,25 @@ void main() {
     rough = mix(0.05, 0.45, frost);
     float cav = clamp((relief(blur, mw) - relief(c, mw)) * 5.0, 0.0, 1.0);
     ao = 1.0 - cav * 0.6;
+    float wear = front ? uWear : uWearB;
+    if (wear > 0.0) {
+      // (worn, 24 Nov, the user: "the grit of the founders and the struggle they have already done": the whole of the
+      // founders' coins, years of building; the team's backs, who they were before, the work behind them; the team's
+      // fronts new, as they start with Metamorph. Then lighter, as a real coin in use: "the shine goes, a few marks
+      // come; that's the whole thing". The mirror of the field gone to a soft satin, unevenly, as hands wear it; the
+      // relief's high points rubbed smooth; a few faint hairlines; a few small contact marks; dark gathered in the hollows)
+      rough = clamp(rough + wear * 0.17 * (1.0 - frost) * (0.75 + 0.5 * vnoise(lp.xy * 2.6 + 1.7)), 0.03, 0.6);
+      vec3 sc = scratches(lp.xy, mix(0.995, 0.965, wear));
+      n = normalize(n + vec3(sc.yz * 0.16 * sc.x * wear, 0.0));
+      rough = mix(rough, 0.24, sc.x * wear * 0.5);
+      vec2 dg;
+      float dn = dings(lp.xy, dg);
+      n = normalize(n + vec3(dg * 0.28 * wear, 0.0));
+      float rub = wear * 0.45 * smoothstep(0.55, 0.95, c.r);
+      frost *= 1.0 - rub;
+      rough = mix(rough, 0.13, rub);
+      ao *= 1.0 - wear * (0.24 * cav + 0.04 * dn);
+    }
   } else if (r < RB && abs(lp.z) < HT + 0.002) {
     n = normalize(vec3(-radial * 0.014, sz * 0.025));
     rough = 0.07;
@@ -334,6 +395,13 @@ void main() {
     rough = 0.2;
   }
 
+  float rimWear = r >= RB ? (lp.z >= 0.0 ? max(uWear, uWearB * 0.7) : max(uWearB, uWear)) : 0.0;
+  if (rimWear > 0.0) {
+    // (and the rim softened, a knock or two, more where the coin is more worn)
+    float nk = vnoise(vec2(atan(lp.y, lp.x) * 30.0, lp.z * 40.0));
+    n = normalize(n + vec3(radial * (nk - 0.5) * 0.2 * rimWear, 0.0));
+    rough = clamp(rough + rimWear * 0.08, 0.0, 0.6);
+  }
   vec3 N = normalize(uRot * n);
   vec3 V = normalize(cameraPosition - vWorld);
   vec3 F0 = uMetal;
@@ -360,6 +428,9 @@ void main() {
   vec3 scatter = F0 * 0.97 * frost * NoL;
   col += (spec * NoL + scatter) * atten * vec3(1.0, 0.86, 0.68) * ao;
   col *= 1.0 - uDim * uMode * 0.6;
+  // (a worn coin's faint toning)
+  float tone = lp.z >= 0.0 ? uWear : uWearB;
+  col *= mix(vec3(1.0), vec3(0.93, 0.905, 0.87), tone * 0.5);
 
   col = 1.0 - exp(-col * 1.15);
   gl_FragColor = vec4(pow(col, vec3(1.0 / 2.2)), 1.0);
@@ -557,6 +628,10 @@ export function coinOf(p, answers = p.answers) {
     look: p.look || {},
     photo: p.photo || null,
     metal: p.metal || 'silver',
+    // (how worn: the founders' a little; js/firm.js FOUNDERS)
+    wear: p.wear || 0,
+    // (and its back: the team's, who they were before, worn; js/team.js)
+    wearBack: p.wearBack ?? p.wear ?? 0,
     // a coin struck for a page of its own (the About page's founders) can say other words
     legend: p.legend || '',
     backTop: p.backTop || '',
@@ -575,7 +650,7 @@ export function coinGeometry() {
 }
 
 // Many coins can share one Ink and Light, one lamp switch and one room: pass those uniforms in.
-export function coinMaterial({ front, back, metal = 'silver', size = 2048, shared = {} }) {
+export function coinMaterial({ front, back, metal = 'silver', size = 2048, shared = {}, wear = 0, wearBack = 0 }) {
   return new THREE.ShaderMaterial({
     vertexShader: COIN_VERT,
     fragmentShader: COIN_FRAG,
@@ -592,6 +667,8 @@ export function coinMaterial({ front, back, metal = 'silver', size = 2048, share
       uTexel: { value: 1 / size },
       uMetal: { value: METAL[metal] || METAL.silver },
       uDim: { value: 0 },
+      uWear: { value: wear },
+      uWearB: { value: wearBack },
     },
   });
 }
@@ -888,6 +965,8 @@ export function createCoin(canvas, { person, answers, reduced = false, size = 20
   async function setPerson(p, ans) {
     data = coinOf(p, ans);
     U.uMetal.value = METAL[data.metal] || METAL.silver;
+    if (U.uWear) U.uWear.value = data.wear || 0;
+    if (U.uWearB) U.uWearB.value = data.wearBack || 0;
     await baker.bake(data, { size: SIZE, micro: true, front: maps.front, back: maps.back });
     side = 0;
     onReady();
