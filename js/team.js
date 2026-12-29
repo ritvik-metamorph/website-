@@ -39,15 +39,19 @@ const isNarrow = () => innerWidth <= innerHeight || (innerWidth < 900 && innerHe
 // shallow arc that cradles them, lowest under the founders. The advisory board repeats the arc,
 // gentler. (On a phone the stylesheet stacks them instead.)
 const arc = (x, top, dip) => top + dip * (1 - ((x - 0.5) / 0.4) ** 2);
+// (25 Nov; the user: "just keep 2 founder coins, then 2 team members, and 2 advisory") six coins: the founders as a pair,
+// high in the middle, the two of the team lower and wider on either side of them, the two advisers a pair of their own
+const TEAM_N = 2, ADV_N = 2;
 const CREW = ['kabir-malhotra', 'meher-kapoor', 'vihaan-arora', 'tara-sood', 'reyansh-gill', 'anaya-dhillon'];
 const SPOT = {
   'aarav-khanna': [0.385, 0.33], 'naina-bedi': [0.615, 0.33],
-  ...Object.fromEntries(CREW.map((slug, k) => { const x = 0.1 + k * 0.16; return [slug, [x, arc(x, 0.66, 0.1)]]; })),
+  'kabir-malhotra': [0.19, 0.64], 'meher-kapoor': [0.81, 0.64],
 };
-const ADV_SPOT = [0.16, 0.39, 0.61, 0.84].map((x) => [x, arc(x, 0.47, 0.07)]);
+const ADV_SPOT = [0.36, 0.64].map((x) => [x, 0.47]);
 const FOUNDER_SPOT = [SPOT['aarav-khanna'], SPOT['naina-bedi']];
 
 const FOV = 20;
+const HT_C = 0.08;     // the coin's half thickness, of its radius (HT in js/coin.js): its back face is that far under its middle
 const LAMP_H = 200;   // how high the lamp is held over the coins, in px
 const REACH = 560;    // the lamp's reach, in px (its falloff was tuned on a coin this size up close)
 const GROUND = -170;  // the wall behind the coins, in px
@@ -55,6 +59,8 @@ const SEG = 40;       // segments per thread
 const MAX_T = 48;
 // (23 Nov) the founders' coins are tossed in (see toss() below); ?toss=off has them turn in as the others do
 const TOSS = !/[?&]toss=off/.test(location.search);
+// (26 Nov, later; the user: "remove the 3d flip") a click opens a coin at once; ?coin=flip keeps the flip of 25 Nov before it
+const FLIP = /[?&]coin=flip/.test(location.search);
 
 // ---------------------------------------------------------------- shaders: shadows and threads
 
@@ -62,18 +68,26 @@ const WORLD_VERT = /* glsl */ `
 varying vec3 vWorld;
 void main() { vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 
-// each coin's shadow on the wall: soft from the softbox in Ink, thrown long from the lamp in Light
+// each coin's shadow. In Ink (25 Nov) on the table the coin lies on: a dark contact shadow where it touches, gone as soon as
+// it is off the table, and the soft shadow it casts from the softbox (up and to the left), further off, larger, softer and
+// fainter the higher it is (uInk its place and size, uInkS its softness and strength; uCon, uConA the contact). In Light,
+// thrown long on the wall from the lamp.
 const SHADOW_FRAG = /* glsl */ `
 precision highp float;
 varying vec3 vWorld;
 uniform vec3 uInk;
+uniform vec2 uInkS;
+uniform vec3 uCon;
+uniform float uConA;
 uniform vec3 uLit;
 uniform float uMode;
 uniform float uLampOn;
 uniform float uFade;
-float disc(vec3 c, float soft) { float d = length(vWorld.xy - c.xy) / c.z; return 1.0 - smoothstep(1.0 - soft, 1.0 + soft, d); }
+float disc(vec3 c, float soft) { float d = length(vWorld.xy - c.xy) / max(c.z, 1e-3); return 1.0 - smoothstep(1.0 - soft, 1.0 + soft, d); }
 void main() {
-  float a = disc(uInk, 0.5) * 0.11 * (1.0 - uMode) + disc(uLit, 0.4) * 0.55 * uMode * uLampOn;
+  float thrown = disc(uInk, uInkS.x) * uInkS.y, touch = disc(uCon, 0.07) * uConA;
+  float ink = 1.0 - (1.0 - thrown) * (1.0 - touch);
+  float a = ink * (1.0 - uMode) + disc(uLit, 0.4) * 0.55 * uMode * uLampOn;
   gl_FragColor = vec4(0.0, 0.0, 0.0, a * uFade);
 }`;
 
@@ -138,7 +152,8 @@ void main() {
 export function setupTeam({ lenis, register, reduced, isTouch, local, crew = false, one = false, founders = null }) {
   const section = $('#team');
   if (!section) return;
-  const CREW_PEOPLE = founders ? [...founders.map((f) => ({ ...f, founder: true })), ...PEOPLE.filter((p) => !p.founder)] : crew ? PEOPLE.filter((p) => !p.founder) : PEOPLE;
+  const TEAM = PEOPLE.filter((p) => !p.founder).slice(0, TEAM_N);
+  const CREW_PEOPLE = founders ? [...founders.map((f) => ({ ...f, founder: true })), ...TEAM] : crew ? TEAM : [...PEOPLE.filter((p) => p.founder), ...TEAM];
   if (founders) crew = false;
   const spotOf = (slug) => { const f = founders ? founders.findIndex((q) => q.slug === slug) : -1; if (f >= 0) return FOUNDER_SPOT[f] || [0.5, 0.33]; if (crew) { const k = CREW.indexOf(slug); if (k >= 0) { const x = 0.1 + k * 0.16; return [x, arc(x, 0.36, 0.14)]; } } return SPOT[slug] || [0.5, 0.5]; };
   if (crew) section.classList.add('is-crew');
@@ -156,7 +171,7 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     // (24 Nov) the team's coins: new on the front, as they start with Metamorph; worn on the back, who they were before,
     // the work already behind them (the founders' are worn all over: js/firm.js)
     ...CREW_PEOPLE.map((p) => ({ p: p.founder ? p : { ...p, wearBack: 0.85 }, kind: p.founder ? 'founder' : 'crew', discs: p.disciplines || [], answers: p.answers })),
-    ...ADVISORS.map((p) => ({ p: { ...p, metal: 'bronze', wearBack: 0.85 }, kind: 'advisor', discs: [], answers: [] })),
+    ...ADVISORS.slice(0, ADV_N).map((p) => ({ p: { ...p, metal: 'bronze', wearBack: 0.85 }, kind: 'advisor', discs: [], answers: [] })),
   ];
   people.forEach((P, i) => {
     P.i = i;
@@ -240,16 +255,23 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     P.hold = new THREE.Group();
     P.hold.add(P.mesh);
     scene.add(P.hold);
-    P.shadowU = { uInk: { value: new THREE.Vector3() }, uLit: { value: new THREE.Vector3() }, uMode: shared.uMode, uLampOn: shared.uLampOn, uFade: fade };
+    P.shadowU = { uInk: { value: new THREE.Vector3() }, uInkS: { value: new THREE.Vector2(0.1, 0.24) }, uCon: { value: new THREE.Vector3() }, uConA: { value: 0 }, uLit: { value: new THREE.Vector3() }, uMode: shared.uMode, uLampOn: shared.uLampOn, uFade: fade };
     P.shadow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ vertexShader: WORLD_VERT, fragmentShader: SHADOW_FRAG, uniforms: P.shadowU, transparent: true, depthWrite: false }));
     P.shadow.visible = false;
     scene.add(P.shadow);
     // each turns at its own pace, so the room never moves in step
     P.phase = (P.i * 2.399) % (Math.PI * 2);
-    P.st = { enter: reduced ? 1 : 0, hover: 0, over: false, dim: 0, hang: 0, lift: 0, bob: 0, yaw: 0, pitch: 0, hidden: false };
-    // (the coin that is tossed in: unseen till its toss)
-    P.tossy = TOSS && !reduced && P.kind === 'founder';
+    // (h, v: its height over the table and how fast that changes; rat, rph: the rattle on its rim when it comes down)
+    P.st = { enter: reduced ? 1 : 0, hover: 0, over: false, dim: 0, hang: 0, lift: 0, bob: 0, yaw: 0, pitch: 0, hidden: false, h: 0, v: 0, rat: 0, rph: 0 };
+    // (26 Nov, the coin alive under the pointer: held, is it up; kb, keyboard focus on it; lx, ly its lean, the way its face
+    // looks, in radians, and vlx, vly how fast that changes; fz its face turned about its own middle; ox, oy how far it is
+    // drawn off its place toward the pointer, in px)
+    Object.assign(P.st, { held: false, kb: false, lx: 0, ly: 0, vlx: 0, vly: 0, fz: 0, ox: 0, oy: 0 });
+    // (the coin that is rolled in: unseen till its roll; since 25 Nov every coin is, all six lying on the one table)
+    P.tossy = TOSS && !reduced;
     P.shadowK = 1;
+    // (its shadow on the table, coming in when the coin up close is put back: letGo)
+    P.shadowIn = 1;
   });
 
   // threads, as one ribbon mesh
@@ -308,6 +330,9 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
       P.rx = r.left + r.width / 2;
       P.ry = r.top + r.height / 2 - top;
       P.r = r.width / 2;
+      // (26 Nov) the coin's button with its name, where the pointer brings the coin up (from the section's top)
+      const bs = [P.btn, ...P.btn.children].map((e) => e.getBoundingClientRect()).filter((b) => b.width > 0 && b.height > 0);
+      P.box = [Math.min(...bs.map((b) => b.left)), Math.min(...bs.map((b) => b.top)) - top, Math.max(...bs.map((b) => b.right)), Math.max(...bs.map((b) => b.bottom)) - top];
     });
     useBand = getComputedStyle(band).display !== 'none';
     threads.forEach((th) => {
@@ -350,10 +375,11 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     group.forEach((P, k) => {
       // (the founders tossed in, Ritvik first and Gurleen a moment after: on a laptop from the left and from the right,
       // curving left and right; on a phone, where they stand one under the other, from above)
+      // (25 Nov: all six, one after another in their group, the first from the left, the next from the right)
       if (P.tossy) {
-        const f = founders ? founders.findIndex((q) => q.slug === P.p.slug) : 0, narrow = isNarrow();
+        const f = k % 2, narrow = isNarrow();
         P.st.enter = 1;
-        P.toss = { t0: performance.now() / 1000 + 0.1 + f * 0.7, sg: f ? -1 : 1, dir: narrow ? [f ? -0.12 : 0.12, -1] : [f ? -1 : 1, -0.08] };
+        P.toss = { t0: performance.now() / 1000 + 0.1 + k * 0.7, sg: f ? -1 : 1, dir: narrow ? [f ? -0.12 : 0.12, -1] : [f ? -1 : 1, -0.08] };
         return;
       }
       gsap.to(P.st, { enter: 1, duration: 1.6, ease: 'power3.out', delay: first ? (P.kind === 'founder' ? 0 : 0.25 + k * 0.08) : k * 0.1 });
@@ -375,7 +401,14 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     if (e.pointerType === 'touch' && !touching) return;
     mx = e.clientX; my = e.clientY;
     pointerIn = true;
+    // (26 Nov: a coin brought up by the keyboard is the pointer's again once the mouse moves)
+    if (e.pointerType !== 'touch') { keyed = false; people.forEach((P) => { P.st.kb = false; }); }
   }, { passive: true });
+  // (whether the last thing used was a key: only then does focus bring a coin up; the browser counts focus given back by
+  // a script after a click on Close as the keyboard's)
+  let keyed = false;
+  addEventListener('keydown', () => { keyed = true; }, { capture: true, passive: true });
+  addEventListener('pointerdown', () => { keyed = false; }, { capture: true, passive: true });
   addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { touching = true; mx = e.clientX; my = e.clientY; } }, { passive: true });
   addEventListener('pointerup', () => { touching = false; }, { passive: true });
   document.addEventListener('pointerleave', () => { pointerIn = false; });
@@ -399,13 +432,38 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     }
     caption.textContent = line || 'Follow a thread to see who it holds. Open any coin.';
   }
+  // (25 Nov, later; the user: on hover "a message attached to the cursor… something witty… 2-3 words… click on it", and a
+  // click flips the coin a whole turn before it opens) the few words beside the pointer while it is over a coin
+  const say = el('p', 'coin-say');
+  say.setAttribute('aria-hidden', 'true');
+  say.innerHTML = 'Heads or <em>tales?</em>';
+  document.body.append(say);
+  const sayAt = (e) => { say.style.transform = `translate3d(${Math.round(e.clientX + 18)}px, ${Math.round(e.clientY + 20)}px, 0)`; };
+  const hideSay = () => say.classList.remove('is-on');
   people.forEach((P) => {
-    P.btn.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { P.st.over = true; setFocus({ P }); prebake(P); } });
-    P.btn.addEventListener('pointerleave', () => { P.st.over = false; if (focus?.P === P) setFocus(null); });
-    P.btn.addEventListener('focus', () => { P.st.over = true; setFocus({ P }); });
-    P.btn.addEventListener('blur', () => { P.st.over = false; if (focus?.P === P) setFocus(null); });
-    P.btn.addEventListener('click', () => open(P.i));
+    P.btn.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { P.st.over = true; setFocus({ P }); prebake(P); sayAt(e); if (!P.flip && openI === null) say.classList.add('is-on'); } });
+    P.btn.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') sayAt(e); });
+    P.btn.addEventListener('pointerleave', () => { P.st.over = false; hideSay(); if (focus?.P === P) setFocus(null); });
+    // (keyboard focus brings it up too; a click's focus does not, so a coin never stays up once the pointer has gone)
+    P.btn.addEventListener('focus', () => { P.st.kb = keyed && P.btn.matches(':focus-visible'); setFocus({ P }); });
+    P.btn.addEventListener('blur', () => { P.st.kb = false; if (focus?.P === P) setFocus(null); });
+    P.btn.addEventListener('click', () => flipThenOpen(P));
   });
+  // a click: the coin opens (the coin up close comes out of it, its front to you). With ?coin=flip (25 Nov to 26 Nov) it is
+  // first flicked up off the table, turns once end over end and lands face up again, with a small bounce; straight open
+  // even then while it is still rolling in, or with less motion asked for.
+  function flipThenOpen(P) {
+    hideSay();
+    if (openI !== null) { open(P.i); return; }
+    if (!FLIP) { open(P.i); return; }
+    if (P.flip) return;
+    if (reduced || !renderer || P.toss || P.tossy || !P.mesh.visible) { open(P.i); return; }
+    P.flip = { t0: performance.now() / 1000, done: () => open(P.i) };
+    // (26 Nov) a coin is clicked while it is held up: the flick starts from there, its height, lean and place
+    const s = P.st;
+    if (s.h > 0.5 || P.drop) Object.assign(P.flip, { h0: s.h, q0: P.mesh.quaternion.clone(), ox: s.ox, oy: s.oy });
+    P.drop = null;
+  }
   discs.forEach((d) => {
     discEls[d].addEventListener('pointerenter', () => setFocus({ d }));
     discEls[d].addEventListener('pointerleave', () => { if (focus?.d === d) setFocus(null); });
@@ -485,7 +543,7 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
   // ---------------------------------------------------------------- the coin up close
 
   let viewCoin = null, viewFor = -1, openI = null, from = null;
-  const vs = { p: 0 };
+  const vs = { p: 0, fall: null };
   const panel = $('.cv-panel', view);
   const cvStage = $('.cv-stage', view);
   const cvHint = $('.cv-hint', view);
@@ -555,10 +613,43 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
   }
 
   // where the coin floats now, on screen
-  const screenOf = (P) => {
-    const top = section.getBoundingClientRect().top;
-    return { cx: P.rx, cy: P.ry + top - P.st.bob, r: P.r * (1 + P.st.lift * 0.0008) };
+  // (26 Nov, later: as the team's camera sees it, at its height h over the table and drawn off its place by ox, oy, so the
+  // coin up close leaves from, and comes back to, exactly where the coin on the table is drawn)
+  const screenOf = (P, h = P.st.lift) => {
+    const top = section.getBoundingClientRect().top, s = P.st;
+    const D = camera.position.z, k = D / Math.max(1, D - h);
+    const x = P.rx + s.ox, y = P.ry + top - s.bob - s.oy;
+    return { cx: W / 2 + (x - W / 2) * k, cy: H / 2 + (y - H / 2) * k, r: P.r * k };
   };
+  // (26 Nov, later; the user: "when we close the main detailed coin, then the coin should fall like the bounce thing only
+  // making the scene complete") closed, the coin up close is put back over its place, half its radius up, and let go: it
+  // falls with the tilt it was held at, strikes its rim, and lands as every coin here lands (dropPlan); its shadow comes in
+  // on the table as it is let go
+  const dropFrom = (P) => Math.min(60, P.r * 0.5);
+  // (the coin up close's tilt, as a lean for the coin on the table at height h: capped so its low edge clears the table)
+  const leanOf = (P, h) => {
+    const n = viewCoin.G.uCoinN.value;
+    const th = Math.min(Math.acos(clamp(n.z, -1, 1)), Math.asin(clamp(h / P.r, 0, 0.9)) * 0.85), ph = Math.atan2(n.y, n.x);
+    return [th * Math.cos(ph), th * Math.sin(ph)];
+  };
+  // (v: how fast it is already falling when the coin on the table takes over; its shadow is already on the table then)
+  function letGo(P, h0, v = 0) {
+    const s = P.st, [lx, ly] = leanOf(P, h0);
+    rest(s);
+    Object.assign(s, { h: h0, v: -v, lx, ly });
+    P.drop = { t0: performance.now() / 1000, plan: dropPlan(P, s) };
+    if (!v) P.shadowIn = 0;
+  }
+  // (27 Nov; the user: "is it possible to eliminate the pause of coin fall when we click close") the return is one fall,
+  // no stop over its place: it reaches the table at speed and goes straight into its landing. Then ("can it be the same
+  // path in which it comes in detail instead of this flowing thing") it comes back along the very path it opened on, its
+  // place and size changing together (a straight line, as the open's, reversed), at a pace that gathers like a fall
+  // (fallEase: a little push, PUSH, so it is moving from the first frame, then faster and faster into the table). The
+  // coin up close is read as a coin over the table as high as its size says to the team's camera (h = D (1 - P.r / r)),
+  // so the coin on the table takes over at that height and speed, and its shadow comes in under it over the last of the
+  // way. F: { P, h, hs, h0, T, cx, cy }.
+  const FALL_T = 0.75, PUSH = 0.25, SHADOW_IN = 0.8; // (the shadow comes in from 80% of the way down: higher, it is a haze)
+  const fallEase = (u) => PUSH * u + (1 - PUSH) * u * u;
   // where it is held, up close
   const heldAt = () => {
     const r = cvStage.getBoundingClientRect();
@@ -600,17 +691,29 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
   function close({ fromHistory = false } = {}) {
     if (openI === null) return;
     const P = people[openI];
-    from = screenOf(P);
+    const fall = !reduced && !!viewCoin && !P.tossy, h0 = fall ? dropFrom(P) : 0;
+    from = screenOf(P, h0);
+    // (the height the coin up close stands for: r = P.r D / (D - h), so h = D (1 - P.r / r))
+    const hs = fall ? camera.position.z * (1 - P.r / heldAt().r) : 0;
+    const F = fall && hs > h0 * 1.5 ? { P, h: hs, hs, h0, T: FALL_T } : null;
+    gsap.killTweensOf(vs);
+    vs.fall = F;
+    const back = reduced ? 0.01 : F ? F.T : 0.9;
     view.classList.remove('is-on');
     // back to its face, and back to where it floats
     if (viewCoin) {
       const rot = viewCoin.rot;
-      gsap.to(viewCoin.state, { rot: Math.round(rot / (Math.PI * 2)) * Math.PI * 2 + P.st.yaw, duration: reduced ? 0.01 : 0.9, ease: 'power3.inOut' });
+      gsap.to(viewCoin.state, { rot: Math.round(rot / (Math.PI * 2)) * Math.PI * 2 + P.st.yaw, duration: back, ease: F ? 'power2.inOut' : 'power3.inOut' });
     }
-    gsap.killTweensOf(vs);
+    // (along the open's own line: vs.p from 1 to 0, eased as fallEase)
     gsap.to(vs, {
-      p: 0, duration: reduced ? 0.01 : 0.9, ease: 'power3.inOut',
+      p: 0, duration: back, ease: F ? fallEase : 'power3.inOut',
       onComplete: () => {
+        // (how fast it is coming down as it reaches h0: the size's pace at the end of fallEase, (2 - PUSH) / T of the way a
+        // second, as height: dh = D P.r / r^2 dr)
+        const v = F ? Math.min(9000, ((camera.position.z * P.r) / (from.r * from.r)) * ((heldAt().r - from.r) * (2 - PUSH)) / F.T) : 0;
+        if (fall) letGo(P, h0, v);
+        vs.fall = null;
         P.st.hidden = false;
         P.btn.classList.remove('is-away');
         view.hidden = true;
@@ -751,16 +854,27 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
       const sl = Math.min(t, 0.3), drift = vE * (sl - (sl * sl) / 0.6);
       push(cx0 + dx * drift, cy0 + dy * drift, r * Math.sin(theta), ph, theta, -ph + up + beta0 * (1 - 0.6 * ease(Math.min(1, t / (Tw + Tt)))));
     }
-    // ---- flat, it bounces: each leap a little under half the height of the last (metal on a hard top), quicker each time;
-    // each time it comes down on one side of its rim first and slaps flat (a rock, the side changing), skitters a little
-    // across the table, and its face turns a little one way and back; the portrait ends the right way up
+    // ---- flat, it bounces (settle, below, shared with the drop after a hover)
     const land = S[S.length - 1];
-    let bx = land[0], by = land[1];
-    const g = 3800, hops = [46, 20, 8, 3.2, 1.2];
-    const face0 = beta0 * 0.4;
+    settle(S, r, { bx: land[0], by: land[1], ph, up, face0: beta0 * 0.4, sg });
+    // all of it moved so that where it comes to rest is the coin's own place
+    const fx = S[S.length - 1][0], fy = S[S.length - 1][1];
+    S.forEach((s) => { s[0] -= fx; s[1] -= fy; });
+    return { S, r, done: S.length / HZ };
+  }
+  // a coin flat on the table, landing: each leap a little under half the height of the last (metal on a hard top), quicker
+  // each time; each time it comes down on one side of its rim first and slaps flat (a rock, the side changing), skitters a
+  // little across the table, and its face turns a little one way and back (face0, the turn it lands with, dying away);
+  // then a last rattle on its rim, dying out, before it lies still, the portrait the right way up (up: a whole turn).
+  // Samples pushed onto S, HZ a second, from (bx, by); returns where the rattle begins. The rolled-in coins land with the
+  // whole of it (HOPS); a coin dropped after the pointer has let it go, with leaps sized to its fall (dropPlan).
+  const HOPS = [46, 20, 8, 3.2, 1.2], G_HOP = 3800;
+  function settle(S, r, { bx, by, ph, up, face0, sg, hops = HOPS, rock0 = 0.42, skit = 1.3, rattle = 0.035 }) {
+    const dt = 1 / HZ, g = G_HOP;
+    const push = (x, y, z, phi, theta, psi) => S.push([x, y, z, phi, theta, psi]);
     hops.forEach((h, n) => {
-      const T = 2 * Math.sqrt((2 * h) / g), rock = 0.42 * 0.5 ** n, ax = hashOf(n * 3.7 + sg) * Math.PI * 2;
-      const sk = (6 - n) * 1.3, sx = Math.cos(ax + 1.3), sy = Math.sin(ax + 1.3);
+      const T = 2 * Math.sqrt((2 * h) / g), rock = rock0 * 0.5 ** n, ax = hashOf(n * 3.7 + sg) * Math.PI * 2;
+      const sk = (6 - n) * skit, sx = Math.cos(ax + 1.3), sy = Math.sin(ax + 1.3);
       const spin0 = face0 * 0.5 ** n * (n % 2 ? -1 : 1), spin1 = face0 * 0.5 ** (n + 1) * (n % 2 ? 1 : -1);
       for (let t = 0; t < T; t += dt) {
         const u = t / T;
@@ -771,19 +885,74 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
       }
       bx += sx * sk; by += sy * sk;
     });
-    // ---- and a last rattle on its rim, dying out, before it lies still
-    const Tr = 0.32;
+    const at = S.length, Tr = 0.32;
     for (let t = 0; t < Tr; t += dt) {
-      const u = t / Tr, theta = 0.035 * (1 - u) ** 2;
+      const u = t / Tr, theta = rattle * (1 - u) ** 2;
       ph += (18 + 50 * u) * dt;
       push(bx, by, r * Math.sin(theta), ph, theta, -ph + up);
     }
-    // all of it moved so that where it comes to rest is the coin's own place
+    return at;
+  }
+  // the drop (26 Nov; the user: "if the cursor gets away then the coins falls back with proper bouncing physics on the
+  // ground"): let go, the coin falls under gravity as it was held, leaning, its face a little turned, till its low rim
+  // strikes the table; it slaps down flat about that rim, then lands as the rolled-in coins do (settle), its first leap a
+  // little under half its fall, drifting back to its own place on the way. From its state s (h its height, v how fast it
+  // rises, lx, ly its lean, fz its face, ox, oy off its place); samples as tossPlan's, from its place.
+  function dropPlan(P, s) {
+    const r = P.r, dt = 1 / HZ, g = G_HOP, S = [];
+    const push = (x, y, z, phi, theta, psi) => S.push([x, y, z, phi, theta, psi]);
+    const th0 = Math.hypot(s.lx, s.ly), ph0 = Math.atan2(s.ly, s.lx), f0 = s.fz;
+    let z = s.h, v = s.v;
+    const zs = r * Math.sin(th0);
+    while (z > zs) { push(0, 0, z, ph0, th0, -ph0 + f0); v -= g * dt; z += v * dt; }
+    // (27 Nov: the slap is as quick as it arrives: a coin that comes down fast, as one let go from close up, pivots flat
+    // about its rim at once instead of pausing on it; it starts turning flat from the first moment and gathers pace)
+    const Ts = clamp(Math.min(0.025 + th0 * 0.3, (1.5 * zs) / Math.max(1, -v)), 0.012, 0.08);
+    for (let t = 0; t < Ts; t += dt) { const u = t / Ts, theta = th0 * (1 - 0.5 * u - 0.5 * u * u); push(0, 0, r * Math.sin(theta), ph0, theta, -ph0 + f0); }
+    const k = Math.max(0, s.h + Math.max(0, s.v) ** 2 / (2 * g)) / 100;
+    P.drops = (P.drops || 0) + 1;
+    // (the rock sized to the leap, its rim lifted about a third of it: a small drop does not rear up on its rim)
+    const hops = HOPS.map((h) => h * k).filter((h) => h >= 0.45);
+    const at = settle(S, r, {
+      bx: 0, by: 0, ph: ph0, up: 0, face0: f0, sg: P.i * 1.618 + P.drops * 0.731, hops,
+      rock0: Math.asin(clamp((0.3 * (hops[0] || 0)) / r, 0, 0.4)), skit: 1.3 * clamp(k * 1.5, 0.2, 1), rattle: 0.035 * clamp(k * 2.5, 0.35, 1),
+    });
+    // from where the pointer drew it to its own place, by the time it rattles
     const fx = S[S.length - 1][0], fy = S[S.length - 1][1];
-    S.forEach((s) => { s[0] -= fx; s[1] -= fy; });
+    S.forEach((p, i) => { const w = ease(Math.min(1, i / Math.max(1, at))); p[0] += s.ox * (1 - w) - fx * w; p[1] += s.oy * (1 - w) - fy * w; });
     return { S, r, done: S.length / HZ };
   }
-  const tv = new THREE.Vector3();
+  const tv = new THREE.Vector3(), tn = new THREE.Vector3(), tq = new THREE.Quaternion(), tq2 = new THREE.Quaternion();
+  // the flip (25 Nov, later): up as a flicked coin goes, a little over its own size, and down under gravity (a parabola,
+  // 0.66 s), turning one whole turn end over end on the way, slowly at first so its edge never dips into the table; then
+  // a small bounce with a rock on its rim; the shadow follows from its pose as for everything else
+  const FLIP_T = 0.66, BOUNCE_T = 0.17;
+  function flipAt(P, t) {
+    const F = P.flip, e = t - F.t0, hp = Math.max(70, P.r * 1.15);
+    let z = 0, ang = 0, rock = 0;
+    if (e < FLIP_T) {
+      const u = Math.max(0, e) / FLIP_T;
+      // (26 Nov: from the height it was held at, when it was up)
+      z = 4 * hp * u * (1 - u) + (F.h0 || 0) * (1 - u) * (1 - u);
+      ang = 2 * Math.PI * (u - Math.sin(2 * Math.PI * u) / (2 * Math.PI));
+    } else if (e < FLIP_T + BOUNCE_T) {
+      const u = (e - FLIP_T) / BOUNCE_T;
+      z = 4 * P.r * 0.07 * u * (1 - u);
+      rock = 0.06 * Math.sin(u * Math.PI * 3) * (1 - u);
+    } else { P.flip = null; F.done(); return; }
+    P.hold.position.z = z;
+    P.hold.rotation.set(ang + rock, 0, 0);
+    P.mesh.rotation.set(0, rock * 0.6, 0);
+    // (26 Nov) and from the pose it was held in: its lean and its place eased into the flick's over its first moment
+    if (F.q0 && e < FLIP_FROM) {
+      const w = ease(clamp(e / FLIP_FROM, 0, 1));
+      qF.setFromEuler(P.hold.rotation).multiply(P.mesh.quaternion);
+      P.hold.rotation.set(0, 0, 0);
+      P.mesh.quaternion.copy(F.q0).slerp(qF, w);
+      P.hold.position.x += F.ox * (1 - w); P.hold.position.y += F.oy * (1 - w);
+    }
+  }
+  const qF = new THREE.Quaternion(), FLIP_FROM = 0.2;
   function toss(P, cx, cy, t) {
     // (T.at, set by hand on localhost through __team.people, holds it at a moment, for looking at)
     const T = P.toss, e = T.at ?? t - T.t0;
@@ -810,6 +979,63 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     P.hold.visible = !P.st.hidden;
   }
 
+  // ---------------------------------------------------------------- the coin alive under the pointer (26 Nov)
+  // Pointed at (or reached by the keyboard), a coin lying on the table comes alive: it is drawn up off it (a little under a
+  // quarter of its radius; less for the small coins) and held there, breathing a pixel up and down, its lean drifting a
+  // little round; it leans toward where the pointer is on it, the side under the pointer dipping as if pressed, and sways
+  // after it when it moves (a spring a little under damped); its face turns a touch, and it is drawn a few px toward the
+  // pointer. Never so far that its low edge would touch the table. Let go, it drops (dropPlan) and lies still. With less
+  // motion asked for it is only drawn up and set down, eased, with no lean and no bounce. Never while it rolls in, flips or
+  // is open; on a touch screen never (a tap flips and opens it).
+  const qL = new THREE.Quaternion();
+  const LEAN = 0.15, KH = 60, CH = 2 * 0.8 * Math.sqrt(KH), KL = 48, CL = 2 * 0.42 * Math.sqrt(KL);
+  const liftOf = (P) => Math.min(30, 8 + 0.16 * P.r);
+  // (the pointer over its button or name, as measured; so a coin the page has scrolled away from under a still pointer is let go)
+  const pointed = (P, top) => { const b = P.box; return !!b && mx > b[0] - 6 && mx < b[2] + 6 && my > b[1] + top - 6 && my < b[3] + top + 6; };
+  const rest = (s) => Object.assign(s, { held: false, h: 0, v: 0, lx: 0, ly: 0, vlx: 0, vly: 0, fz: 0, ox: 0, oy: 0 });
+  function live(P, s, cx, cy, t, now, dt) {
+    if (s.hidden || P.flip) { P.drop = null; rest(s); return; }
+    const byPointer = s.over && !isTouch && pointerIn && pointed(P, cy - P.ry);
+    const hot = s.enter > 0.999 && openI === null && P.mesh.visible && (byPointer || s.kb);
+    if (hot) {
+      // (caught again as it falls: held from where it is)
+      P.drop = null;
+      s.held = true;
+      const up = liftOf(P);
+      if (reduced) { s.h = damp(s.h, up, 8, dt); s.v = 0; s.lx = s.ly = s.fz = s.ox = s.oy = 0; return; }
+      // where the pointer is on it: its middle 0, its rim 1, y up (from the keyboard, the middle)
+      let dx = 0, dy = 0;
+      if (byPointer) { dx = (mx - cx) / P.r; dy = (cy - my) / P.r; const l = Math.hypot(dx, dy); if (l > 1) { dx /= l; dy /= l; } }
+      const ph = P.phase;
+      const aim = up + Math.sin(t * 2.1 + ph) * 1.1;
+      s.v += (KH * (aim - s.h) - CH * s.v) * dt; s.h += s.v * dt;
+      const tx = dx * LEAN + Math.cos(t * 0.9 + ph) * 0.016, ty = dy * LEAN + Math.sin(t * 1.13 + ph) * 0.016;
+      s.vlx += (KL * (tx - s.lx) - CL * s.vlx) * dt; s.vly += (KL * (ty - s.ly) - CL * s.vly) * dt;
+      s.lx += s.vlx * dt; s.ly += s.vly * dt;
+      const tmax = Math.asin(clamp((Math.max(0, s.h) + HT_C * P.r * 0.4) / P.r, 0, 0.9)), tm = Math.hypot(s.lx, s.ly);
+      if (tm > tmax) { s.lx *= tmax / tm; s.ly *= tmax / tm; }
+      s.fz = damp(s.fz, dx * 0.06 + Math.sin(t * 0.6 + ph) * 0.03, 3, dt);
+      s.ox = damp(s.ox, dx * P.r * 0.035, 5, dt); s.oy = damp(s.oy, dy * P.r * 0.035, 5, dt);
+      return;
+    }
+    if (s.held || (!P.drop && !reduced && s.h > 0.01)) {
+      s.held = false;
+      if (!reduced) P.drop = { t0: now, plan: dropPlan(P, s) };
+    }
+    if (P.drop) { readDrop(P, s, now); return; }
+    if (reduced) { s.h = s.h < 0.05 ? 0 : damp(s.h, 0, 8, dt); s.v = 0; }
+  }
+  // the drop at its moment (P.drop.at, set by hand on localhost through __team.people, holds it there, for looking at)
+  function readDrop(P, s, now) {
+    const D = P.drop, pl = D.plan, S = pl.S, e = D.at ?? now - D.t0;
+    if (e >= pl.done) { P.drop = null; rest(s); return; }
+    const f = clamp(e * HZ, 0, S.length - 1.001), i = Math.floor(f), u = f - i, a = S[i], b = S[i + 1];
+    const m = (k) => a[k] + (b[k] - a[k]) * u;
+    const theta = m(4), phi = m(3);
+    s.ox = m(0); s.oy = m(1); s.h = m(2); s.v = (b[2] - a[2]) * HZ;
+    s.lx = theta * Math.cos(phi); s.ly = theta * Math.sin(phi); s.fz = wrap(phi + m(5)); s.vlx = s.vly = 0;
+  }
+
   function frame() {
     const now = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000);
@@ -819,11 +1045,14 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     const inView = rect.bottom > 0 && rect.top < H;
 
     // the coin up close follows its handover
+    // (falling back, vs.fall: on the same line as the open; the height its size stands for, for its shadow on the table)
     if (viewCoin && openI !== null || (viewCoin && vs.p > 0)) {
-      const a = from, b = heldAt();
+      const F = vs.fall, a = from, b = heldAt();
       const p = vs.p;
-      viewCoin.layout({ W, H, cx: lerp(a.cx, b.cx, p), cy: lerp(a.cy, b.cy, p), r: lerp(a.r, b.r, p) });
+      const cx = lerp(a.cx, b.cx, p), cy = lerp(a.cy, b.cy, p), r = lerp(a.r, b.r, p);
+      viewCoin.layout({ W, H, cx, cy, r });
       viewCoin.setGround(p);
+      if (F) Object.assign(F, { cx, cy, h: Math.max(F.h0, camera.position.z * (1 - F.P.r / r)) });
     }
     if (!renderer) return;
     const show = inView && vs.p < 0.999;
@@ -849,21 +1078,59 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
       // Ink: it floats, bobbing, turning a little toward you. Light: it hangs, twisting slowly on
       // its threads. Either way it faces you when you come to it.
       const drift = reduced ? 0 : 1;
-      s.bob = Math.sin(t * 0.55 + P.phase) * 4 * (1 - hang) * drift * (1 - s.hover);
+      // (25 Nov; the user: a coin that has rolled in and landed was "in air as it responds to hovering… fix the shadows
+      // and all") in Ink every coin lies on one table, as the rolled-in ones land: still, flat, no bob and no idle turn.
+      // Pointed at, it is drawn up off the table (about a third of its radius) and leans toward the pointer, never so far
+      // that its low edge would dip into the table; let go, it falls under gravity and comes down with a bounce or two and
+      // a rattle on its rim. In Light (the dark room) they hang on their threads as before.
+      const table = 1 - light;
+      s.bob = Math.sin(t * 0.55 + P.phase) * 4 * (1 - hang) * drift * (1 - s.hover) * (1 - table);
       const toward = clamp((mx - cx) / W, -0.6, 0.6) * (0.5 + s.hover * 0.6);
       const twist = Math.sin(t * 0.2 + P.phase) * 0.38 * hang;
-      const idle = Math.sin(t * 0.27 + P.phase) * 0.14 * (1 - hang);
-      s.yaw = lerp((idle + twist) * drift + toward * (1 - hang * 0.7), toward * 0.6, s.hover);
-      s.pitch = clamp((my - cy) / H, -0.6, 0.6) * 0.35 * (1 - hang) * (0.6 + s.hover);
-      s.lift = damp(s.lift, over * (narrow ? 0 : 26), 6, dt);
+      const idle = Math.sin(t * 0.27 + P.phase) * 0.14 * (1 - hang) * (1 - table);
+      let yaw = lerp((idle + twist) * drift + toward * (1 - hang * 0.7), toward * 0.6, s.hover);
+      let pitch = clamp((my - cy) / H, -0.6, 0.6) * 0.35 * (1 - hang) * (0.6 + s.hover);
+      const onTable = table > 0.5 && !P.toss && !P.tossy;
+      if (onTable) {
+        // (26 Nov; the user: "cursor hovers - they get life - if the cursor gets away then the coins falls back with proper
+        // bouncing physics on the ground, if someone clicks on it, then it should open just like it opens now") pointed at,
+        // the coin comes alive (live, below); let go, it drops and lands (dropPlan); clicked, it flips (flipAt). Its pose is
+        // set from s after the rest of the frame's placing.
+        live(P, s, cx, cy, t, now / 1000, dt);
+        yaw = 0; pitch = 0;
+        s.lift = s.h;
+      } else if (table > 0.5) s.lift = 0; // (rolling in: its height is the roll's, and it ends on the table, never lifted)
+      else s.lift = damp(s.lift, over * (narrow ? 0 : 26), 6, dt);
+      s.yaw = yaw; s.pitch = pitch;
       const edge = (1 - s.enter) * -1.45;
       P.hold.position.set(cx - W / 2, H / 2 - cy + s.bob, s.lift - (1 - s.enter) * 60);
       P.hold.scale.setScalar(P.r);
       P.hold.rotation.set(s.pitch, 0, 0);
       P.mesh.rotation.set(0, s.yaw + edge, 0);
+      if (onTable && !P.flip && s.enter > 0.999) {
+        // (on the table: its lean, its face and its place off its own, from live() or the drop)
+        P.hold.position.x += s.ox; P.hold.position.y += s.oy;
+        const th = Math.hypot(s.lx, s.ly), ph = Math.atan2(s.ly, s.lx);
+        P.mesh.quaternion.copy(pose(qL, ph, th, -ph + s.fz));
+      }
       P.hold.visible = !s.hidden;
       P.shadow.visible = !s.hidden && P.mesh.visible;
       P.mat.uniforms.uDim.value = s.dim;
+      if (P.shadowIn < 1) P.shadowIn = Math.min(1, P.shadowIn + dt / 0.2);
+      const F = vs.fall;
+      if (F && F.P === P && F.cx != null && viewCoin) {
+        // (falling back: the coin is the coin up close, but its shadow is on the table, under where it is, at its height,
+        // coming in over the last of the fall)
+        const k = camera.position.z / Math.max(1, camera.position.z - F.h), [lx, ly] = leanOf(P, F.h);
+        P.hold.position.set((F.cx - W / 2) / k, (H / 2 - F.cy) / k, F.h);
+        const th = Math.hypot(lx, ly), ph = Math.atan2(ly, lx);
+        P.hold.rotation.set(0, 0, 0);
+        P.mesh.quaternion.copy(pose(qL, ph, th, -ph));
+        // (by how far it has fallen, never by the clock, so a page that stalls never shows the shadow of a coin still high up)
+        P.shadowIn = smoothstep(SHADOW_IN, 1, (F.hs - F.h) / Math.max(1, F.hs - F.h0));
+        P.shadow.visible = P.mesh.visible;
+      }
+      if (P.flip) flipAt(P, now / 1000);
       if (P.toss) toss(P, cx, cy, now / 1000);
       else if (P.tossy) { P.hold.visible = false; P.shadow.visible = false; }
     });
@@ -872,16 +1139,33 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     people.forEach((P) => {
       if (!P.mesh.visible) return;
       placeLamp(P.mesh, lamp, P.r / REACH);
-      // shadows: offset down and to the right from the softbox; thrown away from the lamp
+      // shadows. Ink (25 Nov): on the table, the plane its back face rests on (HT_C of its radius under its middle).
+      // hc: the coin's middle over the table; th: how far it leans from flat; hb: its lowest point over the table. The
+      // cast shadow goes down and to the right of it by its height (the softbox is up and to the left, in front), grows,
+      // softens and fades as it rises; the contact shadow is there only while it touches. Light: thrown on the wall from
+      // the lamp, as before.
       const c = P.hold.position;
-      const gd = c.z - GROUND;
-      P.shadowU.uInk.value.set(c.x + gd * 0.16, c.y - gd * 0.32, P.r * 1.04 * P.shadowK);
+      tq.copy(P.mesh.quaternion).premultiply(tq2.setFromEuler(P.hold.rotation));
+      tn.set(0, 0, 1).applyQuaternion(tq);
+      const th = Math.acos(clamp(Math.abs(tn.z), 0, 1)), k = 0.35 + 0.65 * Math.cos(th);
+      const tableZ = -HT_C * P.r, hc = Math.max(0, c.z - tableZ);
+      const hb = Math.max(0, hc - P.r * Math.sin(th) - HT_C * P.r * Math.cos(th));
+      const ix = c.x + hc * 0.34, iy = c.y - hc * 0.58, ir = P.r * (1.0 + hc * 0.0035) * k;
+      // (26 Nov: its edge softens with the height as a softbox's shadow does, crisp just off the table and soft only once it
+      // is well up; before, a coin a quarter of its radius up already threw a broad halo, the "too much" of 25 Nov)
+      const soft = 0.06 + 0.9 * Math.pow(Math.min(1.5, hc / P.r), 1.5), str = 0.27 * (1 - 0.5 * smoothstep(0, P.r * 1.2, hc));
+      P.shadowU.uInk.value.set(ix, iy, ir);
+      P.shadowU.uInkS.value.set(Math.min(0.9, soft), str * P.shadowIn);
+      P.shadowU.uCon.value.set(c.x + hc * 0.08, c.y - hc * 0.14, P.r * 0.97 * k);
+      P.shadowU.uConA.value = 0.32 * (1 - smoothstep(0, P.r * 0.1, hb)) * P.shadowIn;
+      const wall = light > 0.5, zPlane = wall ? GROUND : tableZ - 0.6;
       const tt = (GROUND - LAMP_H) / (c.z - LAMP_H);
       const lx = lamp.x + (c.x - lamp.x) * tt, ly = lamp.y + (c.y - lamp.y) * tt;
       P.shadowU.uLit.value.set(lx, ly, P.r * tt * P.shadowK);
-      const minX = Math.min(c.x + gd * 0.16, lx) - P.r * tt * 1.6, maxX = Math.max(c.x + gd * 0.16, lx) + P.r * tt * 1.6;
-      const minY = Math.min(c.y - gd * 0.32, ly) - P.r * tt * 1.6, maxY = Math.max(c.y - gd * 0.32, ly) + P.r * tt * 1.6;
-      P.shadow.position.set((minX + maxX) / 2, (minY + maxY) / 2, GROUND);
+      const ex = ir * (1 + soft) + 4, el2 = P.r * tt * 1.6;
+      const minX = Math.min(ix - ex, c.x - P.r, wall ? lx - el2 : Infinity), maxX = Math.max(ix + ex, c.x + P.r, wall ? lx + el2 : -Infinity);
+      const minY = Math.min(iy - ex, c.y - P.r, wall ? ly - el2 : Infinity), maxY = Math.max(iy + ex, c.y + P.r, wall ? ly + el2 : -Infinity);
+      P.shadow.position.set((minX + maxX) / 2, (minY + maxY) / 2, zPlane);
       P.shadow.scale.set(maxX - minX, maxY - minY, 1);
     });
 
@@ -948,5 +1232,10 @@ export function setupTeam({ lenis, register, reduced, isTouch, local, crew = fal
     }
   }
 
-  if (local) window.__team = { people, threads, commit, revert, open, close, step, measure, shared, TU, get viewCoin() { return viewCoin; }, vs, get bakeQueue() { return bakeQueue; }, arrive, setFocus };
+  // (26 Nov) hover(i, dx, dy): the pointer put over coin i, dx, dy of its radius off its middle (y down), as a mouse would;
+  // leave(): the pointer taken off every coin; point(x, y): the pointer at a place on the screen
+  const point = (x, y) => { mx = x; my = y; pointerIn = true; };
+  const hover = (i, dx = 0, dy = 0) => { const P = people[i], top = section.getBoundingClientRect().top; point(P.rx + dx * P.r, P.ry + top + dy * P.r); people.forEach((Q) => { Q.st.over = Q === P; }); };
+  const leave = () => people.forEach((Q) => { Q.st.over = false; });
+  if (local) window.__team = { people, threads, commit, revert, open, close, step, measure, shared, TU, get viewCoin() { return viewCoin; }, vs, get bakeQueue() { return bakeQueue; }, arrive, setFocus, point, hover, leave, dropPlan, tossPlan, flipThenOpen };
 }

@@ -28,7 +28,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 // each version's pages (22 Nov: About and the team are under the hero on each home, one version; Services and Sectors
 // are one page each for everyone)
 const PAGES = {
-  light: { home: 'index.html', about: 'index.html#about', team: 'index.html#team', services: 'services.html', sectors: 'ink-sectors.html', creative: 'creative.html', investors: 'investors.html' },
+  light: { home: 'index.html', about: 'index.html#about', team: 'index.html#team', services: 'services.html', sectors: 'ink-sectors.html', creative: 'creative.html', investors: 'ink-investors.html' }, // (25 Nov: the white Corner for everyone)
   ink: { home: 'ink.html', about: 'ink.html#about', team: 'ink.html#team', services: 'services.html', sectors: 'ink-sectors.html', creative: 'creative.html', investors: 'ink-investors.html' },
 };
 // the places (copy for review; nothing in it is invented: the practice's thirty years, the founder's 48 sectors and the
@@ -327,7 +327,9 @@ export function setupMenu({ lenis, reduced, isTouch, local, setMode, savedMode, 
   // (it steps aside where the foot begins, which has its own way to talk, so it never sits on the foot's last line)
   const footNear = () => { const f = document.querySelector('.fm'); return !!f && f.getBoundingClientRect().top < innerHeight * 0.62; };
   const onScroll = (fn) => { let q = 0; fn(); addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; fn(); }); }, { passive: true }); addEventListener('resize', fn); };
-  const keepTalk = (a) => onScroll(() => { const away = footNear(); a.classList.toggle('is-away', away); a.tabIndex = away ? -1 : 0; });
+  // (26 Dec: and while the vision is read, on a phone, whose lines come down to where it sits; the nav's Talk to us stays)
+  const overWords = () => innerWidth <= innerHeight && [...document.querySelectorAll('.ika-vision')].some((v) => { const r = v.getBoundingClientRect(); return r.top < innerHeight - 40 && r.bottom > innerHeight - 110; });
+  const keepTalk = (a) => onScroll(() => { const away = footNear() || overWords(); a.classList.toggle('is-away', away); a.tabIndex = away ? -1 : 0; });
   if (vxMode === 'cta') { if (branded) keepTalk(vx = talkCta('Talk to us')); }
   else if (vxMode === 'talk' && branded) keepTalk(vx = talkCta('Have a word with us', '#consult'));
   else if (vxMode === 'talk') {

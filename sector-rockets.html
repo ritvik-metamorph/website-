@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" class="sa-page" data-vx="cta">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rocket and propulsion · Sectors · Metamorph Capital</title>
+  <meta name="description" content="Rocket and propulsion, end to end: the numbers, the history, the physics, the companies, the costs, India, accounting and people, as of November 2026.">
+  <meta name="theme-color" content="#030816">
+  <!-- (a typeset M stands in until the client's logo arrives) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230a101c'/%3E%3Cpath d='M7 24V8.5L16 20l9-11.5V24' fill='none' stroke='%23d9dde2' stroke-width='2.4' stroke-linejoin='miter'/%3E%3C/svg%3E">
+  <script>addEventListener('unhandledrejection', function (e) { if (e.reason && /Transition was (aborted|skipped)/.test(e.reason.message || '')) e.preventDefault(); });</script>
+  <script>
+    // Local testing only: ?frames=timer runs animation on a timer, for when the browser pane is hidden.
+    if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /frames=timer/.test(location.search)) {
+      window.requestAnimationFrame = (cb) => setTimeout(() => cb(performance.now()), 16);
+      window.cancelAnimationFrame = clearTimeout;
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ibarra+Real+Nova:ital,wght@0,400..700;1,400..700&family=Cormorant:ital,wght@0,400..700;1,400..700&family=Fragment+Mono&family=Monsieur+La+Doulaise&family=Pinyon+Script&display=swap">
+  <!-- (19 Nov) the sans: Open Sauce One, from Fontsource (open licence), pinned; Inter Tight before it (?type=inter) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.2.5/300.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.2.5/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.2.5/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.2.5/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/open-sauce-one@5.2.5/700.css">
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/sector-atlas.css">
+</head>
+<body>
+<header class="nav" data-tone="light">
+  <!-- (18 Nov) one tab hanging from the middle of the top edge: Menu (the full-screen menu, js/menu.js), the name, Talk to us -->
+  <div class="nav-tab">
+    <button class="nav-menu" type="button" aria-expanded="false" aria-controls="mn" aria-haspopup="dialog" aria-label="Open the menu"><span class="nav-menu-i" aria-hidden="true"><i></i><i></i></span><span class="nav-menu-t">Menu</span></button>
+    <!-- Placeholder wordmark. When the client's logo arrives, use their file exactly as supplied. -->
+    <a class="wordmark" href="index.html" data-ink="ink.html">Metamorph</a>
+    <a class="nav-cta" href="#contact" data-soon>Talk to us</a>
+  </div>
+</header>
+<!-- Rocket and propulsion, under Space tech (26 Dec 2026): the first sector with its full page, from the client's own
+     atlas of it (their Rocket.html, copy in refs/sectors/client/). The words and the figures are theirs, in
+     js/sector-rockets-data.js; what is done with them is js/sector-rockets.js; the frame any sector's page can use is
+     js/sector-atlas.js and css/sector-atlas.css. The chapters are written into <main> by the script. -->
+<main class="sa" id="top" data-end="rgb(242, 243, 239)">
+  <!-- the rocket, held on the screen while the page goes by: it climbs at the top and has landed at the foot (js/sector-rockets-gl.js) -->
+  <div class="sa-stage" aria-hidden="true"><canvas></canvas><div class="sa-tags"></div></div>
+  <header class="sa-open" data-ground="#030816 #040a1b">
+    <p class="sa-crumb"><a href="ink-sectors.html">All sectors</a><span>Space tech</span></p>
+    <h1 class="sa-title" data-turn>Launch has become a <span class="sa-keep">one-company</span> market, and <em>reuse</em> is why</h1>
+    <p class="sa-open-lede">An end-to-end atlas of the rockets and propulsion industry as of November 2026: the numbers, the history, the physics, every notable launch company, the cost and reuse economics, India's ecosystem, accounting, people and culture, and what to read. Figures marked ~ are estimates; prices for most vehicles are not published.</p>
+  </header>
+</main>
+
+<div class="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/vendor/gsap.min.js"></script>
+<script src="assets/vendor/ScrollTrigger.min.js"></script>
+<script src="assets/vendor/CustomEase.min.js"></script>
+<script src="assets/vendor/lenis.min.js"></script>
+<script type="module" src="js/sector-rockets.js"></script>
+</body>
+</html>

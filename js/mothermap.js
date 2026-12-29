@@ -27,16 +27,16 @@ const INDEX = {
     ['Home', 'index.html', [['The way in', 'index.html?intro'], ['Portfolio and sectors', 'index.html#work'], ['Team', 'index.html#team']]],
     ['About', 'index.html#about', [['Our story', 'index.html#story'], ['What we do', 'index.html#stages'], ['The deal', 'index.html#deal'], ['The practice', 'index.html#practice'], ['Values', 'index.html#values'], ['Writeups', 'index.html#writeups']]],
     ['Services', 'services.html', [['Fundraising', 'services.html#ikv-1'], ['Wealth management', 'services.html#ikv-2'], ['Strategy', 'services.html#ikv-3'], ['Financial services', 'services.html#ikv-4']]],
-    ['Sectors', 'ink-sectors.html', [['The grid', 'ink-sectors.html'], ['By family', 'ink-sectors.html#families']]],
+    ['Sectors', 'ink-sectors.html', [['The grid', 'ink-sectors.html'], ['By family', 'ink-sectors.html#families'], ['Rocket and propulsion', 'sector-rockets.html']]],
     CORNER,
-    ['Investor corner', 'investors.html', [['Four rings', 'investors.html'], ['Spending', 'investors.html#spend'], ['Saving or investing', 'investors.html#keep'], ['The wealth picture', 'investors.html#picture']]],
+    ['Investor corner', 'ink-investors.html', [['Four rings', 'ink-investors.html'], ['Spending', 'ink-investors.html#spend'], ['Saving or investing', 'ink-investors.html#keep'], ['The wealth picture', 'ink-investors.html#picture']]],
   ],
   ink: [
     // (22 Nov) the home: the hero, then About and the team, one version; Services one page for everyone
     ['Home', 'ink.html', [['Portfolio and sectors', 'ink.html#work'], ['Team', 'ink.html#team']]],
     ['About', 'ink.html#about', [['Our story', 'ink.html#story'], ['What we do', 'ink.html#stages'], ['The deal', 'ink.html#deal'], ['The practice', 'ink.html#practice'], ['Values', 'ink.html#values'], ['Writeups', 'ink.html#writeups']]],
     ['Services', 'services.html', [['Fundraising', 'services.html#ikv-1'], ['Wealth management', 'services.html#ikv-2'], ['Strategy', 'services.html#ikv-3'], ['Financial services', 'services.html#ikv-4']]],
-    ['Sectors', 'ink-sectors.html', [['The grid', 'ink-sectors.html'], ['By family', 'ink-sectors.html#families']]],
+    ['Sectors', 'ink-sectors.html', [['The grid', 'ink-sectors.html'], ['By family', 'ink-sectors.html#families'], ['Rocket and propulsion', 'sector-rockets.html']]],
     CORNER,
     ['Investor corner', 'ink-investors.html', [['Four rings', 'ink-investors.html'], ['Spending', 'ink-investors.html#spend'], ['Saving or investing', 'ink-investors.html#keep'], ['The wealth picture', 'ink-investors.html#picture']]],
   ],
@@ -65,7 +65,7 @@ export function setupMotherMap({ register, reduced, lenis, menu, local }) {
   index.setAttribute('aria-label', 'Site index');
   index.style.setProperty('--fm-cols', pages.length);
   const lead = el('div', 'fm-lead');
-  lead.append(el('p', 'fm-say', 'A multi-family office and investment banking advisory, backed by 30+ years of signed balance sheets.'));
+  lead.append(el('p', 'fm-say', 'A Multi-Family Office and Investment Banking Advisory, backed by 30+ years of signed balance sheets.'));
   const talk = el('a', 'fm-talk', 'Talk to us');
   talk.href = '#contact';
   talk.dataset.soon = '';

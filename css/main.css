@@ -788,6 +788,14 @@ html:not([data-nav="float"]) .nav:not([data-tone="light"]) .nav-tab { border-col
   transition: opacity .7s var(--ease-out), translate .7s var(--ease-out);
 }
 .disc-panel.is-on .dp-inner { opacity: 1; translate: 0 0; transition-delay: .55s; }
+.disc-panel:not(.is-on) :is(.close, .dp-inner) { pointer-events: none; } /* (while it fades away what is under it can already be clicked) */
+/* (on the left, when what it is about stands on the right) */
+@media (min-width: 900px) and (min-aspect-ratio: 1001/1000) {
+  .disc-panel[data-side="left"]::before { background: linear-gradient(270deg, rgba(5, 7, 9, 0) 38%, rgba(5, 7, 9, .93) 56%); }
+  .disc-panel[data-side="left"] .dp-inner { left: 0; right: auto; padding: calc(var(--nav-h) + 10vh) 0 10vh var(--gutter); }
+  .disc-panel[data-side="left"] .close { right: auto; left: calc(min(46vw, 660px) - 3.4em); }
+  .panel-left .cta-talk { opacity: 0 !important; pointer-events: none !important; transition: opacity .3s; }
+}
 .dp-ring { font-size: 13px; color: var(--fg-soft); }
 .dp-name { margin-top: 10px; font-family: var(--serif); font-weight: 500; font-size: clamp(2.6rem, 4.6vw, 4.8rem); line-height: .98; letter-spacing: var(--t-d); }
 .dp-gist { margin-top: 20px; max-width: 38ch; font-family: var(--accent); font-style: italic; letter-spacing: var(--accent-track-s); font-size: 20px; line-height: 1.42; opacity: .92; font-size-adjust: var(--accent-adjust); font-weight: var(--accent-weight); }
@@ -910,6 +918,13 @@ html[data-theme="dark"] .next { background: linear-gradient(var(--hero-paper) 0,
 .coin-founder { --d: clamp(150px, min(14vw, 25svh), 230px); }
 .coin-crew { --d: clamp(100px, min(9vw, 16svh), 150px); }
 .coin-advisor { --d: clamp(84px, min(7vw, 13svh), 116px); }
+/* (25 Nov, later) the few words by the pointer over a coin (js/team.js): dark glass, as the ways to act are, the turning
+   word in the italic; a click flips the coin and opens it */
+.coin-say { position: fixed; left: 0; top: 0; z-index: 17; margin: 0; padding: 7px 12px 8px; border-radius: 999px; font-size: 13px; line-height: 1; letter-spacing: var(--t-s); white-space: nowrap; color: #f2f3f1; background: rgb(10 14 24 / .86); box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .07); opacity: 0; pointer-events: none; transition: opacity .25s var(--ease-out); }
+.coin-say em { font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight); font-size-adjust: var(--accent-adjust); letter-spacing: var(--accent-track-s); }
+.coin-say.is-on { opacity: 1; }
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .coin-say { background: rgb(10 14 24 / .66); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); } }
+.coin { cursor: pointer; }
 .coin-disc { position: absolute; inset: 0; border-radius: 50%; }
 .coin-text { position: absolute; left: 50%; top: calc(100% + 14px); translate: -50% 0; width: max-content; max-width: 26ch; text-align: center; }
 .coin-name { display: block; font-family: var(--serif); font-size: 19px; line-height: 1.1; letter-spacing: var(--t-m); }
@@ -1850,7 +1865,8 @@ html.type-old {
 .stage-8 { height: 170svh; background: linear-gradient(#030405 0, #030405 80%, var(--hero-paper) 100%); } /* (19 Nov: a short scroll; it was 360svh) */
 /* ?hero=n (js/main.js): that hero alone, straight after the way in, to show it as it would be once chosen */
 html[data-hero="1"] .stage:not(.stage-1), html[data-hero="2"] .stage:not(.stage-2), html[data-hero="3"] .stage:not(.stage-3), html[data-hero="4"] .stage:not(.stage-4),
-html[data-hero="5"] .stage:not(.stage-5), html[data-hero="6"] .stage:not(.stage-6), html[data-hero="7"] .stage:not(.stage-7), html[data-hero="8"] .stage:not(.stage-8), html[data-hero="9"] .stage:not(.stage-9), html[data-hero="10"] .stage:not(.stage-10) { display: none; }
+html[data-hero="5"] .stage:not(.stage-5), html[data-hero="6"] .stage:not(.stage-6), html[data-hero="7"] .stage:not(.stage-7), html[data-hero="8"] .stage:not(.stage-8), html[data-hero="9"] .stage:not(.stage-9), html[data-hero="10"] .stage:not(.stage-10),
+html[data-hero="11"] .stage:not(.stage-11), html[data-hero="12"] .stage:not(.stage-12), html[data-hero="13"] .stage:not(.stage-13), html[data-hero="14"] .stage:not(.stage-14), html[data-hero="15"] .stage:not(.stage-15), html[data-hero="16"] .stage:not(.stage-16), html[data-hero="17"] .stage:not(.stage-17), html[data-hero="18"] .stage:not(.stage-18) { display: none; }
 html[data-hero] .hv-tag { display: none; }
 .hv-orbits .hv-gl { cursor: grab; touch-action: pan-y; }
 /* (20 Nov) hero 9, the ascent in grain (js/hero-rise.js): the climb, the flip, the orbits settling, then the words.
@@ -1877,6 +1893,9 @@ html[data-hero] .hv-tag { display: none; }
 .hn-line { margin: 0; font-size: 1em; font-weight: 500; line-height: .92; letter-spacing: var(--t-d); white-space: nowrap; color: var(--fg); }
 .hn-line em { font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight, 600); letter-spacing: var(--accent-track, -.042em); }
 .hn-sub { max-width: 46ch; font-size: 17px; line-height: 1.45; letter-spacing: var(--t-s); color: var(--fg-soft); }
+/* (25 Nov; the user: bold a few key words in the heroes' sentence, "to guide the eye of the viewers") the three things
+   Metamorph does, set in the type's semibold and full ink, the rest of the sentence soft around them; in every hero */
+.hn-sub .key, .ho-say .key, .sub .key, .ik-hero-sub .key { font-weight: 600; color: var(--fg); }
 /* the cue to scroll: a word and a hairline a light runs down, at the foot of the opening only */
 .hn-cue { position: absolute; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 2; display: grid; justify-items: center; gap: 10px; margin: 0; translate: -50% 0; font-size: 12px; letter-spacing: var(--t-s); color: var(--fg-soft); opacity: var(--cue, 0); pointer-events: none; }
 .hn-cue i { position: relative; display: block; width: 1px; height: 46px; overflow: hidden; background: rgba(242, 243, 241, .16); }
@@ -1923,6 +1942,94 @@ html[data-hero] .hv-tag { display: none; }
 .hv-labels { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
 .hv-tag { position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 18px); z-index: 3; font-size: 13px; color: var(--fg); opacity: .85; pointer-events: none; }
 .hv-tag span { color: var(--fg-soft); margin-right: 8px; }
+
+/* (26 Dec) heroes 11 to 16, orbits and particles (js/heroes.js). The orbits fill the screen; the name along the foot or beside
+   them, the sentence under it, at the foot on the right the four numbers or whatever is pointed at; names on the orbits
+   themselves. The veil lets each go out into the night the next begins in. */
+.stage-q, .stage-q .hv { background: #050709; }
+.stage-q { height: var(--len, 240svh); }
+.hq { user-select: none; -webkit-user-select: none; }
+.hq .hv-gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; } .hq.is-lost .hv-gl { visibility: hidden; } .hq.is-lost .hz-dial .hz-n.is-lit { color: #f2f3f1; }
+.hq-names { width: 100%; height: 100%; display: block; overflow: visible; }
+.hq-names text { fill: var(--fg); font-family: var(--sans); }
+.hq-names .o-name { font-size: 15px; font-weight: 500; letter-spacing: -.016em; }
+.hq-names .d-name { font-size: clamp(12.5px, .84vw, 16px); font-weight: 500; letter-spacing: -.012em; }
+.hq-names .m-name { font-size: clamp(12.5px, .84vw, 16px); letter-spacing: -.014em; }
+.hq-names .s-name { font-size: 11.5px; font-weight: 500; letter-spacing: -.014em; fill: #0a101c; }
+.hq-names :is(.d-name, .m-name, .o-name) { paint-order: stroke; stroke: rgb(5 7 9 / .7); stroke-width: 3px; stroke-linejoin: round; } /* (the night kept clear just round a name, so it reads over the grain: not an outline) */
+.hq-veil { position: absolute; inset: 0; z-index: 1; background: #050709; opacity: 0; pointer-events: none; }
+.hq-tip { position: absolute; left: 0; top: 0; z-index: 4; margin: 0; padding: 6px 10px 7px; background: rgb(5 7 9 / .82); border-radius: 2px; font-size: 13.5px; font-weight: 500; letter-spacing: var(--t-s); white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.hq-tip.on { opacity: 1; transition: opacity .4s .25s; }
+.hq .hq-copy { inset: 0; width: auto; padding: 0; }
+.hq-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: calc(clamp(14px, 2.4vw, 32px) + 72px); display: grid; gap: 12px; justify-items: start; }
+.hq-line-m { font-size: clamp(56px, 10.4vw, 190px); }
+.ho-mask.hq-line-m { padding: .14em .16em .34em 0; margin: -.14em -.16em -.34em 0; }
+.hq-line-m > .hq-line { transform: translateY(170%); }
+.hq.is-words .ho-mask > * { transform: none; }
+.hq.is-words .hq-sub-m > * { transition-delay: .18s; }
+.hq-line { margin: 0; font-size: 1em; font-weight: 500; line-height: .92; letter-spacing: var(--t-d); white-space: nowrap; color: var(--fg); }
+.hq-line em { font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight, 600); letter-spacing: var(--accent-track, -.042em); }
+.hq-close .hq-line-m, .hq-atlas .hq-line-m { font-size: clamp(56px, 7.6vw, 140px); }
+/* 13: the name on both sides of the middle, the orbits between its two words */
+.hq-signal .hq-foot { inset: 0 var(--gutter); display: block; }
+.hq-signal .hq-line-m { position: absolute; inset: 0; margin: 0; padding: 0; font-size: clamp(44px, 5.2vw, 96px); }
+.hq-signal .hq-line-m > .hq-line { position: absolute; inset: 0; transform: none; }
+.hq-signal .hq-line :is(span, em) { position: absolute; top: 45%; translate: 0 -50%; opacity: 0; transition: opacity 1.2s var(--ease-out), transform 1.6s var(--ease-out); }
+.hq-signal .hq-line span { left: 0; transform: translateX(3vw); } .hq-signal .hq-line em { right: .06em; transform: translateX(-3vw); }
+.hq-signal.is-words .hq-line :is(span, em) { opacity: 1; transform: none; }
+.hq-signal .hq-sub-m { position: absolute; left: 0; bottom: calc(clamp(14px, 2.4vw, 32px) + 72px); }
+.hq-signal .hn-sub { max-width: 30ch; }
+/* 16: under the light, in the middle. (28 Dec) The sectors' names stand round the light and, looked at, are dark on it (hero 17's own
+   styles, below); the disciplines' are lettered on the bands beside their windows. */
+.hq-behind .hq-foot { justify-items: center; text-align: center; }
+.hq-behind .hq-line-m { font-size: clamp(56px, min(8.4vw, 15.5vh), 156px); } .hq-behind .ho-mask.hq-line-m { padding-left: .16em; margin-left: -.16em; }
+.hb-n { position: absolute; left: 0; top: 0; font-size: 12px; font-weight: 500; line-height: 1; letter-spacing: -.004em; white-space: nowrap; color: rgb(242 243 241 / .9); text-shadow: 0 0 3px #050709, 0 0 5px #050709; opacity: 0; transform-origin: 0 0; will-change: transform; }
+@media (max-height: 720px) { .hq-behind .hz-d.is-on { padding: 3px 6px 4px; font-size: 12.5px; } }
+.hq-behind .hz-n:not(.is-lit) { text-shadow: 0 0 3px #050709, 0 0 6px #050709; } /* (a little night kept round a name, so that it reads over the grain) */
+.hq-behind:not(.is-sun) .hq-tip { opacity: 0; transition: opacity .12s; }
+.hq-read { position: absolute; right: var(--gutter); bottom: calc(clamp(14px, 2.4vw, 32px) + 2px); z-index: 2; width: min(760px, 54vw); display: grid; pointer-events: none; }
+.hq-read > div { grid-area: 1 / 1; align-self: end; opacity: 0; transition: opacity .18s; }
+.hq-read > div.on { opacity: 1; transition: opacity .35s .1s; }
+.hq-nums { display: grid; grid-template-columns: repeat(4, auto); justify-content: end; gap: 22px; font-size: 12.5px; line-height: 1.35; color: var(--fg-soft); }
+.hq-nums b { display: block; font-family: var(--mono); font-weight: 400; font-size: 17px; color: var(--fg); }
+.hq-card p { margin: 0; font-size: 13.5px; line-height: 1.42; letter-spacing: var(--t-s); text-align: right; text-wrap: balance; color: var(--fg-soft); }
+.hq-card b { font-weight: 600; color: var(--fg); }
+.hq .hv-tag { right: calc(var(--gutter) - 8px); margin: 0; padding: 4px 8px 5px; border-radius: 2px; background: rgb(5 7 9 / .74); opacity: 1; } /* (over the grain it needs its own dark) */
+/* (28 Dec) hero 17, the alignment (js/hero-align.js): the sectors as rays of type round the edge, a lit one dark on its own
+   light; the disciplines' names beside them; in the middle, the line that finishes itself with whatever is looked at. */
+.hz-dial, .hz-discs { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.hz-n { position: absolute; left: 0; top: 0; padding: 0; border: 0; background: none; transform-origin: 0 0; font: 500 var(--fs, 13px)/1 var(--sans); letter-spacing: -.012em; white-space: nowrap; color: rgb(242 243 241 / .64); opacity: 0; pointer-events: auto; cursor: pointer; transition: color .14s; } .hz-dial.is-some .hz-n:not(.is-lit, .is-bright) { color: rgb(242 243 241 / .4); }
+.hz-n i { font-family: var(--accent); font-style: italic; font-weight: 600; font-size: 1.16em; letter-spacing: var(--accent-track-s, -.014em); } .hz-n i:not(:empty) { margin-left: .4em; }
+.hz-n.is-two, .hz-n.is-pair { white-space: normal; line-height: 1; text-align: left; text-wrap: balance; } .hz-n.is-two { font-size: calc(var(--fs, 13px) * .84); } .hz-n.is-left { text-align: right; } .hz-n.is-hit { color: #f2f3f1; } .hz-dial .hz-n.is-lit { color: #0a101c; font-weight: 600; } .hz-dial .hz-n.is-bright { color: #f2f3f1; font-weight: 600; } .hz-n:focus { outline: none; }
+.hz-d { position: absolute; left: 0; top: 0; display: grid; gap: 1px; padding: 4px 7px 5px; border-radius: 2px; font-size: 12px; line-height: 1.12; letter-spacing: -.01em; white-space: nowrap; color: var(--fg); opacity: 0; will-change: transform; }
+.hz-d b { font-weight: 500; } .hz-d i { font-family: var(--accent); font-style: italic; font-weight: 600; font-size: 1.24em; letter-spacing: var(--accent-track-s, -.014em); } .hz-d i:empty { display: none; }
+.hz-d.is-on { z-index: 1; font-size: 14px; background: #050709; } .hz-d.is-on b { font-weight: 600; } .is-whole .hz-d.is-on { padding: 3px 6px 4px; font-size: 12.5px; }
+.hz-say { position: absolute; left: 50%; top: 50.6%; translate: -50% -50%; display: grid; justify-items: center; text-align: center; opacity: calc(var(--said, 0) * (1 - var(--gone, 0))); transform: scale(calc(1 + .5 * var(--gone, 0))); }
+.stage-17 .hv-tag { top: 9px; } /* (its corner is full of names: the tag goes level with the nav) */
+:is(.stage-16, .stage-18) .hv-tag { top: auto; bottom: calc(clamp(14px, 2.4vw, 32px) + 56px); } /* (the names stand down both sides from the very top: the tag goes over the numbers at the foot) */
+.hq-behind.is-bare .hz-dial, .hq-behind.is-bare .hz-how { display: none; } /* (an upright screen has no room for names on both sides: there, only the light, the orbits and the strands) */
+.hz-line { display: grid; justify-items: center; margin: 0; color: var(--fg); font-weight: 500; letter-spacing: var(--t-m, -.03em); }
+.hz-a { font-size: clamp(17px, 1.75vw, 30px); line-height: 1.1; }
+.hz-b { display: grid; justify-items: center; align-items: center; font-style: normal; }
+.hz-w { grid-area: 1 / 1; padding: .06em .12em .2em; font-size: clamp(56px, 8.2vw, 124px); font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight, 600); line-height: .92; letter-spacing: var(--accent-track, -.042em); text-wrap: balance; animation: hz-in .42s .1s var(--ease-out) backwards; }
+.hz-w.is-out { animation: hz-out .15s ease-in forwards; } .hz-w.is-quick { animation: none; }
+@keyframes hz-in { from { opacity: 0; transform: translateY(.34em) skewX(10deg); } } @keyframes hz-out { to { opacity: 0; transform: translateY(-.26em) skewX(-6deg); } }
+.hz-c { position: absolute; top: 100%; width: max-content; max-width: min(40ch, calc(var(--orb, 400px) * 1.12)); margin: 2px 0 0; font-size: 15px; opacity: 0; transition: opacity .2s; text-wrap: balance; } .hz-c.on { opacity: 1; transition: opacity .6s .25s; }
+.hz-how { position: absolute; left: 50%; bottom: 14px; z-index: 2; margin: 0; padding: 5px 9px 6px; border-radius: 2px; translate: -50% 0; background: #050709; font-size: 14px; letter-spacing: var(--t-s); white-space: nowrap; color: rgb(242 243 241 / .84); opacity: 0; transition: opacity .5s; pointer-events: none; } .hq.is-words:not(.is-away) .hz-how { opacity: 1; } .hz-dial:empty ~ .hz-how { display: none; } .hq.is-reading.is-words .hz-how { opacity: 0; } .hq-align .hv-copy { transition-duration: .3s; }
+@media (prefers-reduced-motion: reduce) { .hz-w, .hz-w.is-out { animation: none; } .hz-w.is-out { display: none; } }
+
+/* the row of numbers, only while the heroes are being chosen between */
+.hq-jump { position: fixed; right: 0; top: 50%; z-index: 20; display: grid; padding: 4px; border-radius: 2px 0 0 2px; background: rgb(5 7 9 / .74); translate: 0 -50%; font-family: var(--mono); font-size: 12px; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.hq-jump.is-on { opacity: 1; visibility: visible; transition: opacity .3s; }
+.hq-jump a { position: relative; min-width: 28px; padding: 5px 4px; border-radius: 2px; text-align: center; color: rgb(242 243 241 / .7); text-decoration: none; }
+.hq-jump a:hover, .hq-jump a:focus-visible { color: var(--night-fg, #f2f3f1); } .hq-jump a[aria-current] { background: #f2f3ef; color: #0a101c; }
+.hq-jump a::after { content: attr(data-name); position: absolute; right: calc(100% + 6px); top: 50%; translate: 0 -50%; padding: 5px 9px 6px; border-radius: 2px; background: rgb(5 7 9 / .86); font-family: var(--sans); font-size: 13px; letter-spacing: -.014em; white-space: nowrap; color: #f2f3f1; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.hq-jump a:hover::after, .hq-jump a:focus-visible::after { opacity: 1; }
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
+  .hq-read { display: none; } .hq-foot, .hq-signal .hq-sub-m { bottom: calc(14px + 48px + 26px + env(safe-area-inset-bottom)); }
+  .hq-line { white-space: normal; } .hq-line-m, .hq-close .hq-line-m, .hq-atlas .hq-line-m, .hq-behind .hq-line-m { font-size: clamp(52px, 17vw, 96px); }
+  .hq-signal .hq-line span { top: 64%; } .hq-signal .hq-line em { top: 72%; }
+}
 
 /* 1, the horizon: the words top left, above the rising orbits; the light steps back behind them */
 .hero-horizon .hero-copy { top: 0; bottom: auto; width: min(38vw, 560px); padding: calc(var(--nav-h) + 6vh) 0 0; justify-content: flex-start; }
@@ -3027,6 +3134,9 @@ html.has-brand:not([data-cta="dawn"]) .cta-talk:focus-visible, html:not([data-ct
 html.has-brand .dw-glow { display: block; position: absolute; left: 0; right: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, rgb(0 0 0 / .12) 10%, rgb(0 0 0 / .42) 22%, rgb(0 0 0 / .8) 33%, #000 42%, #000 58%, rgb(0 0 0 / .8) 67%, rgb(0 0 0 / .42) 78%, rgb(0 0 0 / .12) 90%, transparent); mask-image: linear-gradient(transparent, rgb(0 0 0 / .12) 10%, rgb(0 0 0 / .42) 22%, rgb(0 0 0 / .8) 33%, #000 42%, #000 58%, rgb(0 0 0 / .8) 67%, rgb(0 0 0 / .42) 78%, rgb(0 0 0 / .12) 90%, transparent); opacity: .86; }
 html.has-brand .dw-glow canvas { display: block; width: 100%; height: 100%; }
 html.has-brand .dw-glow::after { content: ''; position: absolute; inset: 0; background: var(--brand-grain); }
+/* the imprints: the cocoon, a wing, the orbits, let into the changes as the butterfly is into the first (26 Dec,
+   js/dawn.js PRINTS): only light, over the gradient, under everything else */
+html.has-brand .dw-glow .dw-print { position: absolute; height: auto; }
 /* under the foot: on the night, the deep and the blue hour rising at the very bottom of the page, the last thing seen;
    on paper, first light */
 html.has-brand .fm { isolation: isolate; }
@@ -3037,6 +3147,13 @@ html.has-brand .fm.is-paper::after { height: 70%; opacity: 1; background: var(--
 html.has-brand .one > [data-ground="paper"]:not([data-plain]) { background-image: radial-gradient(58% 44% at var(--lx, 100%) 44%, rgb(183 200 246 / .36), rgb(183 200 246 / 0) 72%); }
 html.has-brand .one > [data-ground="night"]:not([data-plain]) { background-image: radial-gradient(60% 46% at var(--lx, 0%) 58%, rgb(22 36 92 / .72), rgb(22 36 92 / 0) 72%); }
 html.has-brand .one > [data-ground="blue"]:not([data-plain]) { background-image: radial-gradient(62% 52% at var(--lx, 100%) 50%, rgb(120 150 230 / .26), rgb(120 150 230 / 0) 72%); }
+/* (26 Dec) the page three ways, only with ?ground on the address (js/dawn.js SETS, js/ground-switch.js): flat colours have
+   no side light, and the foot one calm rise of the same blue, or none */
+html.has-brand:is([data-gr="solid"], [data-gr="both"]) .one > [data-ground]:not([data-plain]) { background-image: none; }
+html.has-brand[data-gr="both"] .one > .dw-jt { padding-top: 38svh; }
+html.has-brand[data-gr="both"] .one > .dw-jb { padding-bottom: 38svh; }
+html.has-brand[data-gr="solid"] .fm::after { display: none; }
+html.has-brand[data-gr="both"] .fm:not(.is-paper)::after { background: var(--brand-grain), linear-gradient(rgb(23 56 104 / 0), rgb(23 56 104 / .5) 55%, rgb(42 85 146 / .85)); }
 @media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
   html.has-brand .cta-talk { height: 48px; gap: 10px; padding: 0 18px 0 20px; font-size: 14px; }
 }

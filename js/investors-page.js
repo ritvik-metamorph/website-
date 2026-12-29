@@ -14,7 +14,7 @@ register({ name: 'investors', commit() {}, revert() {}, under: () => ({ tone: 'l
 
 const wrap = document.querySelector('.iv-rings-wrap');
 const rings = wrap ? ringsWithKey(wrap, { skin: 'light', reduced, density: 1.5 }) : null;
-const tool = wealthTool(document.querySelector('.iv-tool'), { skin: 'light', reduced, rings });
+const tool = wealthTool(document.querySelector('.iv-tool'), { skin: 'light', reduced, rings, lenis: ctx.lenis });
 // (19 Nov) the collection, the line of risk and the strategy finder
 const coll = setupCollection(document.querySelector('[data-coll]'));
 const risk = setupRisk(document.querySelector('[data-risk]'));

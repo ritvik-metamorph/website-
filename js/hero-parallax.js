@@ -16,7 +16,7 @@ export function setupHeroParallax({ reduced, local }) {
     const hv = stage.querySelector(':scope > .hv');
     return hv && {
       stage,
-      back: $$(':scope > .hv-gl, :scope > .hv-labels', hv),
+      back: $$(':scope > .hv-gl, :scope > .hv-labels, :scope > .hz-dial, :scope > .hz-discs', hv),
       words: $$(':scope > .hv-copy', hv),
       near: $$('.hn-corner, .hn-what-m, .ho-corner, .ho-raise-m', hv),
       last: '',

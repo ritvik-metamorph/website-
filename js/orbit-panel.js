@@ -25,7 +25,7 @@ export function setupPanel({ lenis, reduced }) {
   discs.forEach((d) => d.links.forEach((l) => { const S = sectors[secAt[l.s]]; if (S) S.links.push({ d, f: l.f, use: l.use, eff: l.eff }); }));
   const sectorName = Object.fromEntries(sectors.map((s) => [s.id, s.name]));
 
-  let opened = null, pushed = false, returnTo = null, hideT = 0;
+  let opened = null, closing = false, pushed = false, returnTo = null, hideT = 0;
   const addr = (f) => (f.kind === 'field' ? `#orbit/${f.k + 1}` : f.kind === 'disc' ? `#discipline/${discs[f.i].id}` : `#sector/${sectors[f.j].id}`);
   function forceList(links, name) {
     const ul = el('ul');
@@ -87,11 +87,15 @@ export function setupPanel({ lenis, reduced }) {
     $('.dp-inner', panel).scrollTop = 0;
   }
   function open(f, { push = true } = {}) {
-    if (!f || opened) return;
+    // (while one is still fading away another may be opened: the hand does not wait for it)
+    if (!f || (opened && !closing)) return;
     clearTimeout(hideT);
-    returnTo = document.activeElement;
+    if (!closing) returnTo = document.activeElement;
+    closing = false;
     opened = f;
     fillPanel(f);
+    // (on the right, unless what it is about is there)
+    panel.dataset.side = f.side || 'right'; document.documentElement.classList.toggle('panel-left', f.side === 'left');
     if (push) { history.pushState({ hero: addr(f) }, '', addr(f)); pushed = true; }
     panel.hidden = false;
     requestAnimationFrame(() => panel.classList.add('is-on'));
@@ -99,12 +103,12 @@ export function setupPanel({ lenis, reduced }) {
     $('.close', panel).focus({ preventScroll: true });
   }
   function close({ fromHistory = false } = {}) {
-    if (!opened) return;
+    if (!opened || closing) return;
     if (pushed && !fromHistory) { pushed = false; history.back(); return; } // popstate closes it
-    pushed = false;
-    panel.classList.remove('is-on');
+    pushed = false; closing = true;
+    panel.classList.remove('is-on'); document.documentElement.classList.remove('panel-left');
     // (hidden once its fade is done, as it was when the orb drew back behind it)
-    hideT = setTimeout(() => { opened = null; panel.hidden = true; lenis.start(); returnTo?.focus?.({ preventScroll: true }); }, reduced ? 200 : 900);
+    hideT = setTimeout(() => { opened = null; closing = false; panel.hidden = true; lenis.start(); returnTo?.focus?.({ preventScroll: true }); }, reduced ? 200 : 900);
   }
   const fromHash = () => {
     const h = location.hash;

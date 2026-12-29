@@ -7,10 +7,10 @@ import { ringsWithKey } from './wealth-rings.js';
 import { wealthTool } from './wealth-tool.js';
 import { setupCollection, setupRisk, setupFinder } from './wealth-parts.js';
 
-const { reduced, local } = inkPage();
+const { reduced, local, lenis } = inkPage();
 const wrap = document.querySelector('.iv-rings-wrap');
 const rings = wrap ? ringsWithKey(wrap, { skin: 'ink', reduced, density: 0.8 }) : null;
-const tool = wealthTool(document.querySelector('.iv-tool'), { skin: 'ink', reduced, rings });
+const tool = wealthTool(document.querySelector('.iv-tool'), { skin: 'ink', reduced, rings, lenis });
 // (19 Nov) the collection, the line of risk and the strategy finder
 const coll = setupCollection(document.querySelector('[data-coll]'));
 const risk = setupRisk(document.querySelector('[data-risk]'));

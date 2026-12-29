@@ -1,0 +1,234 @@
+/* ------------------------------------------------------------------ About us and the team, set anew (29 Dec)
+   The user: "the layout now is very bad, the type in it is far too big", and OFF/BEAT's site for how the words stand and how
+   things come in. What was taken from it is the way of setting, never its look: one thought at a time, on the middle of the
+   page, with the page round it left empty; one middling heading and, under it, a little text in a narrow measure; lines that
+   rise out of a mask, one after another. Four sizes, and no more, all through (js/vision.js uses the same):
+     --x1  a heading or a line to be seen      about 53px on a 1460 screen (was 76 to 200)
+     --x2  a line of the story, a name in a list          about 31px
+     --xp  the text                                       about 17.5px
+     --xs  the small things round them                    about 14px
+   and one word larger than all of them, the name. Statements stand on the middle; lists and columns keep a left edge of
+   their own. Both Abouts (js/abouts.js) wear this. Prefix ax-; ab- is the two Abouts themselves; vs- the vision told. */
+
+.ab, .ab-rest, .vs { --x1: clamp(2.1rem, 3.65vw, 4.1rem); --x2: clamp(1.45rem, 2.12vw, 2.4rem); --xp: clamp(16px, 1.2vw, 20px); --xs: clamp(13px, .96vw, 15.5px); --gap: clamp(100px, 17vh, 170px); }
+.ab, .ab-rest { margin: -1px 0; } /* (over the sub-pixel seams, with the sheet above and with the foot) */
+/* (the end's shade is gone again by its last line, so the foot under it carries on without a step) */
+.ab-rest > .ik-end::after { background: linear-gradient(90deg, rgba(5, 7, 9, .66), rgba(5, 7, 9, 0) 62%); -webkit-mask-image: linear-gradient(transparent, #000 42%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 42%, #000 68%, transparent); }
+.ax { padding: var(--gap) 0; }
+.ax-in { display: flex; flex-direction: column; align-items: center; max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); text-align: center; }
+.ax-k { display: flex; gap: .8em; align-items: baseline; margin-bottom: clamp(18px, 3vh, 28px); font-size: var(--xs); line-height: 1.3; letter-spacing: var(--t-a); color: var(--fg-soft); }
+.ax-k b { font-family: var(--mono); font-weight: 400; font-size: .86em; color: var(--fg); }
+.ax-h { max-width: 17.5em; font-weight: 500; font-size: var(--x1); line-height: 1.04; letter-spacing: var(--t-d); text-wrap: balance; }
+.ax-m { max-width: 28em; font-size: var(--x2); line-height: 1.24; letter-spacing: var(--t-l); text-wrap: balance; }
+.ax-p { max-width: 28em; font-size: var(--xp); line-height: 1.5; letter-spacing: var(--t-s); color: color-mix(in srgb, var(--fg) 82%, transparent); text-wrap: pretty; }
+.ax-h + .ax-p { margin-top: clamp(20px, 3.4vh, 32px); text-wrap: balance; }
+.ax-p b, .ax-p strong { font-weight: 600; color: var(--fg); }
+.ax-note { font-size: var(--xs); line-height: 1.4; letter-spacing: var(--t-a); color: var(--fg-soft); text-wrap: balance; }
+.ax-n { font-family: var(--mono); font-size: 12px; line-height: 1; color: var(--fg-soft); }
+.ax-t { font-weight: 500; font-size: var(--x2); line-height: 1.12; letter-spacing: var(--t-l); }
+.ax .one-cta { margin-top: clamp(34px, 5.4vh, 54px); }
+/* ------------------------------------------------------------------ the words, opening (js/unfold.js; 29 Dec, the second round)
+   uw a word, uc a letter in it, hinged on the side nearer the middle of its line (--o), turned edge on (--r) and a little drawn in
+   (--x) until it is its turn (--w, ms); ua and ub the two sides of a letter that turns over; um and ut a word of a text and its
+   window; uo, uz a figure's place and its strip */
+.uf [data-open]:not(.uf-ready) { visibility: hidden; }
+.uw { position: relative; display: inline-block; white-space: nowrap; }
+.uc { display: inline-block; }
+.uf-ready .uc { opacity: 0; transform: translate3d(var(--x, 0), 0, 0) perspective(4.2em) rotateY(var(--r, 0deg)); transform-origin: var(--o, 50%) 60%; }
+.is-open .uc { opacity: 1; transform: translate3d(0, 0, 0) perspective(4.2em) rotateY(0deg); transition: transform 1.15s cubic-bezier(.24, .7, .16, 1) calc(var(--w, 0) * 1ms + var(--wait, 0ms)), opacity .2s linear calc(var(--w, 0) * 1ms + var(--wait, 0ms)); }
+.is-open.is-rest .uc { transform: none; transition: none; }
+.ax-name.uf-ready .uc { transform: translate3d(var(--x, 0), 0, 0) perspective(3em) rotateY(var(--r, 0deg)); }
+.ax-name.is-open .uc { transform: translate3d(0, 0, 0) perspective(3em) rotateY(0deg); transition-duration: 1.6s, .24s; }
+.ax-name.is-rest .uc { transform: none; }
+@media (hover: hover) { .ax-name { cursor: default; } }
+.ax-name.is-beat .uc { animation: uf-beat .9s cubic-bezier(.3, 0, .3, 1) calc(var(--w, 0) * .35ms); }
+@keyframes uf-beat { 45% { transform: perspective(3em) rotateY(calc(var(--r) * .72)); } }
+/* a letter turned over: one side goes edge on, the other comes from there; between them it moves to where the new form stands */
+:is(.uc):has(> .ub) { display: inline-grid; align-items: baseline; }
+/* (moved first and then seen in perspective, so that edge on is edge on wherever it stands; and past it, nothing is seen) */
+.ua, .ub { grid-area: 1 / 1; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.ub { justify-self: start; width: 0; white-space: nowrap; font-size: calc(1em * var(--fz, 1)); transform-origin: var(--h, 0) 60%; translate: var(--m, 0) 0; }
+.us { font-family: var(--sans); font-style: normal; font-weight: var(--uf-w, 500); font-size-adjust: none; letter-spacing: var(--uf-ls, var(--t-d)); }
+.ue { font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight); font-size-adjust: var(--accent-adjust); letter-spacing: var(--accent-track-m); }
+[data-open="head"] .ua { transform: translate3d(var(--d, 0), 0, 0) perspective(2.6em) rotateY(-90.4deg); }
+[data-open="head"] .ub { transform: translate3d(var(--d, 0), 0, 0) perspective(2.6em) scaleX(var(--k, 1)) rotateY(0deg); }
+[data-open="head"].is-open .ub { transform: translate3d(calc(var(--d, 0) * .5), 0, 0) perspective(2.6em) scaleX(var(--k, 1)) rotateY(90.4deg); transition: transform .24s cubic-bezier(.5, 0, .9, .6) calc(var(--i, 0) * 42ms + var(--turn, 0ms) + var(--wait, 0ms)); }
+[data-open="head"].is-open .ua { transform: translate3d(0, 0, 0) perspective(2.6em) rotateY(0deg); transition: transform .62s cubic-bezier(.12, .7, .2, 1) calc(var(--i, 0) * 42ms + 240ms + var(--turn, 0ms) + var(--wait, 0ms)); }
+[data-open="head"].is-rest .ua { transform: none; transition: none; }
+[data-open="head"].is-rest .ub { visibility: hidden; transition: none; }
+[data-open="title turns"] .ub { transform: translate3d(calc(var(--d, 0) * .5), 0, 0) perspective(2.6em) rotateY(-90.4deg); transition: transform .15s cubic-bezier(.5, 0, .9, .6) calc(var(--i, 0) * 9ms); }
+[data-open="title turns"] .ua { transition: transform .4s cubic-bezier(.12, .7, .2, 1) calc(var(--i, 0) * 9ms + 150ms); }
+[data-open="title turns"].is-over .ua { transform: translate3d(var(--d, 0), 0, 0) perspective(2.6em) rotateY(90.4deg); transition: transform .15s cubic-bezier(.5, 0, .9, .6) calc(var(--i, 0) * 13ms); }
+[data-open="title turns"].is-over .ub { transform: translate3d(var(--d, 0), 0, 0) perspective(2.6em) rotateY(0deg); transition: transform .45s cubic-bezier(.12, .7, .2, 1) calc(var(--i, 0) * 13ms + 150ms); }
+/* a text: a word rises in its window, the middle of the line first, and spreads a little outward as it does */
+.um { display: inline-block; clip-path: inset(-.4em -.4em -.24em -.4em); }
+.ut { display: inline-block; }
+.uf-ready .ut { transform: translate3d(var(--x, 0), 128%, 0); }
+.is-open .ut { transform: translate3d(0, 0, 0); transition: transform .95s cubic-bezier(.2, .75, .15, 1) calc(var(--w, 0) * 1ms + var(--wait, 0ms)); }
+.is-rest .ut { transform: none; transition: none; }
+.is-rest .um { clip-path: none; }
+/* a number: its strips run as a counter's do, soft at the edges of each window */
+.un { display: inline-flex; }
+.uo { display: block; height: 1.24em; margin: -.12em 0; overflow: hidden; -webkit-mask-image: linear-gradient(transparent 2%, #000 24%, #000 76%, transparent 98%); mask-image: linear-gradient(transparent 2%, #000 24%, #000 76%, transparent 98%); }
+.uz { display: block; padding: .12em 0; line-height: 1; white-space: pre; transform: translate3d(0, .9em, 0); }
+.is-open .uz { transform: translate3d(0, calc(var(--to) * -1em), 0); transition: transform 1.7s cubic-bezier(.32, .3, .2, 1) var(--wait, 0ms); }
+.up { opacity: 0; }
+.is-open .up { opacity: 1; transition: opacity .5s linear calc(1.1s + var(--wait, 0ms)); }
+/* a hairline, drawn; and the small thing at a row's end */
+.uf .uf-ready:is([data-open="rule"], .vs-f) { border-color: transparent; background: linear-gradient(var(--line-strong), var(--line-strong)) 0 0 / 0 1px no-repeat border-box; }
+.uf .uf-ready.vs-f { background-position: 50% 0; }
+.uf .uf-ready.vs-f:last-child { background-image: linear-gradient(var(--line-strong), var(--line-strong)), linear-gradient(var(--line-strong), var(--line-strong)); background-position: 50% 0, 50% 100%; }
+.uf .ax-list a.uf-ready { background-image: linear-gradient(var(--line), var(--line)); background-position: 0 100%; }
+.uf .is-open:is([data-open="rule"], .vs-f) { background-size: 100% 1px; transition: background-size 1.4s cubic-bezier(.24, .7, .16, 1) var(--wait, 0ms); }
+.uf-ready[data-open="fade"] { opacity: 0; transform: translate3d(-10px, 0, 0); }
+.is-open[data-open="fade"] { opacity: 1; transform: none; transition: opacity .7s linear var(--wait, 0ms), transform 1s cubic-bezier(.2, .75, .15, 1) var(--wait, 0ms); }
+
+/* the name, as a dictionary has it, on one screen; then what Metamorph does with it, and the numbers behind it */
+.ax-open { padding-top: 0; }
+.ax-entry { justify-content: center; min-height: 100vh; min-height: 100svh; padding-top: calc(var(--nav-h) + 3vh); padding-bottom: 6vh; }
+.ax-name { margin-top: clamp(22px, 4vh, 40px); font-weight: 600; font-size: clamp(4rem, 9.2vw, 10.4rem); line-height: .96; letter-spacing: -.068em; }
+.ax-say { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 16px; margin-top: clamp(16px, 2.6vh, 26px); font-size: var(--xp); letter-spacing: var(--t-s); }
+.ax-say b { font-weight: 600; }
+.ax-ph { font-family: var(--mono); font-size: .8em; color: var(--fg-soft); letter-spacing: 0; }
+.ax-say i { font-family: var(--accent); font-weight: var(--accent-weight); font-size: 1.2em; font-size-adjust: var(--accent-adjust); letter-spacing: var(--accent-track-s); color: var(--fg-soft); }
+.ax-senses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(34px, 5vw, 84px); width: min(100%, 780px); margin: clamp(40px, 8vh, 84px) 0 0; padding: 0; list-style: none; }
+.ax-senses li { display: grid; justify-items: center; align-content: start; gap: 12px; }
+.ax-us { padding-top: clamp(60px, 12vh, 130px); }
+.ax-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3.4vw, 56px); width: min(100%, 1060px); margin-top: clamp(70px, 13vh, 130px); }
+.ax-facts dt { font-family: var(--mono); font-weight: 400; font-size: clamp(2rem, 2.9vw, 3.2rem); line-height: 1; letter-spacing: -.04em; }
+.ax-facts dd { max-width: 21em; margin: 14px auto 0; font-size: var(--xs); line-height: 1.5; color: var(--fg-soft); text-wrap: balance; }
+
+/* what we do: the four, a table a little wider than the words */
+.ax-list { width: min(100%, 940px); margin: clamp(46px, 8vh, 84px) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--line-strong); text-align: left; }
+.ax-list a { position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr) auto 118px; gap: 20px; align-items: baseline; padding: 21px 0 22px; border-bottom: 1px solid var(--line); color: var(--fg); }
+.ax-list a::before { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: var(--fg); transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s var(--rise); }
+.ax-list .ax-t { transition: transform .8s var(--rise); }
+.ax-tag { font-family: var(--mono); font-size: 12px; color: var(--fg-soft); }
+.ax-go { justify-self: end; font-size: 14.5px; font-weight: 500; letter-spacing: var(--t-s); white-space: nowrap; }
+.ax-go::after { content: '→'; display: inline-block; margin-left: 9px; font-family: var(--mono); font-size: 13px; transition: transform .5s var(--ease-out); }
+@media (hover: hover) { .ax-list a:hover::before { transform: scaleX(1); } .ax-list a:hover .ax-t { transform: translateX(8px); } .ax-list a:hover .ax-go::after { transform: translateX(5px); } }
+
+/* in a deal: three columns, each with its own left edge */
+.ax-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 4.4vw, 72px); width: min(100%, 1100px); margin: clamp(46px, 8vh, 84px) 0 0; padding: 0; list-style: none; text-align: left; }
+.ax-three li { display: grid; align-content: start; gap: 14px; padding-top: 20px; border-top: 1px solid var(--line-strong); }
+.ax-three .ax-t { margin-top: 10px; }
+.ax-three .ax-p { font-size: clamp(15px, 1.1vw, 18px); }
+
+/* the practice: its thirty years, then what they are */
+.ax-30 { font-weight: 500; font-size: clamp(5rem, 9.2vw, 10.4rem); line-height: 1; letter-spacing: -.06em; }
+.ax-30 + .ax-note { margin-top: 10px; }
+.ax-practice .ax-h { margin-top: clamp(64px, 12vh, 120px); }
+.ax-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 4vw, 70px); width: min(100%, 980px); margin: clamp(10px, 2vh, 22px) 0 0; padding: 0; list-style: none; }
+.ax-two li { display: grid; justify-items: center; align-content: start; }
+.ax-two .ax-p { max-width: 20em; }
+.ax-two em { display: block; } /* (the word that turns on a line of its own, in both, so the two stand level) */
+
+/* the team: the same heading and line over the table the coins lie on */
+.ab-seat { position: relative; }
+.ab-seat > .team { padding: var(--gap) 0; background: none; }
+.ab-seat.dw-jt > .team { padding-top: clamp(10px, 3vh, 40px); }
+.ab .team-head { display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center; }
+.ab .coins-team { margin-top: 0; }
+.ab .adv-title { font-family: var(--sans); text-align: center; }
+/* the writeups' heading, the same size, on its list's edge */
+.on-head .ax-h { max-width: none; }
+
+/* ------------------------------------------------------------------ the vision, told (js/vision.js) */
+.ika-vision { padding: var(--gap) 0; }
+.ika-vs { gap: clamp(30px, 5vh, 50px); }
+.ika-vs .ax-k { margin-bottom: 0; }
+.ika-vs-h { font-weight: 400; }
+.ika-vs strong { font-weight: 600; }
+.ika-vs blockquote { margin: 0; }
+.ika-nw { white-space: nowrap; }
+.ika-c { font-family: var(--accent); font-style: italic; font-weight: 700; font-size-adjust: var(--accent-adjust); font-size: 1.24em; line-height: 0; letter-spacing: 0; margin-right: -.07em; }
+.vs-live.ika-vision { padding: 0; }
+.vs-live > .ika-vs { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.vs { position: relative; }
+.vs b { font-weight: 600; }
+.vs em { font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight); font-size-adjust: var(--accent-adjust); letter-spacing: var(--accent-track); }
+.vs-1 { font-size: calc(var(--x1) * 1.12); line-height: 1.04; letter-spacing: var(--t-d); }
+.vs-2 { font-size: var(--x2); line-height: 1.2; letter-spacing: var(--t-l); }
+.vs-pin { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.vs-a, .vs-q { height: calc(var(--len) * 100vh); height: calc(var(--len) * 100svh); }
+.vs-c { display: inline-block; white-space: pre; }
+.vs-nw { white-space: nowrap; }
+/* 1, they stay; 2, what they did */
+.vs-stay { display: flex; align-items: center; justify-content: center; overflow: clip; }
+.vs-mid { display: flex; flex-direction: column; align-items: center; padding: 0 var(--gutter); text-align: center; }
+.vs-three { font-weight: 600; }
+.vs-and { font-weight: 400; }
+.vs-w { display: inline-block; cursor: grab; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.vs-w.is-held { cursor: grabbing; }
+.vs-time { margin-top: .5em; }
+.vs-time em { font-size: 1.16em; line-height: 1; }
+.vs-did { margin-top: clamp(26px, 5.4svh, 48px); transform-origin: 50% 0; }
+.vs-r { line-height: 1.34; white-space: nowrap; }
+.vs-r > *, .vs-brk, .vs-brk > span { display: inline-block; }
+.vs-brk > span { transform-origin: 0 78%; }
+.vs-brk > span + span { transform-origin: 100% 78%; }
+.vs-by { margin: clamp(16px, 2.6svh, 24px) auto 0; }
+/* 3, go deeper */
+.vs-over { position: relative; z-index: 3; margin-top: -100vh; margin-top: -100svh; }
+.vs-deep { padding-top: 24svh; padding-bottom: 20svh; }
+.vs-dull { max-width: 23em; text-wrap: balance; }
+.vs-go { margin: 26svh 0 9svh; font-weight: 600; }
+.vs-li { max-width: 21em; padding: .52em 0; text-wrap: balance; }
+.vs-call { padding-top: .7em; }
+.vs-call em { font-size: 1.16em; line-height: 1; }
+/* 4 and 6, a line and its few words */
+.vs-say { justify-content: center; min-height: 84vh; min-height: 84svh; }
+.vs-say .ax-h { font-weight: 400; }
+/* 5, the empire */
+.vs-emp { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--gutter) 4svh; text-align: center; }
+.vs-emp p > span { display: inline-block; transform-origin: 50% 100%; }
+.vs-fall em { font-size: 1.22em; line-height: 1; }
+/* 7, we are here */
+.vs-d { padding-top: 14svh; padding-bottom: var(--gap); }
+.vs-here { margin-bottom: clamp(24px, 4.4svh, 44px); font-weight: 600; }
+.vs-f { width: min(100%, 760px); padding: .62em 0 .68em; border-top: 1px solid var(--line-strong); font-size: var(--x2); line-height: 1.16; letter-spacing: var(--t-l); }
+.vs-f:last-child { border-bottom: 1px solid var(--line-strong); }
+.vs-f .vs-t { display: block; margin-top: .3em; font-size: var(--xp); line-height: 1.4; letter-spacing: var(--t-s); color: var(--fg-soft); }
+
+/* ------------------------------------------------------------------ the two of them, while they are being chosen between */
+.ab { position: relative; isolation: isolate; }
+.ab-tag { position: absolute; right: var(--gutter); top: calc(var(--nav-h) + 18px); z-index: 3; font-size: 13px; color: var(--fg); pointer-events: none; }
+.ab-tag span { margin-right: 8px; color: var(--fg-soft); }
+.ab-sw { position: fixed; right: 22px; bottom: 22px; z-index: 20; display: flex; gap: 2px; padding: 3px; border-radius: 2px; background: rgb(10 16 28 / .86); opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.ab-sw.is-on { opacity: 1; visibility: visible; transition: opacity .3s; }
+.ab-sw a { padding: 9px 13px 10px; border-radius: 1px; font-size: 13.5px; line-height: 1; font-weight: 500; letter-spacing: var(--t-s); color: rgb(242 243 241 / .7); }
+.ab-sw a:hover, .ab-sw a:focus-visible { color: #f2f3f1; }
+.ab-sw a[aria-current] { background: #f2f3f1; color: #0a101c; }
+.menu-open .ab-sw { opacity: 0; visibility: hidden; }
+
+/* what is behind the words: one sheet held on the screen, on the ground and under the words (About 1 the film, js/xray.js; About
+   2 the pixels, js/pixels.js). What it tells, nothing else need tell: the end's picture and the marks let into the
+   changes of ground are put away with it */
+.xr { position: sticky; top: 0; z-index: -1; display: block; width: 100%; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh; pointer-events: none; }
+/* (the pixels' sheet belongs to the page: a little taller than the screen, set down again as the page is read, js/pixels.js) */
+.xr-own { position: absolute; left: 0; margin: 0; will-change: transform; }
+.ab.has-xray .ik-end-pic, .ab.has-xray > .ik-end::after, .ab.has-xray .dw-print, .ab[data-ab="2"].has-xray .dw-glow { display: none; }
+html .ab.ab.has-xray > [data-ground][data-ground] { background-image: none; } /* (and no side light: the paper plain, the user, 26 Dec: "mainly white, light") */
+
+@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
+  .ab, .ab-rest, .vs { --x1: clamp(1.9rem, 8.6vw, 3.2rem); --x2: clamp(1.3rem, 5.7vw, 2.1rem); --xp: 16.5px; --xs: 14px; --gap: clamp(84px, 12vh, 130px); }
+  .ax-name { font-size: 18vw; }
+  .ax-senses { grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 330px; }
+  .ax-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 22px; }
+  .ax-facts dt { font-size: 2.1rem; }
+  .ax-list a { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 7px 6px; padding: 18px 0 19px; }
+  .ax-list .ax-t { grid-column: 2 / -1; }
+  .ax-list .ax-tag { grid-column: 2; }
+  .ax-three { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .ax-three .ax-p { font-size: 16px; }
+  .ax-two { grid-template-columns: minmax(0, 1fr); gap: 64px; }
+  .ab .coins-team { margin-top: 6vh; }
+  .vs-1 { font-size: 10vw; }
+  .vs-emp .vs-1 { font-size: 8.4vw; }
+  .vs-time { max-width: 13em; }
+  .vs-li { max-width: 15em; }
+  .vs-deep { padding-top: 12svh; }
+  .ab-tag { top: calc(var(--nav-h) + 6px); font-size: 12px; }
+  .ab-sw { right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .ab-sw a { padding: 12px 12px 13px; }
+}

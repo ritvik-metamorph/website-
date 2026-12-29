@@ -128,7 +128,8 @@
 .iv-tool { padding: clamp(90px, 14vh, 160px) 0; }
 .iv-tool-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 40px; align-items: end; margin-bottom: clamp(40px, 6vh, 70px); }
 .iv-tool-head p { font-size: 16px; line-height: 1.5; color: var(--fg-soft); }
-.iv-tool-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(30px, 4vw, 80px); align-items: start; }
+.iv-tool { --iv-side: max(var(--gutter), calc((100vw - 1440px) / 2 + var(--gutter))); }
+.iv-tool-in { display: grid; grid-template-columns: minmax(320px, 26rem) minmax(0, 1fr); gap: clamp(28px, 3.2vw, 56px); align-items: start; }
 .iv-form { display: grid; gap: 30px; }
 .iv-f { display: grid; gap: 12px; margin: 0; padding: 18px 0 0; border: 0; border-top: 1px solid var(--line-strong); }
 .iv-f legend { float: left; width: 100%; margin-bottom: 4px; padding: 0; font-size: 14px; color: var(--fg-soft); }
@@ -163,15 +164,46 @@
 .iv-rupee i { display: block; min-width: 2px; transition: flex-grow .6s var(--ease-out); }
 .iv-c-spend { --c: var(--fg); } .iv-c-save { --c: color-mix(in srgb, var(--fg) 45%, transparent); } .iv-c-invest { --c: var(--gold); } .iv-c-idle { --c: color-mix(in srgb, var(--fg) 18%, transparent); }
 .iv-rupee i { background: var(--c); }
-/* the answer: the house, then what it comes to */
-.iv-out { position: sticky; top: calc(var(--nav-h) + 3vh); display: grid; gap: 18px; }
-.iv-when { justify-self: start; }
-.iv-house { display: block; width: 100%; aspect-ratio: 1.3; background: #1c2b4e; cursor: grab; touch-action: pan-y; }
-.iv-house.is-drag { cursor: grabbing; }
-.iv-house.is-line { background: none; cursor: default; }
-.iv-house.is-painted { aspect-ratio: 1.5; background: #0d1628; cursor: default; touch-action: auto; }
+/* the answer (29 Dec): the estate, large, out to the screen's right edge and held there while the controls are worked;
+   the places to look closer at, what it is, and the ten years under it */
+.iv-out { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--nav-h) - 8px); display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; gap: 0; height: calc(100svh - var(--nav-h) - 8px); min-height: 460px; margin-right: calc(var(--iv-side) * -1); }
+.iv-form { grid-column: 1; grid-row: 1; }
+.iv-stage { position: relative; min-height: 0; overflow: hidden; background: #2f4a8a; }
+.iv-house { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.iv-house.is-drag { cursor: grabbing !important; }
+.iv-house:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.iv-house.is-line { background: var(--ground); cursor: default; }
+.iv-house.is-painted { background: #0d1628; cursor: default; touch-action: auto; }
+.iv-places, .iv-said, .iv-when { margin-right: var(--iv-side); }
+.iv-places { display: none; gap: 0 clamp(12px, 1.35vw, 22px); flex-wrap: nowrap; justify-content: space-between; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line-strong); }
+.has-estate .iv-places { display: flex; }
+.iv-places::-webkit-scrollbar { display: none; }
+.iv-places button { position: relative; flex: none; padding: 13px 0 12px; font-size: 14px; white-space: nowrap; color: var(--fg-soft); transition: color .3s var(--ease-out); }
+.iv-places button::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--fg); transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--ease-out); }
+.iv-places button:hover, .iv-places button[aria-pressed="true"] { color: var(--fg); }
+.iv-places button[aria-pressed="true"]::after { transform: none; }
+.iv-said { display: grid; align-content: start; gap: 5px; min-height: 5.1rem; padding: 14px 0 10px; }
+.iv-why:empty { display: none; }
+.iv-why { font-size: 14px; line-height: 1.4; color: var(--fg-soft); }
+.iv-why button { margin-left: 4px; font-size: 14px; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.iv-when { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 26px; align-items: center; padding: 10px 0 4px; border-top: 1px solid var(--line); }
+.iv-run { display: inline-flex; align-items: center; gap: 11px; min-width: 13.2rem; height: 40px; padding: 0 18px 0 16px; border-radius: 2px; background: var(--fg); color: var(--ground); font-size: 14.5px; font-weight: 500; }
+.iv-run svg { width: 10px; height: 12px; fill: currentColor; } .iv-run.is-going svg path { d: path('M1 1.5h8v9h-8z'); }
+.iv-years { display: grid; grid-template-columns: minmax(0, 1fr) 7.2rem; gap: 18px; align-items: center; font-size: 15px; }
+.iv-years output { text-align: right; white-space: nowrap; }
+.iv-ticks { display: flex; justify-content: space-between; grid-area: 1 / 1; height: 9px; margin: 0 6px; pointer-events: none; } .iv-ticks i { width: 1px; background: var(--fg); opacity: .4; }
+.iv-page .iv-years input[type="range"] { position: relative; grid-area: 1 / 1; }
+/* what has just changed, beside the thing itself */
+.iv-tells { position: absolute; inset: 0; pointer-events: none; }
+.iv-tell { position: absolute; left: 0; top: 0; width: max-content; max-width: 15.5rem; margin: 0; padding: 7px 11px 8px; background: rgba(9, 14, 28, .84); color: #dfe3ee; font-size: 13.5px; line-height: 1.35; border-radius: 2px; opacity: 0; transition: opacity .4s var(--ease-out); }
+.iv-tell b { margin-right: 3px; font-weight: 600; color: #fff; }
+.iv-tell.is-on { opacity: 1; }
+/* a household to start from; and the lever a place answers to, pointed out for a moment */
+.iv-try { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; font-size: 14px; color: var(--fg-soft); }
+.iv-form .is-lever { animation: iv-lever 2.4s var(--ease-out); }
+@keyframes iv-lever { 0%, 55% { background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: 0 0 0 10px color-mix(in srgb, var(--gold) 16%, transparent); } 100% { background: transparent; box-shadow: 0 0 0 10px transparent; } }
 /* the answer, in words (19 Nov: no rupee figures, the user: "I want to address it pictorially") */
-.iv-say { max-width: 34ch; padding-top: 16px; border-top: 1px solid var(--line-strong); font-weight: 500; font-size: clamp(1.25rem, 1.7vw, 1.75rem); line-height: 1.25; letter-spacing: var(--t-l); text-wrap: pretty; }
+.iv-say { max-width: 62ch; font-weight: 500; font-size: clamp(1.1rem, 1.32vw, 1.4rem); line-height: 1.3; letter-spacing: var(--t-l); text-wrap: pretty; }
 .iv-out .iv-talk { justify-self: start; }
 .iv-note { font-size: 13px; line-height: 1.5; color: var(--fg-soft); }
 /* ---- (19 Nov, the audit) the client's newer calculator's levers, in the page's own manner: flat, square, hairlines */
@@ -205,7 +237,7 @@
 .iv-step { justify-content: space-between; }
 .iv-step span { min-width: 0; flex: 1; }
 /* the picture's eight things, in the client's words (no figures) */
-.iv-tags { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; margin: 0; }
+.iv-tags { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; margin: clamp(40px, 6vh, 64px) 0 0; border-top: 1px solid var(--line-strong); }
 .iv-tags div { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.35; }
 .iv-tags dt { color: var(--fg-soft); }
 .iv-tags dd { margin: 0; }
@@ -253,7 +285,18 @@
   .iv-ways { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 0; margin-right: calc(var(--gutter) * -1); }
   .iv-way, .iv-way + .iv-way { flex: 0 0 78%; scroll-snap-align: start; padding: 22px 20px 10px 0; border-left: 0; border-right: 1px solid var(--line); }
   .iv-way + .iv-way { padding-left: 20px; }
-  .iv-out { position: static; }
+  /* (the estate first, held at the top of the screen while the controls go by under it, so what they do is seen) */
+  .iv-tool-in { display: block; }
+  .iv-out { position: sticky; top: 0; z-index: 3; display: block; height: auto; min-height: 0; margin: 0 calc(var(--gutter) * -1) 30px; padding-bottom: 6px; background: var(--ground); }
+  .iv-stage { height: 38svh; }
+  .iv-places button { padding: 10px 0 9px; }
+  .iv-places, .iv-said, .iv-when { margin: 0 var(--gutter); }
+  .iv-places { margin: 0; padding: 0 var(--gutter); gap: 0 20px; justify-content: flex-start; }
+  .iv-said { min-height: 0; padding: 8px 0 2px; } .iv-say { font-size: 15px; min-height: 2.6em; } .iv-why { font-size: 13px; }
+  .iv-when { grid-template-columns: auto minmax(0, 1fr); gap: 14px; padding: 2px 0 0; border-top: 0; }
+  .iv-run { min-width: 0; width: 44px; height: 40px; padding: 0; justify-content: center; } .iv-run span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .iv-years { grid-template-columns: minmax(0, 1fr) 5.6rem; gap: 12px; font-size: 14px; }
+  .iv-tell { max-width: 12.5rem; font-size: 12.5px; padding: 5px 9px 6px; }
   .iv-row { grid-template-columns: 6.6rem minmax(0, 1fr) 3.6rem; }
   .iv-opt { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .iv-tags { grid-template-columns: minmax(0, 1fr); }

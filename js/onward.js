@@ -28,7 +28,7 @@ const TOUR = {
   ink: ['home', 'services', 'sectors', 'investors', 'creative'],
 };
 const FILE = {
-  light: { home: 'index.html', services: 'services.html', sectors: 'ink-sectors.html', investors: 'investors.html', creative: 'creative.html' },
+  light: { home: 'index.html', services: 'services.html', sectors: 'ink-sectors.html', investors: 'ink-investors.html', creative: 'creative.html' },
   ink: { home: 'ink.html', services: 'services.html', sectors: 'ink-sectors.html', investors: 'ink-investors.html', creative: 'creative.html' },
 };
 // what each is: its name (the word in the italic turns), one line (the menu's own lines where it has them;

@@ -45,15 +45,16 @@ function wing(x, cx, cy, rx, ry, turn, hex, a) {
 // so on a wide screen the orbits stand apart as shapes and on a narrow one they run together.
 // flip: the paper above and the night below; side: mirrored left to right; moth: the way in's butterfly let into the
 // light, its edges gone like the orbits', for the few who look (one a page, js/dawn.js); clear: only the light, no
-// night under it, to lay over a ground that already has its own (js/dawn.js); into: a canvas to draw it on
-export function dawnField(w, h, { flip = false, side = false, moth = false, clear = false, into = null } = {}) {
+// night under it, to lay over a ground that already has its own (js/dawn.js); calm: no orbits' light, only the butterfly
+// (js/dawn.js SETS); into: a canvas to draw it on
+export function dawnField(w, h, { flip = false, side = false, moth = false, clear = false, calm = false, into = null } = {}) {
   const P = BRAND, c = into || canvas(w, h);
   if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
   const x = c.getContext('2d');
   const X = (v) => (side ? 1 - v : v) * w, Y = (v) => (flip ? 1 - v : v) * h, R = (v) => v * 1.8 * h;
   x.clearRect(0, 0, w, h);
   if (!clear) { x.fillStyle = P.night; x.fillRect(0, 0, w, h); }
-  [
+  if (!calm) [
     [0.16, 1.08, 0.66, P.deep, 0.95],
     [0.58, 1.02, 0.5, P.blue, 0.9],
     [0.86, 1.14, 0.4, P.light, 0.85],
@@ -62,10 +63,11 @@ export function dawnField(w, h, { flip = false, side = false, moth = false, clea
   ].forEach(([cx, cy, r, hex, a, hold]) => disc(x, X(cx), Y(cy), R(r), hex, a, hold));
   if (moth) {
     // (upright whichever way the light runs; over the blue hour, a little lighter than it)
-    const bx = X(0.5), by = Y(0.64), s = 0.3 * h, k = side ? -1 : 1;
+    // (calm: on the plain gradient it sits at its middle, in a lighter light, to be as faint there as it is here)
+    const bx = X(0.5), by = calm ? 0.56 * h : Y(0.64), s = 0.3 * h, k = side ? -1 : 1, L = calm ? '#f6f9ff' : P.light;
     [-1, 1].forEach((d) => {
-      wing(x, bx + d * 0.52 * s, by - 0.26 * s, 0.6 * s, 0.4 * s, d * -0.55, P.light, 0.2);
-      wing(x, bx + d * 0.36 * s, by + 0.34 * s, 0.4 * s, 0.28 * s, d * 0.7, P.light, 0.17);
+      wing(x, bx + d * 0.52 * s, by - 0.26 * s, 0.6 * s, 0.4 * s, d * -0.55, L, 0.2);
+      wing(x, bx + d * 0.36 * s, by + 0.34 * s, 0.4 * s, 0.28 * s, d * 0.7, L, 0.17);
     });
     wing(x, bx, by, 0.09 * s, 0.4 * s, k * 0.02, '#e6ecfb', 0.12);
   }

@@ -4,7 +4,9 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <!-- (16 Nov) the simple site has pages of its own: a visitor who chose Ink is taken to this page's twin -->
-  <script>try { if (localStorage.getItem('mm-mode') === 'ink' && !/[?&]light\b/.test(location.search)) location.replace('ink-investors.html' + location.search); } catch (e) {}</script>
+  <!-- (25 Nov; the user: the Investor Corner is nicer in the white version) one version for everyone, the white one on
+       the paper (ink-investors.html); this night version is kept, shown with ?night (or ?light, as before) -->
+  <script>if (!/[?&](night|light)\b/.test(location.search)) location.replace('ink-investors.html' + location.search + location.hash);</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Investor corner · Metamorph Capital</title>
   <meta name="description" content="Where money becomes wealth: earning, spending, saving and investing, and a picture of what your money builds.">
@@ -176,10 +178,23 @@
       <div class="iv-wrap">
         <div class="iv-tool-head">
           <h2 class="iv-h2" id="iv-tool-h" data-turn data-kinetic data-lines>See what your money <em>builds.</em></h2>
-          <p data-settle>Set what comes in and where it goes. The picture shows a rough estimate of your family’s life today, in five years or in ten.</p>
+          <p data-settle>Set what comes in and where it goes. The farmhouse and its land show a rough estimate of your family’s life, today and over ten years.</p>
         </div>
         <div class="iv-tool-in">
+          <div class="iv-out">
+            <div class="iv-stage">
+              <canvas class="iv-house" role="img" aria-label="A farmhouse and its land at dusk, built from the money: the house, the bank with its balance, the garage, the family, the studio, the garden, the orchard"></canvas>
+              <div class="iv-tells" data-tells aria-hidden="true"></div>
+            </div>
+            <div class="iv-places" data-places role="group" aria-label="Look closer at"></div>
+            <div class="iv-said" aria-live="polite"><p class="iv-say" data-out="say"></p><p class="iv-why" data-out="why"></p></div>
+            <div class="iv-when">
+              <button type="button" class="iv-run" data-run><svg viewBox="0 0 10 12" aria-hidden="true"><path d="M1 1v10l8-5z"/></svg><span>Watch ten years go by</span></button>
+              <label class="iv-years"><span class="iv-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><input type="range" name="year" min="0" max="10" step="1" value="0" aria-label="Years from today"><output data-out="year">Today</output></label>
+            </div>
+          </div>
           <form class="iv-form" aria-label="Your household's money" onsubmit="return false">
+            <div class="iv-try"><p>Start from</p><div class="iv-seg" role="group" aria-label="Start from an example household"><button type="button" data-try="first">A first job</button><button type="button" data-try="growing">A growing family</button><button type="button" data-try="business">A family business</button></div></div>
             <div class="iv-plan">
               <p class="iv-plan-h">Where each rupee goes this year</p>
               <div class="iv-rupee" aria-hidden="true"><i class="iv-c-spend" data-part="utility"></i><i class="iv-c-spend is-2" data-part="experience"></i><i class="iv-c-spend is-3" data-part="royal"></i><i class="iv-c-save" data-part="save"></i><i class="iv-c-invest" data-part="invest"></i><i class="iv-c-idle" data-part="idle"></i></div>
@@ -239,15 +254,8 @@
               <label class="iv-row is-wide"><input type="range" name="held" min="0" max="1000" step="1" aria-label="Wealth already held"><output data-out="held"></output></label>
             </fieldset>
           </form>
-          <div class="iv-out" aria-live="polite">
-            <div class="iv-seg iv-when" role="group" aria-label="When">
-              <button type="button" data-k="year" data-v="0">Today</button><button type="button" data-k="year" data-v="5">In 5 years</button><button type="button" data-k="year" data-v="10">In 10 years</button>
-            </div>
-            <canvas class="iv-house" role="img" aria-label="A home at dusk, built from the money"></canvas>
-            <p class="iv-say" data-out="say"></p>
-            <dl class="iv-tags" data-tags></dl>
-          </div>
         </div>
+        <dl class="iv-tags" data-tags aria-label="What is in the picture"></dl>
         <div class="iv-tool-foot">
           <a class="iv-talk" href="#consult" data-soon>Have a word with us about yours <svg viewBox="0 0 22 12" aria-hidden="true"><path d="M0 6h20M15 1l5 5-5 5"/></svg></a>
           <details class="iv-avg">

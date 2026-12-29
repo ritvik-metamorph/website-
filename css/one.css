@@ -42,47 +42,8 @@
 .one { --f-unlocks: #2f8a5b; --f-reprices: #b8841f; --f-derisks: #2c63b0; --f-constrains: #c0452c; --f-legitimises: #7d55a8; --f-restructures: #24302b; --curtain: cubic-bezier(.77, 0, .175, 1); --rise: cubic-bezier(.19, 1, .22, 1); color: var(--fg); }
 
 /* ------------------------------------------------------------------ About, under the hero (both homes) */
-.one > .ika-open { padding-top: clamp(110px, 17vh, 190px); }
 /* (over the sub-pixel seam with the hero, so the page's own ground never shows between as a hairline) */
 .one.firm { margin-top: -1px; }
-.ika-open .ika-lead { font-size: clamp(1.9rem, 3.6vw, 4rem); }
-/* our vision, in the client's brief (22 Nov): the three lines the client set in bold are the ones to be seen, each set
-   large in its own way, the detail small beside them, on a hand-set grid of twelve. The statement across the page, its
-   second sentence a step smaller under it, set in from the left; the quote between the two halves of its thought, the
-   detail before it at the left and after it at the right; who we are here for, one of them to a line, ruled like a
-   ledger (the practice's thirty years of signed accounts). A quote's opening mark, in the italic, hangs in the margin. */
-.ika-vision { padding: clamp(80px, 12vh, 140px) 0 clamp(110px, 17vh, 190px); }
-.ika-vs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2vw, 32px); align-items: start; }
-.ika-vs > * { grid-column: 1 / -1; }
-:where(.ika-vs blockquote) { margin: 0; }
-.ika-vs-h { grid-column: 1 / span 11; max-width: 17ch; font-weight: 500; font-size: clamp(2.5rem, 5.2vw, 5.8rem); line-height: .98; letter-spacing: var(--t-d); text-wrap: balance; }
-.ika-vs-sub { grid-column: 2 / span 6; margin-top: clamp(44px, 8vh, 90px); max-width: 26ch; font-weight: 500; font-size: clamp(1.35rem, 2.15vw, 2.35rem); line-height: 1.14; letter-spacing: var(--t-m); text-wrap: balance; }
-.ika-vs-d { font-size: clamp(16.5px, 1.2vw, 18.5px); line-height: 1.58; letter-spacing: var(--t-a); max-width: 40ch; text-wrap: pretty; }
-.ika-vs-d1 { grid-column: 9 / span 4; grid-row: 3; margin-top: clamp(44px, 8vh, 90px); padding-top: .35em; }
-.ika-vs-d2 { grid-column: 1 / span 4; margin-top: clamp(100px, 17vh, 190px); }
-.ika-vs-q { grid-column: 2 / -1; margin-top: clamp(56px, 10vh, 110px); }
-.ika-vs-q p { position: relative; max-width: 13ch; font-weight: 500; font-size: clamp(2.8rem, 6.4vw, 7.4rem); line-height: .96; letter-spacing: var(--t-d); text-wrap: balance; }
-.ika-vs-d3 { grid-column: 8 / span 5; margin-top: clamp(40px, 7vh, 80px); }
-.ika-vs-for { margin-top: clamp(110px, 19vh, 210px); border-top: 1px solid var(--line-strong); }
-.ika-vs-for p { font-weight: 500; font-size: clamp(1.55rem, 2.95vw, 3.4rem); line-height: 1.1; letter-spacing: var(--t-l); }
-.ika-vs-l { position: relative; display: block; padding: .34em 0 .3em; border-bottom: 1px solid var(--line); text-wrap: balance; }
-.ika-vs-m { position: absolute; right: 100%; padding-right: .04em; font-family: var(--accent); font-style: italic; font-weight: var(--accent-weight, 600); font-size-adjust: var(--accent-adjust); letter-spacing: 0; }
-.ika-vs-l .ika-vs-m { top: .34em; }
-@media (max-aspect-ratio: 1/1), (max-width: 899px) and (min-height: 521px) {
-  .ika-vs > *, .ika-vs-h, .ika-vs-sub, .ika-vs-d1, .ika-vs-d2, .ika-vs-q, .ika-vs-d3 { grid-column: 1 / -1; grid-row: auto; }
-  .ika-vs-h { font-size: clamp(2.2rem, 9.6vw, 3.4rem); line-height: 1; }
-  .ika-vs-sub { margin-top: 34px; font-size: clamp(1.3rem, 5.6vw, 1.7rem); }
-  .ika-vs-d { font-size: 17px; }
-  .ika-vs-d1 { margin-top: 26px; padding-top: 0; }
-  .ika-vs-d2 { margin-top: 84px; }
-  .ika-vs-q { margin-top: 30px; padding-left: .3em; }
-  .ika-vs-q p { font-size: clamp(2.5rem, 11.6vw, 3.6rem); }
-  .ika-vs-d3 { margin-top: 30px; margin-left: 16%; }
-  .ika-vs-for { margin-top: 90px; }
-  .ika-vs-for p { font-size: clamp(1.3rem, 5.8vw, 1.75rem); line-height: 1.16; }
-  .ika-vs-l { padding-left: .3em; }
-}
-
 /* (the founders' coins struck live stand on the ground itself, not on a square of night) */
 .one .ika-coin.is-live, .one .ika-coin.is-live .ik-pic-in { background: transparent; }
 
@@ -179,10 +140,6 @@ a.on-go:hover .on-t { translate: 6px 0; }
   .on-kind { justify-self: start; }
   .on-none .on-t { grid-column: auto; }
 }
-/* (22 Nov) the four's heading in the client's longer words ("4 ways we work with wealth generators and founders"): wider
-   and a step smaller, so it sits in three lines, not four */
-.one .ika-four .ik-h2 { max-width: 19ch; font-size: clamp(2.3rem, 4.6vw, 5.2rem); }
-
 /* (23 Nov, the user: "put random logos for now in portfolio for preview") the portfolio's placeholder logos
    (js/firm-work.js PREVIEW, MARKS): the sector at the top, the mark and the name in the middle of the card, one ink */
 .ow-logo { grid-template-rows: auto 1fr; }

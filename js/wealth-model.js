@@ -212,6 +212,35 @@ const CAR_SAY = ['a bicycle', 'a scooter', 'a hatchback', 'an SUV', 'an SUV and 
 const CARS = [['bicycle'], ['scooter'], ['hatchback'], ['suv'], ['suv', 'hatchback'], ['luxury', 'suv']];
 const PET_LIST = [[], ['cat'], ['dog'], ['dog', 'cat']];
 
+// the estate (29 Dec; js/estate.js, the user: "a lot more things change" than a floor and a car): the client's eight
+// steps, and beside them what else money changes in a life, each worked out from the same year's numbers. The bank
+// says what is held, in figures (the user asked for its balance to be written on it); every other answer is a thing.
+const MUSIC = ['Nothing yet', 'A guitar', 'Guitar, tabla and a keyboard', 'Drums, a cello, a small band', 'A grand piano, and the band with it'];
+const ART = ['Nothing yet', 'An easel and paints', 'A studio, with pictures on its walls', 'Pottery and sculpture too', 'A film camera, and a sculpture on the lawn'];
+const OUTSIDE = ['A charpai on the grass', 'A table outside, under lights', 'A pavilion for the evenings'];
+export const YEAR_SAY = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+// what each place answers to
+export const MOVED_BY = {
+  house: 'Moves with what you earn, hold and spend on the home.', bank: 'Its columns are your coins: silver is saved, gold is invested.', garage: 'Moves with royal spends.', family: 'Moves with the family you set, and the years.',
+  studio: 'Moves with experiences, and a little with big buys.', garden: 'Moves with what you earn and enjoy.', orchard: 'Moves with what you invest. Higher risk grows taller, and less evenly.', lab: 'Arrives with the children. Moves with saving, investing and experiences.', lane: 'What your wealth makes possible.',
+};
+function estateOf(f, p, N, L) {
+  const held = p.rW, inv = Math.max(0, p.rInv), safe = Math.max(0, p.rSafe), today = income(f) - spends(f).total - f.save - f.invest, idle = Math.max(0, N ? p.rIdle : today);
+  const music = lvl(p.rEnt, [0.5, 1.6, 4, 9]), art = lvl(p.rEnt * 0.6 + p.rRoyal * 0.3, [0.8, 2.4, 5.5, 11]), out = lvl(p.rEnt, [0.6, 4]), play = lvl(p.rEnt, [0.7, 3]);
+  const trees = inv < 0.2 ? 0 : Math.min(20, Math.max(1, 1.5 * Math.pow(inv, 0.52))), n = Math.round(trees), kids = L.ages.length, adults = f.adults ?? 2;
+  const who = [`${cap(COUNT[adults] || String(adults))} adult${adults > 1 ? 's' : ''}`]; if (kids) who.push(`${COUNT[kids] || kids} child${kids > 1 ? 'ren' : ''}`);
+  const say = {
+    house: `${NAMES.house[L.home]}. ${NAMES.interior[L.interior]}. ${NAMES.elec[L.elec]}.`,
+    bank: L.debt ? `${rupees(-held)} owed. The bank has pulled its shutters down.` : `${rupees(safe)} saved, ${rupees(inv)} invested${idle > 0.3 ? `, and ${rupees(idle)} with no plan, in sacks outside` : ''}.`,
+    garage: `${NAMES.cars[L.cars]}.`, family: `${who.join(', ')}${L.pets ? `, ${NAMES.pets[L.pets].toLowerCase()}` : ''}.`,
+    studio: music + art ? `${MUSIC[music]}. ${ART[art]}.` : 'Nothing yet. It begins with a guitar.', garden: `${NAMES.garden[L.garden]}. ${OUTSIDE[out]}.`,
+    orchard: n ? `${cap(COUNT[n] || String(n))} tree${n > 1 ? 's' : ''}, one for each part of what is invested.` : 'A seedling. Nothing is invested yet.', lab: `${NAMES.lab[L.lab]}.`, lane: `${NAMES.opp[L.opp]}.`,
+  };
+  return { ...L, music, art, out, play, trees, risk: f.risk, wealth: held, safe, invested: inv, idle, sacks: L.debt ? 0 : lvl(idle, [0.3, 1.5, 5, 15, 40, 100]), adults, tenure: f.home, city: f.city, school: f.school, big: f.big, trips: p.rEnt >= 2 || f.big === 'grand',
+    business: f.earners.some((m) => m.from === 'business'), rental: f.earners.some((m) => m.from === 'rent'), year: N, yearSay: YEAR_SAY[N] || String(N), say, more: [['Music', MUSIC[music]], ['Art', ART[art]], ['Outside', OUTSIDE[out]], ['Orchard', n ? `${n} tree${n > 1 ? 's' : ''} of invested money` : 'A seedling']] };
+}
+
 // the picture at year N, in the client's steps, and the words for it
 export function familyScene(f, p, N) {
   const HL = lvl(p.rE * 0.6 + p.rW * 0.05 + p.rRoyal * 0.5, [7, 14, 28, 60]);
@@ -232,7 +261,7 @@ export function familyScene(f, p, N) {
     ['Pets', NAMES.pets[P]], ['Garden', NAMES.garden[G]], ["Kids' lab", NAMES.lab[LAB]], ['Opportunities', NAMES.opp[O]],
   ];
   const people = (f.adults ?? 2) + ages.length;
-  const when = N ? `In ${N === 5 ? 'five' : 'ten'} years` : 'Today';
+  const when = N ? `In ${YEAR_SAY[N] || N} year${N === 1 ? '' : 's'}` : 'Today';
   const bits = [HOME_SAY[HL], `${CAR_SAY[C]} in the drive`];
   if (P) bits.push(NAMES.pets[P].toLowerCase());
   const us = people === 1 ? 'you' : `the ${COUNT[people] || people} of you`;
@@ -241,5 +270,6 @@ export function familyScene(f, p, N) {
     home: HL, interior: I, elec: X, garden: G, lab: LAB, opp: O, pot: PL, ages, tags, say, debt,
     vehicles: CARS[C], pets: PET_LIST[P], adults: f.adults ?? 2, kids: ages.length,
     lights: debt ? 0.25 : Math.min(1, 0.45 + I * 0.18), lamps: debt ? 0 : Math.min(1, p.rEnt / Math.max(0.5, p.rE * 0.12)),
+    estate: estateOf(f, p, N, { home: HL, interior: I, elec: X, cars: C, pets: P, garden: G, lab: LAB, opp: O, pot: PL, ages, debt, lights: debt ? 0.25 : Math.min(1, 0.45 + I * 0.18), lamps: debt ? 0 : Math.min(1, p.rEnt / Math.max(0.5, p.rE * 0.12)) }),
   };
 }

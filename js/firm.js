@@ -4,19 +4,25 @@
 // recommended sections" (the way on at the foot: Services, then Sectors, the Investor Corner, the Creative Corner).
 // About no longer has a page of its own (about.html and ink-about.html send a visitor here).
 //
+// (29 Dec) About, the team with it, is on the page twice, two ways to choose between: js/abouts.js.
 // What is here: the ground (the paper with the site's hours through it, js/dawn.js), the team on its coins (js/team.js),
 // the real founders at its head (since 22 Nov, the user: the founders in the team, not at the end of About, so the menu's
-// Team shows them; the two placeholder co-founders never shown), and the way in's
-// butterfly settling on each part's italic word as it comes (js/fly.js). The words and their motion are the simple
+// Team shows them; the two placeholder co-founders never shown). The words and their motion are the simple
 // site's (js/ink.js, js/ink-motion.js); the markup is the same in both homes: change both.
 
 import { setupTeam } from './team.js';
 import { dawn } from './dawn.js';
-// (23 Nov) the life: the egg, the caterpillar, the chrysalis and the butterfly through About and the team (js/life.js), in
-// place of the way in's butterfly settling on the headings (js/fly.js, kept; backup simple-pages-before-the-life-2026-11-23)
-import { lifeHome } from './life.js';
+// (29 Dec) the two Abouts, the X-ray and the pixels (js/abouts.js); the caterpillar that walked the page (js/life.js, 23 Nov, the user:
+// "odd… forced") is off, its file kept (backup about-before-two-abouts-2026-12-29)
+import { ABOUTS, seatTeam, aboutSwitch } from './abouts.js';
+import { xray } from './xray.js';
+import { pixels } from './pixels.js';
 // (22 Nov, the client's notes) the portfolio and the sectors on one strip, and the writeups
 import { setupWork, setupWriteups } from './firm-work.js';
+// the vision told as a story (js/vision.js); without motion, or with ?vision=still, its plain words
+import { setupVision } from './vision.js';
+// how the words come (29 Dec, the second round)
+import { setupUnfold } from './unfold.js';
 
 const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
@@ -35,21 +41,29 @@ export function setupFirm(ctx, { hero = null } = {}) {
   if (!firm) return null;
   const { reduced, isTouch, local } = ctx;
 
-  // ---- the ground
-  const ground = dawn(firm);
+  // ---- the vision, first: it sets how tall the page is
+  const visions = ABOUTS.map((ab) => setupVision({ sec: ab.querySelector('[data-part="story"]'), reduced, local }));
 
   // ---- the portfolio and the sectors on one strip; the writeups
   const work = setupWork({ reduced, local });
   setupWriteups();
 
-  // ---- the team: everyone struck on a coin, in its one version
+  // ---- the team: everyone struck on a coin, in its one version, seated in the About being read
   setupTeam({ lenis: ctx.lenis, register: ctx.register, reduced, isTouch, local, one: true, founders: FOUNDERS });
+  seatTeam();
 
-  // ---- the life: an egg on the M of "Metamorph", the caterpillar walking the word and hanging on its silk through About,
-  // the chrysalis through the team, the butterfly out at its end and down to the foot's wordmark (js/life.js)
-  const life = lifeHome({ firm });
-
-  const handle = { ground, life, work };
+  // ---- the grounds: the strip's; each About's, still under its words, and the one long calm change between them (About 1) or
+  // the change made cell by cell (About 2; the flat ground is what shows where there is no graphics card); what is under both
+  const ground = dawn(firm);
+  const handle = { ground, work, visions, abouts: [] };
+  ABOUTS.forEach((ab) => {
+    const px = ab.dataset.ab === '2', g = dawn(ab, { way: px ? 'solid' : 'both' });
+    handle.abouts.push({ ab, ground: g, film: (px ? pixels : xray)({ firm: ab, ground: g, reduced }) });
+  });
+  const rest = $('.ab-rest');
+  if (rest) handle.rest = dawn(rest);
+  setupUnfold();
+  aboutSwitch({ lenis: ctx.lenis });
   if (local) window.__firm = handle;
   return handle;
 }

@@ -4,6 +4,8 @@
 // simple-home-before-hero-only-2026-11-21); the user, 22 Nov: "hero section should be scrollable… after the main hero
 // frame… about… after about us team, and then… the recommended sections".
 
+// (29 Dec) first of all: the second About, made from the first (js/abouts.js)
+import './abouts.js';
 import { inkPage } from './ink.js';
 import { setupFirm } from './firm.js';
 
